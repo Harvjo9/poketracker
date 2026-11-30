@@ -66,12 +66,13 @@ export function filteredGameSpecies(game,check,filters={},nameLookup=null){
   return true;
  });
 }
-export function makeRandomTeam({game,check,status='all',trait='all',locked=[],random=Math.random,allowDuplicates=false}){
+export function makeRandomTeam({game,check,status='all',trait='all',locked=[],random=Math.random,allowDuplicates=false,size=6}){
  const pool=filteredGameSpecies(game,check,{status,trait});
  // Never include a locked Pokémon that is not present in this game's candidate pool.
- const result=Array.from({length:6},(_,i)=>{
+ const kept=new Set();
+ const result=Array.from({length:Math.max(1,Math.min(6,Number.isInteger(size)?size:6))},(_,i)=>{
   const sid=Number(locked?.[i])||null;
-  return sid&&pool.includes(sid)?sid:null;
+  if(!sid||!pool.includes(sid)||(!allowDuplicates&&kept.has(sid)))return null;kept.add(sid);return sid;
  });
  const used=new Set(result.filter(Boolean));
  const candidates=pool.filter(id=>allowDuplicates||!used.has(id));
