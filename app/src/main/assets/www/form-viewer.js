@@ -10,13 +10,13 @@ const DEDICATED=new Set([201,666,676,869]);
 const COSMETIC=new Set([201,412,422,423,585,586,666,669,670,671,676,869]);
 export function viewerForms(mon,groups,zaKey=null){
  const forms=[{id:'base',name:mon.name,collection:'main',speciesId:mon.id,file:mon.id+'.png'}];
- if(GENDER_DIFFERENCES.has(mon.id)&&slots(mon.id).includes('Female'))forms.push({id:'female',name:mon.name+' · Female',collection:'main',speciesId:mon.id,file:'female/'+mon.id+'.png'});
+ if(GENDER_DIFFERENCES.has(mon.id)&&slots(mon.id).includes('Female')&&!groups.some(({c,entries})=>c.id==='variants'&&entries.some(x=>String(x.id).endsWith(':female'))))forms.push({id:'female',name:mon.name+' · Female',collection:'main',speciesId:mon.id,file:'female/'+mon.id+'.png'});
  for(const {c,entries} of groups){
   if(!GROUPS.includes(c.id)||c.id==='variants'&&DEDICATED.has(mon.id))continue;
   for(const item of entries){
    const id=c.id+'|'+item.id;
    let file=EXACT_FORM_IMAGES[id]||null;
-   if(c.id==='alpha')file=EXACT_FORM_IMAGES['regional|'+String(item.id).replace(/^alpha-/,'')]||mon.id+'.png';
+   if(c.id==='alpha')file=EXACT_FORM_IMAGES['regional|'+String(item.id).replace(/^alpha-/,'')]||(mon.id===550?'10247.png':mon.id+'.png');
    if(!file&&['vivillon','alcremie','unown','furfrou'].includes(c.id)){
     const first=entryArtSources(c.id,item)[0];if(first?.startsWith(HOME))file=first.slice(HOME.length);
    }
