@@ -78,3 +78,11 @@ assert.ok(store.includes("const LOCAL_KEY='pldt_v01_entries'"),'Existing saves m
 assert.ok(app.includes('toggleCheck(id)'), 'Existing generic record toggles must be reused for cloud sync');
 
 console.log('✅ Game Search & Team Randomizer: 69 game/HOME targets, strict origin isolation, 231 Champions roster, six-person teams, locks, imports, saved game progress and stable JSON backup.');
+
+assert.deepEqual(makeRandomTeam({game:testGame,check:()=>false,size:3,random:()=>0}),[1,2,3]);
+assert.deepEqual(makeRandomTeam({game:testGame,check:()=>false,size:3,allowDuplicates:true,random:()=>0}),[1,1,1]);
+assert.deepEqual(makeRandomTeam({game:testGame,check:()=>false,size:3,locked:[2,2,null],random:()=>0}),[2,1,3]);
+assert.ok(generator.includes('data-random-size')&&generator.includes('data-random-duplicates'));
+assert.ok(app.includes('data-detail-open')&&app.includes('data-detail-anchor')&&app.includes('scrollIntoView'));
+assert.ok(app.includes('data-open-cloud')&&app.includes('id="cloud-settings"'));
+assert.ok(app.includes('data-dex-filter')&&app.includes('alpha-missing'));
