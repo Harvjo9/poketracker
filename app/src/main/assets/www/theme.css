@@ -353,3 +353,20 @@ html[data-theme]:is([data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"
 html[data-theme]:is([data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"],[data-theme="johto"],[data-theme="hoenn"],[data-theme="sinnoh"],[data-theme="retro"],[data-theme="amoled"]) :is(.quick-card,.smart-filter-card,.smart-source,.random-team-slot){background:var(--theme-surface);border-color:var(--theme-line);color:var(--theme-ink)}
 html[data-theme]:is([data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"],[data-theme="johto"],[data-theme="hoenn"],[data-theme="sinnoh"],[data-theme="retro"],[data-theme="amoled"]) .quick-card :is(b,small,.quick-arrow){color:var(--theme-ink)}
 @media(max-width:390px){.dex-indicators{display:none!important}}
+
+/* v0.5.1: improve readability and touch affordances in every theme */
+.detail-intro .eyebrow,.page-title .eyebrow,.setting-card .eyebrow{color:var(--theme-ink);font-size:12px;letter-spacing:.07em}
+.status-marker.status-action{min-height:44px;cursor:pointer;border:1px solid var(--theme-secondary);color:var(--theme-ink);touch-action:manipulation}
+.status-marker.status-action::after{content:'›';margin-left:4px}
+.detail-collection,.detail-block[data-detail-anchor],#cloud-settings{scroll-margin-top:14px}
+.detail-form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.detail-form-group{margin-top:14px}
+.detail-form-group h4{margin:0 0 8px;color:var(--theme-ink)}
+.detail-form-card{background:var(--theme-surface);border:1px solid var(--theme-line);border-radius:12px;padding:8px;min-width:0;display:grid;justify-items:center;gap:4px;color:var(--theme-ink);text-align:center;overflow-wrap:anywhere}
+.detail-form-card small{color:var(--theme-muted)}
+.dex-extra-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin:12px 0;color:var(--theme-ink)}
+.dex-extra-filters label{display:grid;gap:6px;font-size:13px;font-weight:650}
+.dex-extra-filters select{width:100%;min-height:44px;background:var(--theme-surface);color:var(--theme-ink);border:1px solid var(--theme-line);border-radius:8px;padding:8px;font:inherit}
+.dex-extra-filters .random-rule{display:flex;align-items:center;gap:8px}
+.sync-indicator{min-height:44px;min-width:72px;flex-shrink:0;position:relative;z-index:1;touch-action:manipulation}
+.brand{min-width:0}.brand strong{overflow-wrap:anywhere}
