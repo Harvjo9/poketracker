@@ -105,3 +105,9 @@ assert.equal(alphaSupported(getGameOption('game:legends-arceus'),150),false);
 assert.ok(generator.includes('data-random-rule'));
 assert.ok(app.includes('dexAbility')&&app.includes('Hidden ability:'));
 console.log('✅ Offline reference data and expanded team rules verified.');
+
+const za=getGameOption('game:legends-za');
+assert.equal(alphaSupported(za,25),true);
+assert.equal(alphaSupported(za,150),false);
+assert.equal(alphaSupported(za,1025),false);
+assert.ok(app.includes('za-alpha')&&app.includes('smartTraitKey(zaGame'));
