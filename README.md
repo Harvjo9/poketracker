@@ -1,4 +1,4 @@
-# Poké Track Android v0.3.7
+# Poké Track Android v0.4.0
 
 Unofficial personal Living Dex tracker for Android. This repo contains the Android WebView project and offline HTML/CSS/JS data.
 
@@ -76,3 +76,16 @@ The default Supabase email service may send only to email addresses belonging to
 - **Android debug signing is still temporary:** back up and verify before uninstalling any APK. Keep your previous v0.3.6 app until the backup is safe.
 
 Last-known-good code prior to this release is in `stable/v0.3.6-before-terastal`.
+
+## v0.4.0 — All-games Smart Search and Team Randomizer
+- **69 independent game/roster choices:** 53 specific mainline versions and DLC version entries (including the Japanese originals, Colosseum and XD), four more historical battle titles (Stadium, Stadium 2, Battle Revolution, Conquest), and 12 species-based Pokémon HOME reward origin Dexes.
+- Pokémon Champions includes a 231-species current-era roster **snapshot** from the PokeAPI Champions Pokédex. The legal in-game lineup and ranked regulations change over time; the app does **not** automatically fetch them or claim each proposed species is tournament-legal.
+- Colosseum/XD use a Gen III **GBA-linked battle candidate pool**, not a story-only list of catchable Pokémon or the 48/83 Shadow specimens. Story-only challenge teams will require a separate, verified species catalog.
+- Original historical versions use PokeAPI species indexed by version. This is **not** proof of catchability, transferability, available moves or form legality. Newer games/DLC use regional Pokédex lists; unusual species may be omitted. Pokémon GO, Ranger, Mystery Dungeon, Snap, and other nonstandard team games are not represented by a six-Pokémon battle roster in this release.
+- Game Search offers independent Owned/Missing markers, name/number search, and per-game **Shiny / Alpha / Mega / Gigantamax tagged** filters. The filter tags are manually recorded in the chosen game, **not inferred** from another game's Pokédex or the species-wide Shiny checklist.
+- HOME choices use the original `check:coll:game:<group>:<dex>:<species>` save keys. Marking Paldea owned never checks Let's Go, or vice versa. Original non-HOME choices use `check:game-owned:<game>:<species>` keys.
+- Randomizer generates six distinct species from the chosen candidate pool. Choose Owned / Missing / All, optionally select a game-specific trait, lock individual picks, reroll others, then save (with confirmation if overwriting) to the original `team:<game>` records.
+- All previous backups and cloud sync remain compatible, with stable/v0.3.7-terastal preserved for rollback. No paid services or special privileges required.
+- Before replacing a debug APK, **export and verify a JSON backup**. Permanent release signing still needs owner secrets.
+
+Sources: [PokeAPI game/version CSV](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv), [Pokémon Champions current roster information](https://news.pokemon-home.com/en/page/821.html), [Bulbapedia Colosseum/XD availability](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_availability). In later builds, update game eligibility and Champions regulation snapshots as the datasets change.
