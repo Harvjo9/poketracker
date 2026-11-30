@@ -375,3 +375,17 @@ html[data-theme]:is([data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"
 .dex-type{border-radius:8px;padding:6px 12px;background:var(--theme-surface);border:1px solid var(--theme-secondary);color:var(--theme-ink);font-size:13px;font-weight:750}
 .dex-type[data-type="fire"]{background:#ae4224;color:white}.dex-type[data-type="water"]{background:#215ea4;color:white}.dex-type[data-type="grass"]{background:#37733b;color:white}.dex-type[data-type="electric"]{background:#8b6900;color:white}.dex-type[data-type="psychic"]{background:#a82b65;color:white}.dex-type[data-type="dragon"]{background:#5535a6;color:white}.dex-type[data-type="poison"]{background:#793486;color:white}.dex-type[data-type="normal"]{background:#575f5e;color:white}.dex-type[data-type="flying"]{background:#585b9a;color:white}
 .detail-ability{color:var(--theme-ink);line-height:1.5;font-size:14px;margin:6px 0}
+
+/* Interactive viewer */
+.form-viewer{background:var(--theme-surface);color:var(--theme-ink);border:1px solid var(--theme-line);border-radius:16px;padding:14px;display:grid;gap:10px;margin-bottom:14px;scroll-margin:12px}
+.viewer-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;touch-action:pan-y}
+.viewer-image{height:clamp(160px,45vw,260px);display:grid;place-items:center;min-width:0}
+.viewer-image img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
+.viewer-placeholder{font-size:13px;text-align:center;color:var(--theme-ink);padding:12px}
+.viewer-arrow,.viewer-colors button{min-height:44px;background:var(--theme-surface);color:var(--theme-ink);border:1px solid var(--theme-secondary);border-radius:10px;font-weight:800}
+.viewer-arrow{font-size:30px}.viewer-arrow:disabled{opacity:.35}
+.viewer-colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.viewer-colors button[aria-pressed="true"]{background:var(--theme-secondary);color:var(--theme-ink);outline:2px solid var(--theme-ink);outline-offset:-2px}
+.viewer-select{display:grid;gap:6px;font-size:13px;font-weight:700}
+.viewer-select select{width:100%;min-height:44px;padding:8px;background:var(--theme-surface);color:var(--theme-ink);border:1px solid var(--theme-line);border-radius:8px;font:inherit}
+.viewer-tracking{border-top:1px solid var(--theme-line);padding-top:8px}.viewer-tracking h4{margin:0 0 8px}.viewer-tracking .small-note{margin-top:8px}
