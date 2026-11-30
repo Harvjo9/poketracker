@@ -2,7 +2,7 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.5.0-dex-themes]
+    branches: [main, dev/v0.5.1-usability]
 permissions:
   contents: read
 jobs:
@@ -75,7 +75,7 @@ jobs:
       - name: Upload temporary debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: poke-track-v0.5.0-debug-apk
+          name: poke-track-v0.5.1-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -123,7 +123,7 @@ jobs:
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: poke-track-v0.5.0-stable-apk
+          name: poke-track-v0.5.1-stable-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
