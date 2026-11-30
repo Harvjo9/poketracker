@@ -2,7 +2,7 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, dev/v0.5.0-dex-themes]
 permissions:
   contents: read
 jobs:
@@ -32,6 +32,7 @@ jobs:
       - name: Validate bundled JavaScript syntax
         shell: bash
         run: |
+          set -euo pipefail
           for file in app/src/main/assets/www/{app,data,store,sync,config,entry-art,distributions,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui}.js; do
             node --input-type=module --check < "$file"
           done
@@ -74,7 +75,7 @@ jobs:
       - name: Upload temporary debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: poke-track-v0.4.0-debug-apk
+          name: poke-track-v0.5.0-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -122,7 +123,7 @@ jobs:
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: poke-track-v0.4.0-stable-apk
+          name: poke-track-v0.5.0-stable-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
