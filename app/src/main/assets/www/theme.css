@@ -326,3 +326,30 @@ html[data-theme="retro"] :is(h1,h2,.eyebrow,.brand){font-family:monospace;letter
 html[data-theme="sinnoh"] .hero{border:5px double var(--dex-light);border-radius:12px;}
 html[data-theme="hoenn"] .hero{border:5px solid var(--dex-case);border-radius:32px;}
 html[data-theme="amoled"] .app-shell{background:#000;}
+
+/* Device-inspired controls and accessible appearance preferences */
+.dex-appearance{display:grid;gap:12px;margin-top:18px;color:var(--theme-ink)}
+.dex-appearance label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.dex-appearance select{min-width:0;max-width:60%;padding:10px;border:1px solid var(--theme-line);border-radius:8px;background:var(--theme-surface);color:var(--theme-ink);font:inherit}
+.dex-appearance input{accent-color:var(--theme-primary)}
+.dex-indicators{display:none;align-items:center;gap:4px;flex-shrink:0}
+html[data-theme]:is([data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"],[data-theme="johto"],[data-theme="hoenn"],[data-theme="sinnoh"],[data-theme="retro"],[data-theme="modern"],[data-theme="amoled"]) .dex-indicators{display:flex}
+.dex-indicators i{height:7px;width:7px;border-radius:50%;background:#e35863;box-shadow:0 0 5px #e35863}
+.dex-indicators i:nth-child(2){background:#efc65b;box-shadow:0 0 5px #efc65b}
+.dex-indicators i:nth-child(3){background:#70d6a0;box-shadow:0 0 5px #70d6a0}
+html[data-animations="true"] .dex-indicators i{animation:dex-light 3s infinite ease-in-out}
+.dex-indicators i:nth-child(2){animation-delay:.4s!important}
+.dex-indicators i:nth-child(3){animation-delay:.8s!important}
+@keyframes dex-light{0%,100%{opacity:1}50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.dex-indicators i{animation:none!important}}
+html[data-font="retro"] :is(h1,h2,h3,.eyebrow,.brand strong){font-family:"Courier New",monospace;letter-spacing:.04em;text-transform:uppercase}
+html[data-font="digital"] :is(h1,h2,h3,.eyebrow,.brand strong){font-family:ui-monospace,monospace;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+html[data-font="standard"] :is(h1,h2,h3,.eyebrow,.brand strong){font-family:system-ui,sans-serif;letter-spacing:normal;text-transform:none}
+html[data-compact="true"] .mon-row{min-height:56px;padding-block:4px}
+html[data-compact="true"] .mon-picture{width:42px;height:42px}
+html[data-compact="true"] .mon-art.small{width:40px;height:40px}
+html[data-art="classic"] .mon-art{image-rendering:pixelated}
+html[data-theme]:is([data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"],[data-theme="johto"],[data-theme="hoenn"],[data-theme="sinnoh"],[data-theme="retro"],[data-theme="modern"],[data-theme="amoled"]) .bottom-nav{border-top:4px solid var(--dex-case);box-shadow:inset 0 2px var(--dex-light)}
+html[data-theme]:is([data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"],[data-theme="johto"],[data-theme="hoenn"],[data-theme="sinnoh"],[data-theme="retro"],[data-theme="amoled"]) :is(.quick-card,.smart-filter-card,.smart-source,.random-team-slot){background:var(--theme-surface);border-color:var(--theme-line);color:var(--theme-ink)}
+html[data-theme]:is([data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"],[data-theme="johto"],[data-theme="hoenn"],[data-theme="sinnoh"],[data-theme="retro"],[data-theme="amoled"]) .quick-card :is(b,small,.quick-arrow){color:var(--theme-ink)}
+@media(max-width:390px){.dex-indicators{display:none!important}}
