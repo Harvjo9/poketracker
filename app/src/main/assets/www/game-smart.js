@@ -1,5 +1,9 @@
 import {GAME_POOL_DATA} from './game-pools.js';
 import {HOME_DEX_DEFINITIONS} from './home-game-dex.js';
+import {referenceFor,TYPE_NAMES} from './pokemon-reference.js';
+import {ALPHA_TARGETS} from './forms-catalog.js';
+const knownAlpha=new Set(ALPHA_TARGETS.map(x=>x.speciesId));
+export const alphaSupported=(game,id)=>['game:legends-arceus','home:hisui'].includes(game?.id)&&knownAlpha.has(id);
 
 // GAME-OWNED keys are always scoped to a game or a specific HOME regional dex.
 // National Living Dex or another game's registration never implies ownership here.
@@ -58,16 +62,25 @@ export function filteredGameSpecies(game,check,filters={},nameLookup=null){
  return game.ids.filter(id=>{
   const owned=check(smartOwnershipKey(game,id));
   if(desired==='owned'&&!owned||desired==='missing'&&owned)return false;
+  if(trait==='alpha'&&!alphaSupported(game,id))return false;
   if(trait!=='all'&&!check(smartTraitKey(game,id,trait)))return false;
   if(text){
    const name=String(nameLookup?.(id)||'').toLowerCase();
-   if(!name.includes(text)&&!String(id).includes(text.replace('#','')))return false;
+   if(!name.includes(text)&&!(/^#?\d+$/.test(text)&&id===Number(text.replace('#',''))))return false;
   }
   return true;
  });
 }
-export function makeRandomTeam({game,check,status='all',trait='all',locked=[],random=Math.random,allowDuplicates=false,size=6}){
- const pool=filteredGameSpecies(game,check,{status,trait});
+export function randomPool(game,check,filters={}){
+ return filteredGameSpecies(game,check,filters).filter(id=>{
+ const ref=referenceFor(id);
+ if(filters.excludeLegendary&&(!ref||ref.legendary)||filters.excludeMythical&&(!ref||ref.mythical)||filters.excludeStarters&&(!ref||ref.starter)||filters.finalOnly&&(!ref||!ref.final))return false;
+ if(filters.mode==='monotype'&&(!TYPE_NAMES.includes(filters.type)||!ref?.types.includes(filters.type)))return false;
+ return true;
+ });
+}
+export function makeRandomTeam({game,check,status='all',trait='all',locked=[],random=Math.random,allowDuplicates=false,size=6,...rules}){
+ const pool=randomPool(game,check,{status,trait,...rules});
  // Never include a locked Pokémon that is not present in this game's candidate pool.
  const kept=new Set();
  const result=Array.from({length:Math.max(1,Math.min(6,Number.isInteger(size)?size:6))},(_,i)=>{
@@ -79,9 +92,15 @@ export function makeRandomTeam({game,check,status='all',trait='all',locked=[],ra
  for(let i=0;i<result.length;i++){
   if(result[i])continue;
   if(!candidates.length)break;
-  const j=Math.max(0,Math.min(candidates.length-1,Math.floor(random()*candidates.length)));
-  const chosen=candidates[j];result[i]=chosen;
-  if(!allowDuplicates)candidates.splice(j,1);
+  let choices=candidates;
+  if(rules.mode==='balanced'){
+   const counts=new Map();for(const sid of result.filter(Boolean))for(const t of referenceFor(sid)?.types||[])counts.set(t,(counts.get(t)||0)+1);
+   const score=id=>(referenceFor(id)?.types||[]).reduce((n,t)=>n+(counts.get(t)||0),0);
+   const best=Math.min(...candidates.map(score));choices=candidates.filter(id=>score(id)===best);
+  }
+  const j=Math.max(0,Math.min(choices.length-1,Math.floor(random()*choices.length)));
+  const chosen=choices[j];result[i]=chosen;
+  if(!allowDuplicates)candidates.splice(candidates.indexOf(chosen),1);
  }
  return result;
 }
