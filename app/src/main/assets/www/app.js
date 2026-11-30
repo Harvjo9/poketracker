@@ -11,8 +11,8 @@ import {entryArtSources,exactFormArtAvailable} from './entry-art.js';
 
 // Local appearance preference only; Pokédex checklists and cloud sync remain untouched.
 const THEME_KEY='poketrack_appearance_v1';
-const THEMES=new Set(['adventure','classic','night']);
-let selectedTheme='adventure';
+const THEMES=new Set(["adventure","classic","night","rotom","kanto","blue","johto","hoenn","sinnoh","retro","modern","amoled"]);
+let selectedTheme='rotom';
 try{
  const savedTheme=localStorage.getItem(THEME_KEY);
  if(THEMES.has(savedTheme))selectedTheme=savedTheme;
@@ -27,6 +27,15 @@ function setAppearanceTheme(next){
 }
 function themeSelector(){
  const options=[
+  {"id":"rotom","title":"Rotom Dex","desc":"Crimson casing · illuminated blue display","colors":["#bd2840","#57c8ed","#132d42"]},
+  {"id":"kanto","title":"Kanto Dex","desc":"Classic red device · green display","colors":["#b92539","#9dd5a5","#24352b"]},
+  {"id":"blue","title":"Classic Blue Dex","desc":"Blue casing · cool digital display","colors":["#2866a8","#73d7e8","#132c46"]},
+  {"id":"johto","title":"Johto Dex","desc":"Red casing · amber digital display","colors":["#a93b35","#f5c36a","#38291e"]},
+  {"id":"hoenn","title":"Hoenn Dex","desc":"Rounded handheld · teal display","colors":["#b83b3c","#6bd6bb","#153a3c"]},
+  {"id":"sinnoh","title":"Sinnoh Dex","desc":"Dual-panel inspired · icy display","colors":["#52669c","#a3d9ff","#1e304c"]},
+  {"id":"retro","title":"Game Boy Retro","desc":"Monochrome green · pixel-inspired labels","colors":["#52663a","#c5d98b","#253219"]},
+  {"id":"modern","title":"Modern Dex","desc":"Clean light device · cyan accents","colors":["#167b99","#32b9cb","#edf7fa"]},
+  {"id":"amoled","title":"AMOLED Dex","desc":"Black display · red indicators","colors":["#dc4660","#66d5eb","#000000"]},
   {id:'adventure',title:'Adventure',desc:'Bright Pokémon colors',colors:['#f44b64','#2c86eb','#ffcb36']},
   {id:'classic',title:'Classic Dex',desc:'Red · white · navy',colors:['#d92f45','#f8fafc','#172940']},
   {id:'night',title:'Trainer Night',desc:'Navy · electric blue',colors:['#172c51','#6b8af6','#ffcd54']}
