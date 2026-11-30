@@ -20,7 +20,7 @@ assert.equal(getGameOption('game:xd').ids.length,386,'XD Gen III GBA link roster
 assert.ok(/not a list of story-obtainable/i.test(gamePoolNote(getGameOption('game:xd'))));
 assert.equal(getGameOption('home:paldea').ids.length,400);
 assert.equal(getGameOption('home:hisui').ids.length,242);
-assert.equal(getGameOption('home:lumiose').ids.length,232,'Lumiose species catalog should include 232 before reward exceptions');
+assert.equal(getGameOption('home:lumiose').ids.length,230,'HOME Lumiose reward subset excludes special exceptions');
 const paldea=getGameOption('home:paldea'),letsgo=getGameOption('home:kanto-lg');
 assert.equal(smartOwnershipKey(paldea,25),'coll:game:scarlet-violet:paldea:25','Existing HOME progress key MUST be reused');
 assert.equal(smartOwnershipKey(letsgo,25),'coll:game:lets-go:kanto-lg:25','Other HOME registration must be independent');
