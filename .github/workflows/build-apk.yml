@@ -2,9 +2,10 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.5.1-usability]
+    branches: [main, dev/v0.5.2-form-viewer]
 permissions:
   contents: read
+  actions: read
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -33,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in app/src/main/assets/www/{app,data,store,sync,config,entry-art,distributions,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui,pokemon-reference}.js; do
+          for file in app/src/main/assets/www/{app,data,store,sync,config,entry-art,distributions,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui,pokemon-reference,form-reference,form-art-index,form-viewer}.js; do
             node --input-type=module --check < "$file"
           done
       - name: Verify Pokédex and form catalog requirements
@@ -56,6 +57,8 @@ jobs:
         run: node scripts/verify-terastal.mjs
       - name: Verify cross-game search & randomizer
         run: node scripts/verify-smart-games.mjs
+      - name: Verify interactive form viewer
+        run: node scripts/verify-form-viewer.mjs
       - name: Check stable signing setup
         id: signing
         shell: bash
@@ -63,38 +66,12 @@ jobs:
           KEYSTORE_B64: ${{ secrets.POKE_TRACK_KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.POKE_TRACK_STORE_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASS" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "Stable signing configured; release APK enabled."
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Stable signing not yet configured; only a temporary debug APK will be available."
-          fi
-      - name: Build temporary debug APK
-        run: gradle --no-daemon :app:assembleDebug
-      - name: Upload temporary debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: poke-track-v0.5.1-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
-      - name: Smoke-test release signing with disposable key
-        if: steps.signing.outputs.ready != 'true'
-        shell: bash
-        run: |
           set -euo pipefail
-          umask 077
-          export POKE_TRACK_KEYSTORE_PATH="$RUNNER_TEMP/poketrack-smoke.jks"
-          export POKE_TRACK_STORE_PASSWORD="$(openssl rand -hex 24)"
-          export POKE_TRACK_KEY_ALIAS="poketrack-release"
-          export POKE_TRACK_KEY_PASSWORD="$POKE_TRACK_STORE_PASSWORD"
-          trap 'rm -f "$RUNNER_TEMP/poketrack-smoke.jks"' EXIT
-          keytool -genkeypair -keystore "$POKE_TRACK_KEYSTORE_PATH" -storetype PKCS12 -alias "$POKE_TRACK_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 2 -storepass "$POKE_TRACK_STORE_PASSWORD" -keypass "$POKE_TRACK_KEY_PASSWORD" -dname "CN=Poke Track Signing Smoke Test, O=Temporary CI Only" -noprompt >/dev/null 2>&1
-          gradle --no-daemon :app:assembleRelease
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "app/build/outputs/apk/release/app-release.apk"
-          echo "Release signing passed. Test key and signed smoke-test APK are NOT published."
-          rm -f app/build/outputs/apk/release/app-release.apk
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ]; then
+            echo "Permanent signing secrets missing; refusing to publish." >&2
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Restore stable signing keystore (private)
         if: steps.signing.outputs.ready == 'true'
         shell: bash
@@ -119,12 +96,45 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "app/build/outputs/apk/release/app-release.apk"
           echo "APK signature verified."
+      - name: Download prior signed release for continuity verification
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46513973678
+          artifact-ids: 15425350112
+          path: prior-release
+      - name: Verify certificate continuity and Android upgrade metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          old="$(find prior-release -name app-release.apk -type f -print -quit)"
+          new="app/build/outputs/apk/release/app-release.apk"
+          test -f "$old"
+          for apk in "$old" "$new"; do
+            "$tools/apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest:' > "$apk.cert"
+            "$tools/aapt" dump badging "$apk" | grep "^package:" > "$apk.package"
+            test -s "$apk.cert"
+          done
+          diff -u "$old.cert" "$new.cert"
+          python3 - "$old.package" "$new.package" <<'PY'
+          import re, sys
+          def info(p):
+              line=open(p).read()
+              return re.search(r"name='([^']+)'",line)[1],int(re.search(r"versionCode='(\d+)'",line)[1])
+          before, after=map(info,sys.argv[1:])
+          assert before[0]==after[0]=='app.poketrack.livingdex'
+          assert after[1]>before[1],(before,after)
+          print("Certificate continuity, application ID and version upgrade verified.")
+          PY
+      - name: Prepare clearly named signed APK
+        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.5.2-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: poke-track-v0.5.1-stable-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          name: Poke-Track-v0.5.2-SIGNED
+          path: Poke-Track-v0.5.2-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key
