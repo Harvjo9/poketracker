@@ -33,7 +33,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in app/src/main/assets/www/{app,data,store,sync,config,entry-art,distributions,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui}.js; do
+          for file in app/src/main/assets/www/{app,data,store,sync,config,entry-art,distributions,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui,pokemon-reference}.js; do
             node --input-type=module --check < "$file"
           done
       - name: Verify Pokédex and form catalog requirements
