@@ -86,3 +86,22 @@ assert.ok(generator.includes('data-random-size')&&generator.includes('data-rando
 assert.ok(app.includes('data-detail-open')&&app.includes('data-detail-anchor')&&app.includes('scrollIntoView'));
 assert.ok(app.includes('data-open-cloud')&&app.includes('id="cloud-settings"'));
 assert.ok(app.includes('data-dex-filter')&&app.includes('alpha-missing'));
+
+const {referenceFor,POKEMON_REFERENCE,TYPE_NAMES}=await import('../app/src/main/assets/www/pokemon-reference.js');
+const {randomPool,alphaSupported}=await import('../app/src/main/assets/www/game-smart.js');
+assert.equal(POKEMON_REFERENCE.size,1025);
+assert.deepEqual(referenceFor(133).types,['normal']);
+assert.deepEqual(referenceFor(133).abilities,[['run-away',false],['adaptability',false],['anticipation',true]]);
+assert.equal(referenceFor(150).legendary,true);
+assert.equal(referenceFor(151).mythical,true);
+assert.equal(TYPE_NAMES.length,18);
+const ruleGame={...testGame,ids:[1,3,6,25,150,151,445]};
+assert.deepEqual(randomPool(ruleGame,()=>false,{excludeLegendary:true,excludeMythical:true}),[1,3,6,25,445]);
+assert.deepEqual(randomPool(ruleGame,()=>false,{mode:'monotype',type:'fire'}),[6]);
+assert.deepEqual(randomPool(ruleGame,()=>false,{finalOnly:true}),[3,6,150,151,445]);
+assert.equal(alphaSupported(getGameOption('game:scarlet'),25),false);
+assert.equal(alphaSupported(getGameOption('game:legends-arceus'),25),true);
+assert.equal(alphaSupported(getGameOption('game:legends-arceus'),150),false);
+assert.ok(generator.includes('data-random-rule'));
+assert.ok(app.includes('dexAbility')&&app.includes('Hidden ability:'));
+console.log('✅ Offline reference data and expanded team rules verified.');
