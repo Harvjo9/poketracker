@@ -3,7 +3,13 @@ import {HOME_DEX_DEFINITIONS} from './home-game-dex.js';
 import {referenceFor,TYPE_NAMES} from './pokemon-reference.js';
 import {ALPHA_TARGETS} from './forms-catalog.js';
 const knownAlpha=new Set(ALPHA_TARGETS.map(x=>x.speciesId));
-export const alphaSupported=(game,id)=>['game:legends-arceus','home:hisui'].includes(game?.id)&&knownAlpha.has(id);
+// Species-level Z-A eligibility: native roster minus unobtainable Alpha species.
+// https://www.serebii.net/legendsz-a/unobtainablealpha.shtml
+// https://www.serebii.net/legendsz-a/transferonly.shtml
+// Does not imply every form, gender or shiny combination is obtainable.
+const zaAlphaExcluded=new Set([150,380,381,382,383,384,485,491,638,639,640,647,648,649,716,717,718,719,720,721,801,802,807,808,809]);
+const zaAlphaGames=new Set(['game:legends-za','game:mega-dimension','home:lumiose','home:hyperspace']);
+export const alphaSupported=(game,id)=>Boolean(game?.ids.includes(id)&&(['game:legends-arceus','home:hisui'].includes(game.id)?knownAlpha.has(id):zaAlphaGames.has(game.id)&&!zaAlphaExcluded.has(id)));
 
 // GAME-OWNED keys are always scoped to a game or a specific HOME regional dex.
 // National Living Dex or another game's registration never implies ownership here.
