@@ -26,7 +26,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager "build-tools;35.0.0" >/dev/null
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n1)"; fi
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" "build-tools;35.0.0" >/dev/null
           tools="$ANDROID_HOME/build-tools/35.0.0"
           for dir in old new; do
             apk="$(find "$dir" -name app-release.apk -type f -print -quit)"
