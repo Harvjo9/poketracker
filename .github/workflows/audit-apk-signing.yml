@@ -1,0 +1,40 @@
+name: Audit APK signing continuity
+on:
+  push:
+    branches: [audit/apk-signing-continuity]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46483784808
+          artifact-ids: 15409891073
+          path: old
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46513973678
+          artifact-ids: 15425350112
+          path: new
+      - name: Compare actual APK certificates and package versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "build-tools;35.0.0" >/dev/null
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          for dir in old new; do
+            apk="$(find "$dir" -name app-release.apk -type f -print -quit)"
+            test -n "$apk"
+            "$tools/apksigner" verify --print-certs "$apk" | tee "$dir/cert.txt"
+            "$tools/aapt" dump badging "$apk" | grep "^package:" | tee "$dir/package.txt"
+            grep 'certificate SHA-256 digest:' "$dir/cert.txt" > "$dir/fingerprint.txt"
+            test -s "$dir/fingerprint.txt"
+          done
+          diff -u old/fingerprint.txt new/fingerprint.txt
+          echo "Actual signing certificates match."
