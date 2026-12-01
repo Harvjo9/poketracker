@@ -413,3 +413,40 @@ html[data-theme]:is([data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"
 .viewer-tracking .small-note,.viewer-control .small-note{font-size:11px;line-height:1.35;margin:2px 0}
 .viewer-tracking h4{font-size:13px;margin:0 0 4px}
 @media(min-width:700px){.detail-sheet{max-height:90dvh;padding:16px 20px 25px}.viewer-stage{height:180px}}
+
+/* v0.6.0: independently arranged encyclopedia and collector sections */
+.dex-detail-sheet{scroll-padding-top:118px}
+.dex-sticky-head{position:sticky;top:-10px;z-index:8;background:var(--theme-surface);padding:4px 0 6px;border-bottom:1px solid var(--theme-line)}
+.dex-sticky-head .detail-intro{position:relative;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-right:46px}
+.dex-sticky-head .sheet-close{position:absolute;right:6px;top:8px;width:34px;height:34px}
+.dex-sticky-head .dex-display-toggle{font-size:12px;min-height:40px;white-space:nowrap;padding:6px 9px}
+.dex-display-section{border:1px solid var(--theme-line);border-radius:12px;margin:8px 0;overflow:hidden;background:var(--theme-surface);color:var(--theme-ink);scroll-margin-top:120px}
+.dex-section-heading{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;padding:9px 12px;min-height:42px;font-size:13px;font-weight:800;color:var(--theme-ink);background:color-mix(in srgb,var(--theme-secondary) 8%,var(--theme-surface));border-bottom:1px solid var(--theme-line)}
+.dex-section-heading[aria-expanded="false"]{border-bottom:0}
+.dex-section-content{padding:10px;display:grid;gap:7px}
+.dex-section-content>.detail-block{margin:0;padding:0;border:0}
+.dex-section-content .viewer-single{grid-template-columns:minmax(0,1fr)}
+.dex-section-content .viewer-image{height:100%}
+.dex-display-panel{padding:10px;border:1px solid var(--theme-line);border-radius:10px;display:grid;gap:8px;margin:10px 0;color:var(--theme-ink)}
+.dex-order-list{max-height:360px;overflow:auto;display:grid;gap:4px}
+.dex-order-row{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px;align-items:center;gap:4px;border-bottom:1px solid var(--theme-line);padding:3px 0}
+.dex-order-row label{font-size:13px;display:flex;align-items:center;gap:5px}
+.dex-order-row input{width:18px;height:18px;accent-color:var(--theme-secondary);flex-shrink:0}
+.dex-order-row button{min-height:38px;background:var(--theme-surface);color:var(--theme-ink);border:1px solid var(--theme-line);border-radius:7px;font-weight:800}
+.dex-order-row button:disabled{opacity:.35}
+.dex-flavor{line-height:1.55;padding:8px 3px;font-size:15px}
+.dex-flavor small,.encyclopedia-ability small{display:block;color:var(--theme-muted);font-size:11px;margin-bottom:5px}
+.encyclopedia-ability{padding:7px 0;border-bottom:1px solid var(--theme-line);font-size:14px;line-height:1.4}
+.encyclopedia-ability p{margin:5px 0}
+.dex-stat-list{display:grid;gap:8px}.dex-stat-row{display:grid;grid-template-columns:65px minmax(0,1fr) 30px;align-items:center;gap:6px;font-size:12px}
+.dex-stat-track{height:9px;border-radius:20px;background:var(--theme-line);overflow:hidden}.dex-stat-track i{display:block;height:100%;background:var(--theme-secondary);border-radius:20px}
+.dex-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}.dex-facts b{text-align:right;overflow-wrap:anywhere}
+.evolution-tree{display:grid;gap:8px}.evolution-node{min-width:0;display:grid;justify-items:start;gap:5px}
+.evolution-mon{display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--theme-line);border-radius:8px;color:var(--theme-ink);background:var(--theme-surface);max-width:100%}
+.evolution-mon.current{border:2px solid var(--theme-secondary)}
+.evolution-mon img{width:46px;height:46px;object-fit:contain}
+.evolution-children{border-left:2px solid var(--theme-secondary);margin-left:10px;padding-left:10px;display:grid;gap:12px;min-width:0}
+.evolution-condition{font-size:11px;color:var(--theme-muted);line-height:1.4;overflow-wrap:anywhere}
+.evolution-condition p{margin:3px 0}.evolution-branch{display:grid;gap:6px}
+.game-availability{display:flex;flex-wrap:wrap;gap:5px}
+.game-availability span{font-size:11px;padding:5px 8px;border:1px solid var(--theme-line);border-radius:8px}
