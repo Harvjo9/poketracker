@@ -60,7 +60,9 @@ export function viewerTracking(form,shiny,shinyTargets){
 
 // UI dimensions are independent. Keep legacy identifiers and tracking keys.
 export function viewerDimensions(forms){
- return {regular:forms.filter(f=>!['alpha','za-alpha'].includes(f.collection)&&f.id!=='female'),alpha:forms.filter(f=>['alpha','za-alpha'].includes(f.collection)),female:forms.find(f=>f.id==='female')};
+ const explicitFemale=forms.find(f=>f.collection==='variants'&&String(f.item?.id).endsWith(':female'));
+ const female=forms.find(f=>f.id==='female')||(explicitFemale?{...explicitFemale,id:'female',name:forms[0].name+' · Female',collection:'main'}:null);
+ return {regular:forms.filter(f=>!['alpha','za-alpha'].includes(f.collection)&&f.id!=='female'),alpha:forms.filter(f=>['alpha','za-alpha'].includes(f.collection)),female};
 }
 export function viewerGenderOptions(form){return form.collection==='main'&&slots(form.speciesId).includes('Male')?['male','female']:[];}
 export function resolveViewer(forms,formId,alphaId,gender){
