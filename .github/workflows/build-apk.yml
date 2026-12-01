@@ -2,7 +2,7 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.5.2-form-viewer]
+    branches: [main, dev/v0.5.3-viewer-polish]
 permissions:
   contents: read
   actions: read
@@ -100,15 +100,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46513973678
-          artifact-ids: 15425350112
+          run-id: 46532923402
+          artifact-ids: 15433162312
           path: prior-release
       - name: Verify certificate continuity and Android upgrade metadata
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          old="$(find prior-release -name app-release.apk -type f -print -quit)"
+          old="$(find prior-release -name Poke-Track-v0.5.2-SIGNED.apk -type f -print -quit)"
           new="app/build/outputs/apk/release/app-release.apk"
           test -f "$old"
           for apk in "$old" "$new"; do
@@ -129,13 +129,13 @@ jobs:
           print("Certificate continuity, application ID and version upgrade verified.")
           PY
       - name: Prepare clearly named signed APK
-        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.5.2-SIGNED.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.5.3-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Poke-Track-v0.5.2-SIGNED
-          path: Poke-Track-v0.5.2-SIGNED.apk
+          name: Poke-Track-v0.5.3-SIGNED
+          path: Poke-Track-v0.5.3-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key
