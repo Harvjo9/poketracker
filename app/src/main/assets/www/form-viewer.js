@@ -2,6 +2,11 @@ import {EXACT_FORM_IMAGES,entryArtSources} from './entry-art.js';
 import {HOME_ART_FILES} from './form-art-index.js';
 import {FORM_REFERENCE,GENDER_DIFFERENCES} from './form-reference.js';
 import {referenceFor} from './pokemon-reference.js';
+// Wild Zone 20 Kanto and Johto/Unova starter encounters are not shiny- or Alpha-locked. Evolutions retain both traits.
+// https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pok%C3%A9mon_in_Pok%C3%A9mon_Legends%3A_Z-A
+// https://www.serebii.net/legendsz-a/shinypokemon.shtml
+export const ZA_VERIFIED_SHINY_ALPHA=new Set([1,2,3,4,5,6,7,8,9,152,153,154,158,159,160,498,499,500]);
+export const zaShinyAlphaKey=id=>'game-trait:game:legends-za:'+id+':shiny-alpha';
 import {slots} from './data.js';
 const HOME='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/';
 const OFFICIAL='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/';
@@ -48,7 +53,27 @@ export function viewerTracking(form,shiny,shinyTargets){
   const all=slots(form.speciesId);
   return (form.id==='female'?all.filter(s=>s.startsWith('Female')):all).map(s=>({key:'main:'+form.speciesId+':'+s,label:s}));
  }
- if(form.collection==='za-alpha')return shiny?[]:[{key:form.key,label:'Z-A Alpha registration (species-level)'}];
+ if(form.collection==='za-alpha')return shiny?(ZA_VERIFIED_SHINY_ALPHA.has(form.speciesId)?[{key:zaShinyAlphaKey(form.speciesId),label:'Shiny Alpha · Legends: Z-A (species-level)'}]:[]):[{key:form.key,label:'Z-A Alpha registration (species-level)'}];
  if(shiny){const target=shinyTargets.get(form.id);return target?[{key:'coll:shiny-forms:'+target.id,label:target.name}]:[];}
  return [{key:'coll:'+form.collection+':'+form.item.id,label:form.collection==='mega'?'Mega registration (not a stored Mega Pokémon)':form.item.name}];
+}
+
+// UI dimensions are independent. Keep legacy identifiers and tracking keys.
+export function viewerDimensions(forms){
+ return {regular:forms.filter(f=>!['alpha','za-alpha'].includes(f.collection)&&f.id!=='female'),alpha:forms.filter(f=>['alpha','za-alpha'].includes(f.collection)),female:forms.find(f=>f.id==='female')};
+}
+export function viewerGenderOptions(form){return form.collection==='main'&&slots(form.speciesId).includes('Male')?['male','female']:[];}
+export function resolveViewer(forms,formId,alphaId,gender){
+ const dims=viewerDimensions(forms);
+ const regular=selectForm(dims.regular,formId);
+ const alpha=dims.alpha.find(f=>f.id===alphaId);
+ // Do not assume every variant has an Alpha equivalent; use the explicitly catalogued Alpha form.
+ if(alpha)return alpha;
+ if(regular.id==='base'&&gender==='female'&&dims.female)return dims.female;
+ return regular;
+}
+export function viewerGenderTracking(form,shiny,targets,gender){
+ const rows=viewerTracking(form,shiny,targets);
+ if(!shiny&&form.collection==='main'&&slots(form.speciesId).includes('Male'))return rows.filter(row=>row.key.endsWith(gender==='female'?':Female':':Male'));
+ return rows;
 }
