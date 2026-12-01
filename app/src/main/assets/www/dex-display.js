@@ -1,0 +1,27 @@
+// Layout preferences are device-local, separate from collection records.
+export const DISPLAY_KEY='poketrack_dex_display_v1';
+export const SECTIONS=[['art','Artwork'],['shiny','Normal / Shiny'],['forms','Form selector'],['flavor','Pokédex flavor text'],['flavorGame','Flavor text game selector'],['gender','Gender controls'],['alpha','Alpha controls'],['tracking','Selected appearance tracking'],['typing','Typing'],['abilities','Abilities & descriptions'],['stats','Base stats'],['bio','Height, weight & species'],['breeding','Catch rate, egg groups & gender ratio'],['evolution','Evolution tree'],['games','Game availability'],['markers','Collection markers'],['living','Main Living Dex'],['tera','Tera types'],['favorites','Shiny & favorites'],['gallery','Forms gallery'],['special','Specialty collections']];
+const keys=SECTIONS.map(s=>s[0]);
+const classic=['art','shiny','flavor'];
+const defaultClosed=['stats','bio','breeding','evolution','games','gallery','special'];
+export function preset(mode){const m=['classic','collector','custom'].includes(mode)?mode:'collector';return {mode:m,order:[...keys],visible:m==='classic'?[...classic]:[...keys],collapsed:m==='classic'?[]:[...defaultClosed]};}
+export function normalizeDisplay(raw){const p=preset(raw?.mode);if(!raw||typeof raw!=='object')return p;
+ const unique=a=>[...new Set(Array.isArray(a)?a.filter(k=>keys.includes(k)):[])];
+ p.order=[...unique(raw.order),...keys.filter(k=>!unique(raw.order).includes(k))];
+ p.visible=Array.isArray(raw.visible)?unique(raw.visible):p.visible;
+ p.collapsed=Array.isArray(raw.collapsed)?unique(raw.collapsed):p.collapsed;
+ return p;
+}
+export function moveSection(p,key,delta){const i=p.order.indexOf(key),j=i+delta;if(i<0||j<0||j>=p.order.length)return p;const order=[...p.order];[order[i],order[j]]=[order[j],order[i]];return {...p,order,mode:'custom'};}
+export function toggleVisibility(p,key,visible){if(!keys.includes(key))return p;return {...p,mode:'custom',visible:visible?[...new Set([...p.visible,key])]:p.visible.filter(k=>k!==key)};}
+export function toggleCollapse(p,key){if(!keys.includes(key))return p;return {...p,collapsed:p.collapsed.includes(key)?p.collapsed.filter(k=>k!==key):[...p.collapsed,key]};}
+export function visibleSections(p){return p.order.filter(k=>p.visible.includes(k));}
+export function collapseAll(p,collapse){return {...p,collapsed:collapse?[...keys]:[]};}
+export function chooseFlavor(data,id,version){const texts=data?.species?.[id]?.flavor||{};const available=Object.keys(texts).sort((a,b)=>Number(b)-Number(a));const key=available.includes(String(version))?String(version):available[0];return {key,text:key?texts[key]:null,available};}
+export function selectedMetrics(data,form){const n=Number(form.file?.match(/^(\d+)\.png$/)?.[1]);const sid=form.speciesId,s=data?.species?.[sid];if(!s)return null;
+ if(n>1025){const ref=data.forms?.[n];return ref?.species===sid?ref:null;}
+ if(form.collection==='main'||form.collection==='alpha'||form.collection==='za-alpha')return data.forms?.[s.default]||null;
+ if(['vivillon','alcremie','unown','furfrou'].includes(form.collection))return data.forms?.[s.default]||null;
+ return null;
+}
+export function evolutionFamily(data,id){const s=data?.species?.[id];return s?.chain?Object.entries(data.species).filter(([,v])=>v.chain===s.chain).map(([k,v])=>({id:Number(k),...v})):[];}
