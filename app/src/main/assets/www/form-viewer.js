@@ -66,7 +66,7 @@ export function viewerGenderOptions(form){return form.collection==='main'&&slots
 export function resolveViewer(forms,formId,alphaId,gender){
  const dims=viewerDimensions(forms);
  const regular=selectForm(dims.regular,formId);
- const alpha=dims.alpha.find(f=>f.id===alphaId);
+ const alpha=viewerAlphaOptions(forms,regular.id).find(f=>f.id===alphaId);
  // Do not assume every variant has an Alpha equivalent; use the explicitly catalogued Alpha form.
  if(alpha)return alpha;
  if(regular.id==='base'&&gender==='female'&&dims.female)return dims.female;
@@ -76,4 +76,15 @@ export function viewerGenderTracking(form,shiny,targets,gender){
  const rows=viewerTracking(form,shiny,targets);
  if(!shiny&&form.collection==='main'&&slots(form.speciesId).includes('Male'))return rows.filter(row=>row.key.endsWith(gender==='female'?':Female':':Male'));
  return rows;
+}
+
+export function viewerAlphaOptions(forms,formId){
+ const dims=viewerDimensions(forms),regular=selectForm(dims.regular,formId);
+ return dims.alpha.filter(f=>f.file&&regular.file&&f.file===regular.file);
+}
+export function viewerRegularFor(forms,selected){
+ const dims=viewerDimensions(forms);
+ if(selected.id==='female')return 'base';
+ if(['alpha','za-alpha'].includes(selected.collection))return dims.regular.find(f=>f.file===selected.file)?.id||'base';
+ return selected.id;
 }
