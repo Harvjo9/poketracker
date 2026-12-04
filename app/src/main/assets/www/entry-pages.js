@@ -17,3 +17,11 @@ export function entryPageForSection(id){return ENTRY_PAGES.find(p=>p.sections.in
 export function categoryPrefs(raw){return Array.isArray(raw)?[...new Set(raw.filter(x=>CATEGORY_IDS.includes(x)))]:['living'];}
 export function adjacentSpecies(id,delta,max){const next=Number(id)+Number(delta);return Number.isInteger(next)&&next>=1&&next<=max?next:null;}
 export function quickOwnership(monId,slots,selected,shiny,tracking){if(selected.collection==='main'&&!shiny)return slots.map(slot=>({key:'main:'+monId+':'+slot,label:slot}));return tracking;}
+
+// Normal and shiny ownership always remain independent of preview state.
+export function compactOwnership(monId,slots,selected,normalRows,shinyRows){
+ const normal=quickOwnership(monId,slots,selected,false,normalRows);
+ const labelFor=label=>({Male:'♂ Male',Female:'♀ Female','Male 1':'♂ 1','Male 2':'♂ 2','Female 1':'♀ 1','Female 2':'♀ 2',First:'Copy 1',Second:'Copy 2'})[label]||label;
+ return [...normal.map(t=>({...t,label:labelFor(t.label),preview:'normal',gender:t.label.startsWith('Female')?'female':t.label.startsWith('Male')?'male':null})),...shinyRows.map(t=>({...t,label:'✨ Shiny',preview:'shiny',gender:null}))];
+}
+export function ownershipPreview(row,wasOwned,current){return {shiny:row.preview==='shiny'?!wasOwned:false,gender:row.gender||current.gender};}
