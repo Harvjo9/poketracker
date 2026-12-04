@@ -28,7 +28,7 @@ assert.ok(Object.keys(EXACT_FORM_IMAGES).length>=400,'Expected mapped exact imag
 assert.equal(EVENT_DISTRIBUTIONS.length,6);
 assert.equal(WORLDS_DISTRIBUTIONS.length,5);
 assert.ok(get('events').starter&&get('worlds').starter,'Distribution lists must not imply completeness');
-assert.equal(get('events').items.length,6);
+assert.ok(get('events').items.length>=7,'Expanded event catalog must preserve old and add documented entries');
 assert.equal(get('worlds').items.length,5);
 assert.ok(html.includes('entry-visual.css'),'Stylesheet missing');
 assert.ok(js.includes('collectionEntryRow(coll,item)'),'Collection image row not rendered');
