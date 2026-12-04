@@ -39,13 +39,22 @@ export function viewerReference(form){
  if(form.collection==='main'||['alpha','za-alpha','gmax'].includes(form.collection)||COSMETIC.has(form.speciesId)&&['variants','vivillon','alcremie','unown','furfrou'].includes(form.collection))return referenceFor(form.speciesId);
  return null;
 }
-export function viewerImage(form,shiny){
+export function viewerImage(form,shiny,style='home'){
  let file=form.file;
  if(form.collection==='alpha'&&form.item?.name.includes('Hisuian')&&file===form.speciesId+'.png')file=null;
  const path=file?(shiny?'shiny/':'')+file:null;
- if(path&&HOME_ART_FILES.has(path))return {url:HOME+path,label:['alpha','za-alpha'].includes(form.collection)?'Species/form artwork — Alpha size is not illustrated.':'Form artwork'};
- if(form.id==='base'&&!shiny)return {url:OFFICIAL+form.speciesId+'.png',label:'Default species artwork'};
- return {url:null,label:'Exact '+(shiny?'shiny ':'')+'artwork unavailable'};
+ const exact=path&&HOME_ART_FILES.has(path);
+ const numeric=Boolean(file&&/^(female\/)?\d+\.png$/.test(file));
+ const female=Boolean(file?.startsWith('female/'));
+ const classic=numeric?'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+path:null;
+ const official=numeric&&!female?OFFICIAL+path:null;
+ const home=exact?HOME+path:null;
+ // Every fallback retains the selected form and shiny/gender identity. Cosmetic
+ // suffixes only have HOME paths. Missing female artwork must not show male.
+ const choices=style==='classic'?[classic,home,official]:style==='artwork'?[official,home,classic]:[home];
+ if(style==='home'&&form.id==='base'&&!shiny)choices.push(official);
+ const sources=[...new Set(choices.filter(Boolean))];
+ return {url:sources[0]||null,sources,label:sources.length?(['alpha','za-alpha'].includes(form.collection)?'Species/form artwork — Alpha size is not illustrated.':'Form artwork (exact identity)'):'Exact '+(shiny?'shiny ':'')+'artwork unavailable'};
 }
 export function viewerTracking(form,shiny,shinyTargets){
  if(form.collection==='main'){
