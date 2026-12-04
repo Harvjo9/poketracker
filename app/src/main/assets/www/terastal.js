@@ -28,3 +28,12 @@ export const teraSlotKey = (speciesId,slot)=>`tera:slot:${speciesId}:${slot}`;
 export const teraOwnedKey = (speciesId,typeId)=>`tera:owned:${speciesId}:${typeId}`;
 export const TERA_TYPE_ENTRIES = TERA_TYPES.map(t=>({id:t.id,name:t.name+' Tera Type',icon:t.icon,color:t.color}));
 export const TERA_NOTE='Personal checklist: one representative of each of the 19 Tera types, including Stellar. This is NOT an official Pokémon HOME reward Dex. Recorded Pokémon Tera types and this checklist are independent.';
+
+// Ogerpon may carry any of its four mask-dependent Tera types; Terapagos
+// is always Stellar. Preserve historic records so corrections are voluntary.
+export function teraAllowedForSpecies(speciesId,type){
+ if(!isTeraType(type))return false;
+ if(Number(speciesId)===1017)return ['grass','water','fire','rock'].includes(type);
+ if(Number(speciesId)===1024)return type==='stellar';
+ return true;
+}
