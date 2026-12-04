@@ -464,3 +464,23 @@ html :is(input,select,textarea,button){font-family:inherit}
 .sync-record-counts span{padding:7px;border:1px solid var(--theme-line);border-radius:8px}
 .dex-order-row button:focus-visible,.dex-order-row input:focus-visible{outline:2px solid var(--theme-ink)}
 .dex-detail-sheet .entry-art img{object-fit:contain;max-width:100%;max-height:100%}
+
+/* Discovery: responsive form cards, reference tables, and controls inherit the active theme. */
+.discovery-page{display:grid;gap:10px}
+.disc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.disc-fields label,.discovery-page>label{display:grid;gap:4px;min-width:0;font-size:12px;font-weight:700}
+.disc-fields :is(input,select),.discovery-page>label input{width:100%;min-width:0;padding:8px;min-height:42px;border:1px solid var(--theme-line);border-radius:8px;background:var(--theme-surface);color:var(--theme-ink);font:inherit}
+.disc-result,.disc-reference{display:grid;gap:6px;border:1px solid var(--theme-line);border-radius:10px;padding:9px;min-width:0;background:var(--theme-surface);color:var(--theme-ink)}
+.disc-form-link{display:flex;gap:8px;align-items:center;text-align:left;width:100%;min-width:0;color:var(--theme-ink);background:none;border:0;padding:4px}
+.disc-form-link img{width:52px;height:52px;object-fit:contain;flex-shrink:0}
+.disc-form-link span{min-width:0;overflow-wrap:anywhere}.disc-form-link small{display:block;font-size:10px}
+.disc-index-row,.disc-learn button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:42px;padding:8px;border:1px solid var(--theme-line);border-radius:8px;background:var(--theme-surface);color:var(--theme-ink);text-align:left}
+.disc-learn{display:grid;gap:4px;max-height:65vh;overflow:auto}.disc-learn small{font-size:11px;text-align:right}
+.disc-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:start}
+.disc-compare .disc-form-link{flex-direction:column;text-align:center}.disc-compare p{font-size:12px;overflow-wrap:anywhere}
+.disc-stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;align-items:center;padding:6px;border-bottom:1px solid var(--theme-line)}
+.disc-match-row{display:grid;grid-template-columns:35px minmax(0,1fr);gap:5px;align-items:start;margin:4px 0}
+.disc-match-row>div{display:flex;flex-wrap:wrap;gap:4px}.disc-match-row .dex-type{font-size:10px;padding:4px 6px}
+.disc-family-condition{font-size:12px}.disc-family-condition p{margin:4px 0}
+.discovery-page .outline-btn{white-space:normal}.disc-stat span{font-size:12px}
+@media(max-width:350px){.disc-fields{grid-template-columns:1fr}}
