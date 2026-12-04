@@ -36,6 +36,7 @@ const notDistinct=new Set([
 const capPattern=/^25:.*-cap$/;
 export function shinyFormExclusion(source,item){
  const key=source+'|'+item.id;
+ if(item.registration&&item.required===false)return 'Game-exclusive appearance; excluded from Shiny HOME targets.';
  if(VERIFIED_LOCKED_FORM_REASONS.has(key))return VERIFIED_LOCKED_FORM_REASONS.get(key);
  if(source==='variants'&&specialDuplicateSpecies.has(Number(item.speciesId)))return 'Tracked instead in the dedicated form collection.';
  if(source==='variants'&&notDistinct.has(String(item.id)))return 'This is the base species, already covered by the Shiny Dex.';
