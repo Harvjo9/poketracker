@@ -73,6 +73,8 @@ export function exactFormArtAvailable(collection,item){
 // a placeholder, never an unrelated base image labeled as the selected form.
 export function strictEntryArt(collection,item,style='home'){
  const coll=String(collection),id=String(item.id),sid=Number(item.speciesId);
+ if(coll==='shiny-alpha-hisui')return strictEntryArt('shiny-forms',{...item,id:'alpha|'+id,sourceCollection:'alpha',originId:id},style);
+ if(item.registration&&id.startsWith('historical-'))return {sources:[],exact:false};
  const formCollections=['regional','variants','vivillon','alcremie','unown','furfrou','mega','gmax','shiny-forms','alpha'];
  let file=null,shiny=Boolean(item.shiny)||coll==='shiny'||coll==='shiny-forms';
  if(coll==='shiny-forms'){file=shinyArtFile(item);if(!file&&item.sourceCollection==='alpha'&&!String(item.name).includes('Hisuian'))file=sid===550?'10247.png':sid+'.png';}
