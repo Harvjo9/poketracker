@@ -62,3 +62,49 @@ export function advancedSearch(data,ency,monLookup,raw,owned=()=>false){
 export function formForViewer(data,ency,form){const id=Number(form.file?.match(/^(\d+)\.png$/)?.[1]);if(id>1025)return data?.forms[id]?.species===form.speciesId?id:null;if(['main','alpha','za-alpha','vivillon','alcremie','unown','furfrou'].includes(form.collection))return ency?.species[form.speciesId]?.default??null;return null;}
 export function newTargetKey(formId,shiny){return String(formId)+(shiny?':shiny':':normal');}
 export function listProgress(list){const items=Array.isArray(list?.items)?list.items:[];return {total:items.length,done:items.filter(i=>i.checked).length};}
+
+// Presentation helpers never change the form identifier or collection keys.
+export function displayFormName(form, speciesName=''){
+ const raw=String(form?.name||''),base=String(speciesName||'');
+ if(form?.default&&base)return base;
+ const stem=base.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
+ const matches=stem&&raw.startsWith(stem+'-');
+ const name=base&&matches?base:pretty(raw);
+ const suffix=matches?raw.slice(stem.length+1):'';
+ if(suffix==='mega')return 'Mega '+base;
+ if(/^mega-[xy]$/.test(suffix))return 'Mega '+base+' '+suffix.at(-1).toUpperCase();
+ if(suffix==='gmax')return 'Gigantamax '+base;
+ const regional={alola:'Alolan',galar:'Galarian',hisui:'Hisuian',paldea:'Paldean'};
+ if(regional[suffix])return regional[suffix]+' '+base;
+ if(matches)return base+' · '+pretty(suffix);
+ if(!base&&/-gmax$/.test(raw))return 'Gigantamax '+pretty(raw.slice(0,-5));
+ if(!base&&/-mega(?:-[xy])?$/.test(raw)){const m=raw.match(/^(.*)-mega(?:-([xy]))?$/);return 'Mega '+pretty(m[1])+(m[2]?' '+m[2].toUpperCase():'');}
+ return name;
+}
+export function filterCount(raw){const f=normalizeFilters(raw);return Object.keys(DEFAULT_FILTERS).filter(k=>k!=='query'&&k!=='stat'&&f[k]!==DEFAULT_FILTERS[k]).length;}
+export function formChoices(data,query,monLookup,baseOnly=false,limit=12){
+ const q=norm(query).replace(/^#/,'');if(!q)return [];
+ return Object.entries(data?.forms||{}).filter(([id,f])=>!baseOnly||f.default).map(([id,f])=>({id,f,label:displayFormName(f,monLookup(f.species)?.name||'')})).filter(({id,f,label})=>String(f.species)===q||id===q||norm(label).includes(q)||norm(f.name).includes(q)).sort((a,b)=>Number(norm(b.label)===q)-Number(norm(a.label)===q)||Number(b.f.default)-Number(a.f.default)||a.f.species-b.f.species||Number(a.id)-Number(b.id)).slice(0,limit);
+}
+export function evolutionInstructions(entry,parentName=''){
+ const method=String(entry?.method||'').replace(/-/g,' ');
+ const conditions=(entry?.conditions||[]).filter(c=>!(parentName&&c.toLowerCase()==='required form: '+parentName.toLowerCase()));
+ const result=conditions.map(c=>{
+  let m=c.match(/^Level: (.+)$/i);if(m)return 'Reach level '+m[1];
+  m=c.match(/^Use item: (.+)$/i);if(m)return 'Use '+pretty(m[1]);
+  m=c.match(/^Hold item: (.+)$/i);if(m)return 'Hold '+pretty(m[1]);
+  m=c.match(/^Friendship: (.+)$/i);if(m)return 'Friendship ≥ '+m[1];
+  m=c.match(/^Time of day: (.+)$/i);if(m)return 'During '+m[1].toLowerCase();
+  return c;
+ });
+ const first=/^trade$/i.test(method)?'Trade':/^level up$/i.test(method)&&!result.some(x=>x.startsWith('Reach level'))?'Level up':!result.length?pretty(method):'';
+ return [first,...result].filter(Boolean).join(' · ')||'Requirements not listed';
+}
+export function familyTree(species,id){
+ const selected=species?.[id];if(!selected)return [];
+ const entries=Object.entries(species).filter(([k,v])=>selected.chain!=null?v.chain===selected.chain:k===String(id));
+ const ids=new Set(entries.map(([k])=>Number(k)));
+ const build=([k,v],seen)=>{const id=Number(k);if(seen.has(id))return null;const next=new Set([...seen,id]);return {id,...v,children:entries.filter(([,s])=>s.parent===id).map(x=>build(x,next)).filter(Boolean)};};
+ return entries.filter(([,v])=>!ids.has(v.parent)).map(x=>build(x,new Set())).filter(Boolean);
+}
+export function statWinner(a,b){return Number.isFinite(a)&&Number.isFinite(b)?a>b?'left':b>a?'right':'tie':'none';}
