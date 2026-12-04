@@ -52,8 +52,8 @@ export function renderTeamBuilder(s,ctx){if(!ctx.data||!ctx.ency)return page('Te
  if(s.page==='random')return randomPanel(s,t,ctx);
  return editor(s,t,ctx);
 }
-export function addDexToTeam(s,form,shiny){s.pending={form:Number(form),shiny:!!shiny};s.page='add-dex';}
-export function renderAddDex(s,ctx){const rows=teamRows().filter(t=>t.members.some(m=>!m));return page('Add Pokémon to team','<p>'+h(formName(ctx.data,s.pending?.form,ctx.mon))+'</p>'+rows.map(t=>btn('add-to',t.name,t.id)).join('')+btn('new-from-dex','Create new team')+'<p>Only teams with empty slots are shown. Collection ownership is unchanged.</p>');}
+export function addDexToTeam(s,form,shiny,alpha=false){s.pending={form:Number(form),shiny:!!shiny,alpha:!!alpha};s.page='add-dex';}
+export function renderAddDex(s,ctx){if(!ctx.data)return page('Add to team','<p>Reference data unavailable.</p>');const rows=teamRows().filter(t=>t.members.some(m=>!m));return page('Add Pokémon to team','<p>'+h(formName(ctx.data,s.pending?.form,ctx.mon))+'</p>'+rows.map(t=>btn('add-to',t.name,t.id)).join('')+btn('new-from-dex','Create new team')+'<p>Only teams with empty slots are shown. Collection ownership is unchanged.</p>');}
 export async function teamAction(s,action,value,ctx){let t=active(s);const go=p=>{s.page=p;ctx.render();};try{
  if(['hub','list','templates','new','database','compare','import','edit','analysis','export','random'].includes(action)){s.filter='';return go(action);}
  if(action==='layout'){setTeamLayout(s,value);return ctx.render();}
@@ -70,7 +70,7 @@ export async function teamAction(s,action,value,ctx){let t=active(s);const go=p=
  if(action==='template'){const copy=team(t);set(TEMPLATE_PREFIX+copy.id,copy);ctx.notify('Team template saved.');return;}
  if(action==='remove'){t.members[s.slot]=null;save(t);return go('edit');}
  if(action==='up'||action==='down'){const next=s.slot+(action==='up'?-1:1);if(next<0||next>=6)return;[t.members[s.slot],t.members[next]]=[t.members[next],t.members[s.slot]];s.slot=next;save(t);return ctx.render();}
- if(action==='reroll'){const i=Number(value);const result=randomTeam(t,ctx.data,check,{...s.random,size:6,locked:t.members.map((m,k)=>m&&k!==i?k:-1).filter(k=>k>=0)});t.members[i]=result[i];save(t);return ctx.render();}
+ if(action==='reroll'){const i=Number(value);if(i<0||i>=6)return;const other=new Set(t.members.filter((m,k)=>m&&k!==i).map(m=>m.form));const result=randomTeam(t,ctx.data,check,{...s.random,size:6,locked:t.members.map((m,k)=>m&&k!==i?k:-1).filter(k=>k>=0)});const replacement=result[i];if(!replacement||!s.random.duplicates&&other.has(replacement.form)){ctx.notify('No compatible replacement for this slot. Adjust filters.');return;}t.members[i]=replacement;save(t);return ctx.render();}
  if(action==='transfer'){s.transfer=value;return ctx.render();}
  if(action==='copy'){const el=document.querySelector('.tb-export');el?.select();try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(el.value);else if(!document.execCommand('copy'))throw Error('Copy unavailable');ctx.notify('Team text copied.');}catch{ctx.notify('Select and copy the text manually.');}return;}
  ctx.render();
@@ -87,3 +87,5 @@ export function teamSubmit(s,kind,form,ctx){const fd=new FormData(form),v=k=>Str
  else if(t&&kind==='random'){const r={};for(const k of ['style','owned','type'])r[k]=v(k);for(const k of ['size','generation'])r[k]=Number(v(k));for(const k of ['duplicates','legendary','mythical','final','starter','excludeStarter'])r[k]=yes(k);if(r.starter&&r.excludeStarter)throw Error('Choose either include or exclude starters.');s.random=r;s.locked=t.members.map((m,i)=>m&&yes('lock'+i)?i:-1).filter(i=>i>=0);t.members=randomTeam(t,ctx.data,check,{...r,locked:s.locked});save(t);}
  ctx.render();
  }catch(err){ctx.notify(err.message);}}
+
+export function saveRandomAsTeam(s,game,ids,ctx){const members=ids.map(id=>id?member({form:ctx.ency?.species?.[id]?.default||id}):null);if(!members.some(Boolean))return;const t=team({name:'Random · '+gameFor(game).label,game,members});save(t);s.id=t.id;s.page='edit';}
