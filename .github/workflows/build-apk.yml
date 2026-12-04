@@ -2,7 +2,7 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.7.1-discovery-polish]
+    branches: [main, dev/v0.7.2-home-layout]
 permissions:
   contents: read
   actions: read
@@ -71,6 +71,8 @@ jobs:
         run: node scripts/verify-discovery.mjs
       - name: Verify Discovery visual polish and navigation
         run: node scripts/verify-discovery-polish.mjs
+      - name: Verify featured Home layout and live progress
+        run: node scripts/verify-home-layout.mjs
       - name: Check stable signing setup
         id: signing
         shell: bash
@@ -112,15 +114,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47366926378
-          artifact-ids: 15857501053
+          run-id: 47372771778
+          artifact-ids: 15858674123
           path: prior-release
       - name: Verify certificate continuity and Android upgrade metadata
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          old="$(find prior-release -name Poke-Track-v0.7.0-SIGNED.apk -type f -print -quit)"
+          old="$(find prior-release -name Poke-Track-v0.7.1-SIGNED.apk -type f -print -quit)"
           new="app/build/outputs/apk/release/app-release.apk"
           test -f "$old"
           for apk in "$old" "$new"; do
