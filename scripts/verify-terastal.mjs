@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {TERA_TYPES,TERA_TYPE_ENTRIES,TERA_NOTE,teraTypeById,isTeraType,teraSlotKey,teraOwnedKey} from '../app/src/main/assets/www/terastal.js';
+import {TERA_TYPES,TERA_TYPE_ENTRIES,TERA_NOTE,teraTypeById,isTeraType,teraSlotKey,teraOwnedKey,teraAllowedForSpecies} from '../app/src/main/assets/www/terastal.js';
 import {COLLECTIONS,slots,collectionEntries} from '../app/src/main/assets/www/data.js';
 
 const allTypes=['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy','stellar'];
@@ -61,8 +61,8 @@ assert.ok(a>=0&&b>a,'Terastal tracker must render within Pokémon detail');
 const helper=app.slice(a,b);
 const safe=s=>String(s);
 const state={detailGroups:new Set(['tera-owned'])};
-const mockTerastal=new Function('TERA_TYPES','checked','get','teraSlotKey','teraOwnedKey','isTeraType','state','safe',helper+';return teraTracker;')(
- TERA_TYPES,store.checked,store.get,teraSlotKey,teraOwnedKey,isTeraType,state,safe
+const mockTerastal=new Function('TERA_TYPES','checked','get','teraSlotKey','teraOwnedKey','isTeraType','state','safe','teraAllowedForSpecies',helper+';return teraTracker;')(
+ TERA_TYPES,store.checked,store.get,teraSlotKey,teraOwnedKey,isTeraType,state,safe,teraAllowedForSpecies
 );
 const page=mockTerastal({id:1,name:'Bulbasaur'},slots(1));
 assert.ok(page.includes('value="fire" selected'),'Owned male copy should render correct Tera type');
