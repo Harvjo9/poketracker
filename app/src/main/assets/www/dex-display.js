@@ -1,16 +1,17 @@
 // Layout preferences are device-local, separate from collection records.
 export const DISPLAY_KEY='poketrack_dex_display_v1';
-export const SECTIONS=[['art','Artwork'],['shiny','Normal / Shiny'],['forms','Form selector'],['flavor','Pokédex flavor text'],['flavorGame','Flavor text game selector'],['gender','Gender controls'],['alpha','Alpha controls'],['tracking','Selected appearance tracking'],['typing','Typing'],['abilities','Abilities & descriptions'],['stats','Base stats'],['bio','Height, weight & species'],['breeding','Catch rate, egg groups & gender ratio'],['evolution','Evolution tree'],['games','Game availability'],['markers','Collection markers'],['living','Main Living Dex'],['tera','Tera types'],['favorites','Shiny & favorites'],['gallery','Forms gallery'],['special','Specialty collections'],['records','Special Pokémon & trainer trades']];
+export const SECTIONS=[['art','Artwork'],['shiny','Normal / Shiny'],['forms','Form selector'],['flavor','Pokédex flavor text'],['flavorGame','Flavor text game selector'],['gender','Gender controls'],['alpha','Alpha controls'],['tracking','Selected appearance tracking'],['typing','Typing'],['abilities','Abilities & descriptions'],['stats','Base stats'],['bio','Height, weight & species'],['breeding','Catch rate, egg groups & gender ratio'],['evolution','Evolution tree'],['games','Game availability'],['markers','Collection markers'],['living','Main Living Dex'],['tera','Tera types'],['favorites','Shiny & favorites'],['gallery','Forms gallery'],['special','Specialty collections'],['records','Special Pokémon & trainer trades'],['moves','Moves & learnsets'],['matchups','Type matchups']];
 const keys=SECTIONS.map(s=>s[0]);
 const classic=['art','shiny','flavor'];
-const defaultClosed=['stats','bio','breeding','evolution','games','gallery','special','records'];
+const defaultClosed=['stats','bio','breeding','evolution','games','gallery','special','records','moves','matchups'];
 export function preset(mode){const m=['classic','collector','custom'].includes(mode)?mode:'collector';return {mode:m,order:[...keys],visible:m==='classic'?[...classic]:[...keys],collapsed:m==='classic'?[]:[...defaultClosed]};}
 export function normalizeDisplay(raw){const p=preset(raw?.mode);if(!raw||typeof raw!=='object')return p;
  const unique=a=>[...new Set(Array.isArray(a)?a.filter(k=>keys.includes(k)):[])];
  p.order=[...unique(raw.order),...keys.filter(k=>!unique(raw.order).includes(k))];
  p.visible=Array.isArray(raw.visible)?unique(raw.visible):p.visible;
- if(p.mode==='collector'&&!raw.order?.includes('records'))p.visible.push('records');
+ if(p.mode==='collector')for(const key of ['records','moves','matchups'])if(!raw.order?.includes(key)&&!p.visible.includes(key))p.visible.push(key);
  p.collapsed=Array.isArray(raw.collapsed)?unique(raw.collapsed):p.collapsed;
+ if(p.mode==='collector')for(const key of ['moves','matchups'])if(!raw.order?.includes(key)&&!p.collapsed.includes(key))p.collapsed.push(key);
  return p;
 }
 export function moveSection(p,key,delta){const i=p.order.indexOf(key),j=i+delta;if(i<0||j<0||j>=p.order.length)return p;const order=[...p.order];[order[i],order[j]]=[order[j],order[i]];return {...p,order,mode:'custom'};}
