@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {eligibleProgress} from '../app/src/main/assets/www/collection-eligibility.js';
 import {HOME_DEX_DEFINITIONS} from '../app/src/main/assets/www/home-game-dex.js';
 const base=new URL('../app/src/main/assets/www/',import.meta.url);
 const read=path=>readFile(new URL(path,base),'utf8');
@@ -32,7 +33,8 @@ assert.ok(!HOME_DEX_DEFINITIONS.find(d=>d.id==='hyperspace').rows.some(([num,sid
 assert.ok(app.includes('gameGroupProgress'),'HOME game cards must display combined progress');
 assert.ok(app.includes('gameTabs(coll)'),'HOME game groups must contain individual Dex tabs');
 assert.ok(app.includes('data-game-dex'),'HOME game tabs must be clickable');
-assert.ok(app.includes('coll.gameDex?items.filter(item=>item.required!==false'),'Optional mega entries must not inflate reward progress');
+assert.equal(eligibleProgress({id:'game:test',gameDex:true},[{id:'required',required:true},{id:'optional',required:false},{id:'custom-1'}],()=>true).total,1,'Optional mega entries must not inflate reward progress');
+assert.ok(app.includes('eligibleProgress(coll,collectionItems(coll),isChecked)'));
 assert.ok(app.includes('gameDefinitions(id.slice(5))'),'Game selection must find corresponding Dex entries');
 assert.ok(app.includes('toggleCheck(key(c.id,target.dataset.collectionEntry))'),'Tapping a game entry must update the right independent Dex');
 assert.ok(originalData.includes("id:'firered-leafgreen'"),'Existing HOME game group ID changed');
