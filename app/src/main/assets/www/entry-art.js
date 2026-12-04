@@ -1,3 +1,4 @@
+import {HOME_ART_FILES} from './form-art-index.js';
 import {SHINY_EXACT_SPRITES,SHINY_BASE_SPECIES_IDS} from './shiny-art.js';
 // Exact Pokémon HOME sprite paths verified against PokeAPI/sprites Git tree (Nov 2026).
 // Images load from the maintained sprites repository; the APK does not redistribute all image files.
@@ -66,4 +67,28 @@ export function exactFormArtAvailable(collection,item){
  const coll=String(collection||''),id=String(item?.id||'');
  if(coll==='shiny-forms')return shinyFormHasExactArtwork(item);
  return ['alcremie','vivillon','unown','furfrou'].includes(coll)||Boolean(EXACT_FORM_IMAGES[coll+'|'+id]);
+}
+
+// Gallery art uses a verified exact file when available; a missing form shows
+// a placeholder, never an unrelated base image labeled as the selected form.
+export function strictEntryArt(collection,item,style='home'){
+ const coll=String(collection),id=String(item.id),sid=Number(item.speciesId);
+ const formCollections=['regional','variants','vivillon','alcremie','unown','furfrou','mega','gmax','shiny-forms','alpha'];
+ let file=null,shiny=Boolean(item.shiny)||coll==='shiny'||coll==='shiny-forms';
+ if(coll==='shiny-forms'){file=shinyArtFile(item);if(!file&&item.sourceCollection==='alpha'&&!String(item.name).includes('Hisuian'))file=sid===550?'10247.png':sid+'.png';}
+ else if(item.artId)file=item.artId+'.png';
+ else if(formCollections.includes(coll)){
+  file=EXACT_FORM_IMAGES[coll+'|'+id]||null;
+  if(!file&&['vivillon','alcremie','unown','furfrou'].includes(coll))file=entryArtSources(coll,item)[0]?.slice(HOME.length)||null;
+  if(!file&&coll==='alpha'&&!String(item.name).includes('Hisuian'))file=sid===550?'10247.png':sid+'.png';
+ }else if(coll==='pikachu'){
+  const cap=Object.keys(EXACT_FORM_IMAGES).find(k=>k.startsWith('variants|25:')&&String(item.name).toLowerCase().includes(k.split(':')[1].replaceAll('-',' ')));
+  file=cap?EXACT_FORM_IMAGES[cap]:/gigantamax/i.test(item.name)?EXACT_FORM_IMAGES['gmax|gigantamax-pikachu']:/cap/i.test(item.name)?null:sid+'.png';shiny=shiny||/shiny/i.test(item.name);
+ }else if(Number.isInteger(sid)&&sid>=1&&sid<=1025)file=sid+'.png';
+ else return {sources:entryArtSources(coll,item),exact:false};
+ if(!file)return {sources:[],exact:false};
+ const path=(shiny?'shiny/':'')+file,home=HOME_ART_FILES.has(path)?HOME+path:null;
+ const numeric=/^\d+\.png$/.test(file),official=numeric?OFFICIAL+path:null,classic=numeric?NORMAL+path:null;
+ const choices=style==='classic'?[classic,home,official]:style==='artwork'?[official,home,classic]:[home,official,classic];
+ return {sources:[...new Set(choices.filter(Boolean))],exact:true};
 }
