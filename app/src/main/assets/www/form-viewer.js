@@ -22,7 +22,7 @@ export function viewerForms(mon,groups,zaKey=null){
   if(!GROUPS.includes(c.id)||c.id==='variants'&&DEDICATED.has(mon.id))continue;
   for(const item of entries){
    const id=c.id+'|'+item.id;
-   let file=EXACT_FORM_IMAGES[id]||null;
+   let file=item.artId?item.artId+'.png':EXACT_FORM_IMAGES[id]||null;
    if(c.id==='alpha')file=EXACT_FORM_IMAGES['regional|'+String(item.id).replace(/^alpha-/,'')]||(mon.id===550?'10247.png':mon.id+'.png');
    if(!file&&['vivillon','alcremie','unown','furfrou'].includes(c.id)){
     const first=entryArtSources(c.id,item)[0];if(first?.startsWith(HOME))file=first.slice(HOME.length);
@@ -65,7 +65,7 @@ export function viewerTracking(form,shiny,shinyTargets){
   return (form.id==='female'?all.filter(s=>s.startsWith('Female')):all).map(s=>({key:'main:'+form.speciesId+':'+s,label:s}));
  }
  if(form.collection==='za-alpha')return shiny?(ZA_VERIFIED_SHINY_ALPHA.has(form.speciesId)?[{key:zaShinyAlphaKey(form.speciesId),label:'Shiny Alpha · Legends: Z-A (species-level)'}]:[]):[{key:form.key,label:'Z-A Alpha registration (species-level)'}];
- if(shiny){const target=shinyTargets.get(form.id);return target?[{key:'coll:shiny-forms:'+target.id,label:target.name}]:[];}
+ if(shiny){const target=shinyTargets.get(form.id);return target&&target.required!==false?[{key:'coll:shiny-forms:'+target.id,label:target.name}]:[];}
  return [{key:'coll:'+form.collection+':'+form.item.id,label:form.collection==='mega'?'Mega registration (not a stored Mega Pokémon)':form.item.name}];
 }
 
