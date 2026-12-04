@@ -1,14 +1,15 @@
 // Layout preferences are device-local, separate from collection records.
 export const DISPLAY_KEY='poketrack_dex_display_v1';
-export const SECTIONS=[['art','Artwork'],['shiny','Normal / Shiny'],['forms','Form selector'],['flavor','Pokédex flavor text'],['flavorGame','Flavor text game selector'],['gender','Gender controls'],['alpha','Alpha controls'],['tracking','Selected appearance tracking'],['typing','Typing'],['abilities','Abilities & descriptions'],['stats','Base stats'],['bio','Height, weight & species'],['breeding','Catch rate, egg groups & gender ratio'],['evolution','Evolution tree'],['games','Game availability'],['markers','Collection markers'],['living','Main Living Dex'],['tera','Tera types'],['favorites','Shiny & favorites'],['gallery','Forms gallery'],['special','Specialty collections']];
+export const SECTIONS=[['art','Artwork'],['shiny','Normal / Shiny'],['forms','Form selector'],['flavor','Pokédex flavor text'],['flavorGame','Flavor text game selector'],['gender','Gender controls'],['alpha','Alpha controls'],['tracking','Selected appearance tracking'],['typing','Typing'],['abilities','Abilities & descriptions'],['stats','Base stats'],['bio','Height, weight & species'],['breeding','Catch rate, egg groups & gender ratio'],['evolution','Evolution tree'],['games','Game availability'],['markers','Collection markers'],['living','Main Living Dex'],['tera','Tera types'],['favorites','Shiny & favorites'],['gallery','Forms gallery'],['special','Specialty collections'],['records','Special Pokémon & trainer trades']];
 const keys=SECTIONS.map(s=>s[0]);
 const classic=['art','shiny','flavor'];
-const defaultClosed=['stats','bio','breeding','evolution','games','gallery','special'];
+const defaultClosed=['stats','bio','breeding','evolution','games','gallery','special','records'];
 export function preset(mode){const m=['classic','collector','custom'].includes(mode)?mode:'collector';return {mode:m,order:[...keys],visible:m==='classic'?[...classic]:[...keys],collapsed:m==='classic'?[]:[...defaultClosed]};}
 export function normalizeDisplay(raw){const p=preset(raw?.mode);if(!raw||typeof raw!=='object')return p;
  const unique=a=>[...new Set(Array.isArray(a)?a.filter(k=>keys.includes(k)):[])];
  p.order=[...unique(raw.order),...keys.filter(k=>!unique(raw.order).includes(k))];
  p.visible=Array.isArray(raw.visible)?unique(raw.visible):p.visible;
+ if(p.mode==='collector'&&!raw.order?.includes('records'))p.visible.push('records');
  p.collapsed=Array.isArray(raw.collapsed)?unique(raw.collapsed):p.collapsed;
  return p;
 }
@@ -25,3 +26,6 @@ export function selectedMetrics(data,form){const n=Number(form.file?.match(/^(\d
  return null;
 }
 export function evolutionFamily(data,id){const s=data?.species?.[id];return s?.chain?Object.entries(data.species).filter(([,v])=>v.chain===s.chain).map(([k,v])=>({id:Number(k),...v})):[];}
+
+export function setAllVisibility(p,visible){return {...p,mode:'custom',visible:visible?[...keys]:[]};}
+export function moveSectionTo(p,key,index){const order=p.order.filter(k=>k!==key);if(!p.order.includes(key)||!Number.isInteger(index))return p;order.splice(Math.max(0,Math.min(order.length,index)),0,key);return {...p,mode:'custom',order};}
