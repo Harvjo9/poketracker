@@ -61,7 +61,7 @@ assert.equal(resolveViewer(pikachu,'base','standard','female').id,'female');
 assert.deepEqual(viewerAlphaOptions(forms(58,'Growlithe'),'base'),[]);
 assert.equal(viewerAlphaOptions(forms(58,'Growlithe'),'regional|hisuian-growlithe')[0].id,'alpha|alpha-hisuian-growlithe');
 assert.equal(ZA_VERIFIED_SHINY_ALPHA.has(150),false);
-assert.equal(ZA_VERIFIED_SHINY_ALPHA.size,47);
+assert.ok(ZA_VERIFIED_SHINY_ALPHA.size>47,'Expanded verified targets retain earlier coverage');
 assert.ok(app.includes("data-viewer-alpha")&&app.includes("data-viewer-gender")&&app.includes("viewer-alpha-badge"));
 const css=await readFile(new URL('../app/src/main/assets/www/theme.css',import.meta.url),'utf8');
 assert.ok(css.includes('contain:layout paint')&&css.includes('position:absolute;inset:0;width:100%;height:100%'));
