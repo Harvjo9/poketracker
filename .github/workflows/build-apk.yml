@@ -2,7 +2,7 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.8.0-collection-completion]
+    branches: [main, dev/v0.8.1-entry-redesign]
 permissions:
   contents: read
   actions: read
@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in app/src/main/assets/www/{app,data,store,sync,config,entry-art,distributions,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui,pokemon-reference,form-reference,form-art-index,form-viewer,dex-display,sync-pages,special-records,discovery,discovery-ui,collection-eligibility,collection-expansion}.js; do
+          for file in app/src/main/assets/www/{app,data,store,sync,config,entry-art,distributions,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui,pokemon-reference,form-reference,form-art-index,form-viewer,dex-display,sync-pages,special-records,discovery,discovery-ui,collection-eligibility,collection-expansion,entry-pages}.js; do
             node --input-type=module --check < "$file"
           done
       - name: Verify Pokédex and form catalog requirements
@@ -75,6 +75,8 @@ jobs:
         run: node scripts/verify-home-layout.mjs
       - name: Verify expanded collection eligibility and compatibility
         run: node scripts/verify-collection-completion.mjs
+      - name: Verify entry pages and responsive collection redesign
+        run: node scripts/verify-entry-redesign.mjs
       - name: Check stable signing setup
         id: signing
         shell: bash
@@ -116,15 +118,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47378370429
-          artifact-ids: 15863460640
+          run-id: 47383609899
+          artifact-ids: 15865530902
           path: prior-release
       - name: Verify certificate continuity and Android upgrade metadata
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          old="$(find prior-release -name Poke-Track-v0.7.2-SIGNED.apk -type f -print -quit)"
+          old="$(find prior-release -name Poke-Track-v0.8.0-SIGNED.apk -type f -print -quit)"
           new="app/build/outputs/apk/release/app-release.apk"
           test -f "$old"
           for apk in "$old" "$new"; do
@@ -145,13 +147,13 @@ jobs:
           print("Certificate continuity, application ID and version upgrade verified.")
           PY
       - name: Prepare clearly named signed APK
-        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.8.0-SIGNED.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.8.1-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Poke-Track-v0.8.0-SIGNED
-          path: Poke-Track-v0.8.0-SIGNED.apk
+          name: Poke-Track-v0.8.1-SIGNED
+          path: Poke-Track-v0.8.1-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key
