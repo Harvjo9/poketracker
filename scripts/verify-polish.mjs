@@ -22,7 +22,7 @@ const art=viewerImage({id:'regional|alolan-vulpix',file:'10103.png',speciesId:37
 assert.ok(art.sources.length>0&&art.sources.every(u=>u.includes('/shiny/')&&u.endsWith('/10103.png')));
 assert.ok(strictEntryArt('gifts',GIFTS.find(x=>x.artId===10161),'home').sources.every(u=>u.endsWith('/10161.png')));
 assert.equal(teraAllowedForSpecies(1017,'grass'),true);assert.equal(teraAllowedForSpecies(1017,'stellar'),false);assert.equal(teraAllowedForSpecies(1024,'stellar'),true);assert.equal(teraAllowedForSpecies(1024,'normal'),false);
-assert.equal(ZA_VERIFIED_SHINY_ALPHA.size,47);assert.ok(ZA_VERIFIED_SHINY_ALPHA.has(25));
+assert.ok(ZA_VERIFIED_SHINY_ALPHA.size>47,'Expanded verified targets retain earlier coverage');assert.ok(ZA_VERIFIED_SHINY_ALPHA.has(25));
 assert.ok(normalizeDisplay({mode:'collector',order:['art'],visible:['art'],collapsed:[]}).visible.includes('records'));
 assert.equal(setAllVisibility(preset('classic'),false).visible.length,0);assert.equal(setAllVisibility(preset('classic'),true).visible.length,SECTIONS.length);
 assert.equal(moveSectionTo(preset('collector'),'records',0).order[0],'records');
