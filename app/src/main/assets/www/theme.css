@@ -560,3 +560,19 @@ html :is(input,select,textarea,button){font-family:inherit}
 .home-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .home-tools .quick-card{min-width:0;overflow-wrap:anywhere}
 @media(max-width:360px){.featured-dex{padding:12px}.featured-dex-main{grid-template-columns:minmax(0,1fr) 78px;gap:6px}.featured-dex-description{font-size:12px}.home-tools{gap:8px}}
+
+/* v0.8.0 Collection audit and independent progress */
+.catalog-summary{display:grid;gap:8px}
+.catalog-summary details{display:grid;gap:6px}
+.catalog-summary summary{font-weight:800;cursor:pointer}
+.catalog-gen{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:12px;margin:9px 0}
+.catalog-gen .progress-track{grid-column:1/-1}
+.catalog-card-wrap{display:flex;flex-direction:column;min-width:0;gap:5px}
+.catalog-card-wrap .collection-card{flex:1;width:100%}
+.catalog-hide{font-size:11px;min-height:32px;padding:5px 8px}
+.catalog-association{font-size:11px;max-width:100%;white-space:normal;overflow-wrap:anywhere;grid-column:1/-1}
+.eligibility-label{display:block;font-size:11px;line-height:1.35;color:var(--theme-muted);font-weight:700}
+.catalog-overview-group,.catalog-reward{display:grid;gap:6px;margin:7px 0;padding:8px;border:1px solid var(--theme-line);border-radius:10px}
+.catalog-overview-group h4,.catalog-reward b{margin:0;font-size:14px}
+.catalog-reward small{font-size:12px;line-height:1.4;color:var(--theme-muted)}
+.checkbox-tap:disabled{opacity:.45;cursor:default}
