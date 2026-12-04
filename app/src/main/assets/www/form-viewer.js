@@ -6,7 +6,8 @@ import {referenceFor} from './pokemon-reference.js';
 // https://www.serebii.net/legendsz-a/alphapokemon.shtml
 // https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pok%C3%A9mon_in_Pok%C3%A9mon_Legends%3A_Z-A
 // https://www.serebii.net/legendsz-a/shinypokemon.shtml
-export const ZA_VERIFIED_SHINY_ALPHA=new Set([1,2,3,4,5,6,7,8,9,152,153,154,158,159,160,498,499,500,16,129,120,661,667,167,69,544,25,229,688,662,323,552,678,310,319,505,24,80,693,460,713,709,70,530,15,711,354]);
+import {ZA_SHINY_ALPHA_IDS,shinyEligibility} from './collection-eligibility.js';
+export const ZA_VERIFIED_SHINY_ALPHA=ZA_SHINY_ALPHA_IDS;
 export const zaShinyAlphaKey=id=>'game-trait:game:legends-za:'+id+':shiny-alpha';
 import {slots} from './data.js';
 const HOME='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/';
@@ -59,7 +60,7 @@ export function viewerImage(form,shiny,style='home'){
 }
 export function viewerTracking(form,shiny,shinyTargets){
  if(form.collection==='main'){
-  if(shiny)return [{key:'coll:shiny:'+form.speciesId,label:'National Shiny Dex (species-level)'}];
+  if(shiny)return shinyEligibility(form.speciesId).required?[{key:'coll:shiny:'+form.speciesId,label:'National Shiny Dex (species-level)'}]:[];
   const all=slots(form.speciesId);
   return (form.id==='female'?all.filter(s=>s.startsWith('Female')):all).map(s=>({key:'main:'+form.speciesId+':'+s,label:s}));
  }
