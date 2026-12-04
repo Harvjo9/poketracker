@@ -14,6 +14,15 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import android.webkit.ValueCallback;
 import java.io.OutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.nio.charset.StandardCharsets;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
@@ -43,7 +52,9 @@ public class MainActivity extends Activity {
             .build();
         webView.setWebViewClient(new WebViewClientCompat() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return assetLoader.shouldInterceptRequest(request.getUrl());
+                WebResourceResponse local = assetLoader.shouldInterceptRequest(request.getUrl());
+                if (local != null) return local;
+                return cachedArtwork(request);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -73,6 +84,59 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new NativeBridge(), "PokeAndroid");
         webView.loadUrl(APP_URL);
+    }
+
+    // Public sprite files only; never intercept sign-in or Supabase requests.
+    private static final long ART_CACHE_LIMIT = 32L * 1024 * 1024;
+    private static final int ART_FILE_LIMIT = 2 * 1024 * 1024;
+    private final Object artworkLock = new Object();
+
+    private WebResourceResponse cachedArtwork(WebResourceRequest request) {
+        Uri uri = request.getUrl();
+        String path = uri.getPath();
+        if (!"GET".equals(request.getMethod()) || !"https".equals(uri.getScheme())
+            || !"raw.githubusercontent.com".equalsIgnoreCase(uri.getHost())
+            || path == null || !path.startsWith("/PokeAPI/sprites/master/sprites/")
+            || !path.matches("/PokeAPI/sprites/master/sprites/[A-Za-z0-9_./-]+[.]png")
+            || path.contains("..") || uri.getQuery() != null) return null;
+        HttpURLConnection connection = null;
+        File temporary = null;
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(uri.toString().getBytes(StandardCharsets.UTF_8));
+            StringBuilder name = new StringBuilder();
+            for (byte b : hash) name.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
+            File directory = new File(getCacheDir(), "poketrack-public-art");
+            if (!directory.isDirectory() && !directory.mkdirs()) return null;
+            File file = new File(directory, name + ".png");
+            synchronized (artworkLock) {
+                if (file.isFile()) { file.setLastModified(System.currentTimeMillis()); return new WebResourceResponse("image/png", null, new FileInputStream(file)); }
+            }
+            connection = (HttpURLConnection) new URL(uri.toString()).openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(4000); connection.setReadTimeout(6000);
+            if (connection.getResponseCode() != 200 || connection.getContentLengthLong() > ART_FILE_LIMIT) return null;
+            temporary = File.createTempFile("art-", ".tmp", directory);
+            try (InputStream in = connection.getInputStream(); FileOutputStream out = new FileOutputStream(temporary)) {
+                byte[] header = new byte[8];
+                int n = 0; while (n < header.length) { int count = in.read(header, n, header.length - n); if (count < 0) break; n += count; }
+                if (n != 8 || !Arrays.equals(header, new byte[]{(byte)137,80,78,71,13,10,26,10})) return null;
+                out.write(header);
+                byte[] buffer = new byte[8192]; int size = 8, count;
+                while ((count = in.read(buffer)) != -1) { size += count; if (size > ART_FILE_LIMIT) return null; out.write(buffer, 0, count); }
+            }
+            synchronized (artworkLock) {
+                if (!file.isFile() && !temporary.renameTo(file)) return null;
+                file.setLastModified(System.currentTimeMillis());
+                File[] entries = directory.listFiles((dir, filename) -> filename.endsWith(".png"));
+                if (entries != null) {
+                    Arrays.sort(entries, Comparator.comparingLong(File::lastModified));
+                    long total = 0; for (File entry : entries) total += entry.length();
+                    for (File entry : entries) { if (total <= ART_CACHE_LIMIT) break; if (entry.equals(file)) continue; long size = entry.length(); if (entry.delete()) total -= size; }
+                }
+                return new WebResourceResponse("image/png", null, new FileInputStream(file));
+            }
+        } catch (Exception ignored) { return null; }
+        finally { if (connection != null) connection.disconnect(); if (temporary != null) temporary.delete(); }
     }
 
     private class NativeBridge {
