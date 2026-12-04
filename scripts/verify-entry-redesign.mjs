@@ -22,7 +22,7 @@ assert.ok(html.indexOf('entry-redesign.css')>html.indexOf('smart-ui.css'));
 assert.match(css,/grid-template-areas:"art text check" "note note note"/);
 assert.match(css,/grid-template-columns:56px minmax\(0,1fr\) 40px/);
 assert.match(css,/\.catalog-memorabilia \.check-text\{[^}]*word-break:normal/);
-const overview=app.slice(app.indexOf('const main=\x60<div class="entry-main"'),app.indexOf('const previous=adjacentSpecies'));
+const overview=app.slice(app.indexOf('const main=\x60<div class="entry-main entry-compact-main"'),app.indexOf('const previous=adjacentSpecies'));
 assert.ok(overview.indexOf("part('art')")<overview.indexOf("part('shiny')"));
 assert.ok(overview.indexOf("part('shiny')")<overview.indexOf("part('tracking')"));
 assert.ok(overview.indexOf("part('tracking')")<overview.indexOf("part('flavor')"));
