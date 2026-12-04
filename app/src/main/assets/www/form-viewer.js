@@ -2,10 +2,11 @@ import {EXACT_FORM_IMAGES,entryArtSources} from './entry-art.js';
 import {HOME_ART_FILES} from './form-art-index.js';
 import {FORM_REFERENCE,GENDER_DIFFERENCES} from './form-reference.js';
 import {referenceFor} from './pokemon-reference.js';
-// Wild Zone 20 Kanto and Johto/Unova starter encounters are not shiny- or Alpha-locked. Evolutions retain both traits.
+// Wild Zone 20 starter families and repeatable guaranteed wild Alpha encounters in zones 1–15.
+// https://www.serebii.net/legendsz-a/alphapokemon.shtml
 // https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pok%C3%A9mon_in_Pok%C3%A9mon_Legends%3A_Z-A
 // https://www.serebii.net/legendsz-a/shinypokemon.shtml
-export const ZA_VERIFIED_SHINY_ALPHA=new Set([1,2,3,4,5,6,7,8,9,152,153,154,158,159,160,498,499,500]);
+export const ZA_VERIFIED_SHINY_ALPHA=new Set([1,2,3,4,5,6,7,8,9,152,153,154,158,159,160,498,499,500,16,129,120,661,667,167,69,544,25,229,688,662,323,552,678,310,319,505,24,80,693,460,713,709,70,530,15,711,354]);
 export const zaShinyAlphaKey=id=>'game-trait:game:legends-za:'+id+':shiny-alpha';
 import {slots} from './data.js';
 const HOME='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/';
