@@ -43,7 +43,8 @@ for r in rows("pokemon_moves"):
         learn[pid][int(r["version_group_id"])].add((mid,int(r["pokemon_move_method_id"]),int(r["level"])))
 learn={pid:{vg:sorted(entries) for vg,entries in v.items()} for pid,v in learn.items()}
 # Current-generation reference stats remain in encyclopedia.json; history is explicitly scoped to learnsets.
-out={"source":REV,"forms":forms,"moves":moves,"groups":groups,"methods":methods,"learn":learn,"species":{sid:{"legendary":r["is_legendary"]=="1","mythical":r["is_mythical"]=="1","parent":n(r["evolves_from_species_id"]),"chain":n(r["evolution_chain_id"])} for sid,r in species.items()}}
+items=names("items")
+out={"items":items,"source":REV,"forms":forms,"moves":moves,"groups":groups,"methods":methods,"learn":learn,"species":{sid:{"legendary":r["is_legendary"]=="1","mythical":r["is_mythical"]=="1","parent":n(r["evolves_from_species_id"]),"chain":n(r["evolution_chain_id"])} for sid,r in species.items()}}
 assert len(forms)>=1300 and len(moves)>=900 and 1 in learn
 assert any(row[0]==89 for g in learn[6].values() for row in g)
 target=Path("app/src/main/assets/www/assets/discovery.json")
