@@ -2,7 +2,7 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.8.1-entry-redesign]
+    branches: [main, dev/v0.8.2-compact-entry]
 permissions:
   contents: read
   actions: read
@@ -77,6 +77,8 @@ jobs:
         run: node scripts/verify-collection-completion.mjs
       - name: Verify entry pages and responsive collection redesign
         run: node scripts/verify-entry-redesign.mjs
+      - name: Verify compact overview, ownership and artwork
+        run: node scripts/verify-compact-entry.mjs
       - name: Check stable signing setup
         id: signing
         shell: bash
@@ -118,15 +120,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47383609899
-          artifact-ids: 15865530902
+          run-id: 47390332815
+          artifact-ids: 15869742435
           path: prior-release
       - name: Verify certificate continuity and Android upgrade metadata
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          old="$(find prior-release -name Poke-Track-v0.8.0-SIGNED.apk -type f -print -quit)"
+          old="$(find prior-release -name Poke-Track-v0.8.1-SIGNED.apk -type f -print -quit)"
           new="app/build/outputs/apk/release/app-release.apk"
           test -f "$old"
           for apk in "$old" "$new"; do
@@ -147,13 +149,13 @@ jobs:
           print("Certificate continuity, application ID and version upgrade verified.")
           PY
       - name: Prepare clearly named signed APK
-        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.8.1-SIGNED.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.8.2-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Poke-Track-v0.8.1-SIGNED
-          path: Poke-Track-v0.8.1-SIGNED.apk
+          name: Poke-Track-v0.8.2-SIGNED
+          path: Poke-Track-v0.8.2-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key
