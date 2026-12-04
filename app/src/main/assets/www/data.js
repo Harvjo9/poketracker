@@ -1,3 +1,6 @@
+import {shinyEligibility,mergeCatalog,genderAudit,ZA_SHINY_ALPHA_IDS,ZA_EXCLUDED,ZA_ALPHA_SOURCE,PLA_ALPHA_SOURCE} from './collection-eligibility.js';
+import {EXTRA_TRADES,EXTRA_MARKS,EXTRA_BALLS,EXTRA_RIBBONS,EXTRA_REWARDS,EXTRA_GIFTS,EXTRA_EVENTS} from './collection-expansion.js';
+import {getGameOption,alphaSupported} from './game-smart.js';
 import {REGIONAL_FORMS,FORM_VARIANTS,GMAX_FORMS,MEGA_REGISTRATIONS,ALPHA_TARGETS,FORM_CATALOG_COUNTS} from './forms-catalog.js';
 import {TRAINER_TRADES,GIFTS,HOME_REWARDS,SPECIAL_ENCOUNTERS} from './special-records.js';
 import {EVENT_DISTRIBUTIONS,WORLDS_DISTRIBUTIONS} from './distributions.js';
@@ -12,7 +15,11 @@ const GENS = [151,251,386,493,649,721,809,905,1025];
 export const MAX_DEX = 1025;
 export const GEN_NAMES = ['Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar / Hisui','Paldea'];
 export function generation(id){return GENS.findIndex(n=>id<=n)+1;}
-export function slots(id){return noGender.has(id)?['First','Second']:maleOnly.has(id)?['Male 1','Male 2']:femaleOnly.has(id)?['Female 1','Female 2']:['Male','Female'];}
+export function legacySlots(id){return noGender.has(id)?['First','Second']:maleOnly.has(id)?['Male 1','Male 2']:femaleOnly.has(id)?['Female 1','Female 2']:['Male','Female'];}
+let genderReference=null;
+export function installGenderReference(reference){genderReference=reference||null;}
+export function slotReview(id){return genderAudit(legacySlots(id),genderReference?.[id]?.gender);}
+export function slots(id){return slotReview(id).current;}
 export function prettyName(slug){return slug.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bMr Mime\b/,'Mr. Mime').replace(/\bMime Jr\b/,'Mime Jr.').replace(/\bFarfetchd\b/,"Farfetch’d").replace(/\bSirfetchd\b/,"Sirfetch’d").replace(/\bFlabebe\b/,'Flabébé').replace(/\bNidoran F\b/,'Nidoran ♀').replace(/\bNidoran M\b/,'Nidoran ♂').replace(/\bHo Oh\b/,'Ho-Oh').replace(/\bPorygon Z\b/,'Porygon-Z');}
 export function sprite(id){return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;}
 export async function loadSpecies(){const response=await fetch('./assets/names.txt');if(!response.ok)throw new Error('Could not load bundled Pokédex.');const names=(await response.text()).trim().split(/[|\n]/).filter(Boolean);if(names.length!==MAX_DEX)throw new Error(`Pokédex file mismatch: ${names.length}`);return names.map((slug,index)=>({id:index+1,slug,name:prettyName(slug),gen:generation(index+1)}));}
@@ -45,7 +52,7 @@ export const HOME_GAME_GROUPS = [
 ];
 // A 'starter' catalog deliberately does not claim to be the complete set of Pokémon HOME-eligible entries.
 export const COLLECTIONS = [
- {id:'shiny',title:'Shiny Dex',emoji:'✨',group:'living',fullSpecies:true,complete:false,description:'Separate shiny checklist, one per National species. Shiny-lock exceptions still need review.'},
+ {id:'shiny',title:'Shiny Dex',emoji:'✨',group:'living',fullSpecies:true,complete:false,description:'Separate shiny checklist, one per National species. Known species-wide shiny locks are excluded; limited releases are labeled. Other species are catalog targets, not encounter-level verification.'},
  {id:'shiny-forms',title:'Shiny Forms Dex',emoji:'🌟',group:'living',starter:true,description:SHINY_FORMS_CATALOG_NOTE,items:[]},
  {id:'variants',title:'Variant Forms',emoji:'🎭',group:'forms',complete:true,description:'259 HOME-oriented form entries from 51 Pokémon families. Select a Pokémon family to see its distinct forms. Regional forms are tracked separately.',items:FORM_VARIANTS},
  {id:'regional',title:'Regional Variants',emoji:'🌎',group:'forms',complete:true,description:'58 regional forms. Choose Alola, Galar, Hisui or Paldea; each region has its own progress.',items:REGIONAL_FORMS},
@@ -71,6 +78,26 @@ export const COLLECTIONS = [
  {id:'eevee',title:'Eevee Dex',emoji:'🦊',group:'special',starter:true,description:'Each generation of Eevee, its evolutions, and selected variants. Expandable.',items:labels('Eevee — Gen I|Eevee — Gen II|Eevee — Gen III|Eevee — Gen IV|Eevee — Gen V|Eevee — Gen VI|Eevee — Gen VII|Eevee — Gen VIII|Eevee — Gen IX|Vaporeon|Jolteon|Flareon|Espeon|Umbreon|Leafeon|Glaceon|Sylveon|Gigantamax Eevee|Shiny Eevee')},
  {id:'pikachu',title:'Pikachu Dex',emoji:'⚡',group:'special',starter:true,description:'Pikachu forms and special variants. Starter targets, expandable.',items:labels('Pikachu|Shiny Pikachu|Gigantamax Pikachu|Original Cap Pikachu|Hoenn Cap Pikachu|Sinnoh Cap Pikachu|Unova Cap Pikachu|Kalos Cap Pikachu|Alola Cap Pikachu|Partner Cap Pikachu|World Cap Pikachu')}
  ];
+// Append-only catalog changes; the old check keys remain stable.
+for(const [id,extra] of [['trainer',EXTRA_TRADES],['marks',EXTRA_MARKS],['balls',EXTRA_BALLS],['ribbons',EXTRA_RIBBONS],['home-rewards',EXTRA_REWARDS],['gifts',EXTRA_GIFTS],['events',EXTRA_EVENTS]]){
+ const coll=COLLECTIONS.find(c=>c.id===id);coll.items=mergeCatalog(coll.items,extra);
+}
+COLLECTIONS.find(c=>c.id==='alpha').title='Alpha Dex · Hisui';
+COLLECTIONS.find(c=>c.id==='marks').description='Expanded marks catalog. Optional Pokémon association; unverified marks do not count.';
+COLLECTIONS.find(c=>c.id==='balls').description='Independent ball types, including historical and Hisui variants; special non-retained balls are optional.';
+COLLECTIONS.find(c=>c.id==='ribbons').description='Expanded historical ribbon reference; event and game requirements vary.';
+COLLECTIONS.find(c=>c.id==='mega').items=COLLECTIONS.find(c=>c.id==='mega').items.map(x=>({...x,registration:true}));
+COLLECTIONS.find(c=>c.id==='ride').items=COLLECTIONS.find(c=>c.id==='ride').items.map(x=>({...x,registration:true}));
+COLLECTIONS.find(c=>c.id==='titan').items=COLLECTIONS.find(c=>c.id==='titan').items.map(x=>x.name.includes('Dondozo')?{...x,required:false,eligibility:'unverified',requirement:'Former Titan Dondozo catchability not verified'}:x);
+const alphaGame=getGameOption('game:legends-za'),zaIds=(alphaGame?.ids||[]).filter(id=>alphaSupported(alphaGame,id)&&!ZA_EXCLUDED.has(id));
+const alphaZa=zaIds.map(id=>({id:String(id),speciesId:id,name:'Alpha #'+id,eligibility:'obtainable',sourceUrl:ZA_ALPHA_SOURCE,game:'Legends: Z-A'}));
+const shinyZa=alphaZa.filter(x=>ZA_SHINY_ALPHA_IDS.has(x.speciesId)).map(x=>({...x,name:'Shiny '+x.name,shiny:true,sourceUrl:'https://www.serebii.net/legendsz-a/alphapokemon.shtml'}));
+const shinyHisui=ALPHA_TARGETS.map(x=>({...x,name:'Shiny '+x.name,shiny:true,sourceUrl:PLA_ALPHA_SOURCE,game:'Legends: Arceus',sourceCollection:'alpha',originId:x.id}));
+COLLECTIONS.push(
+ {id:'alpha-za',title:'Alpha Dex · Z-A',emoji:'🔴',group:'special',starter:true,description:'Species-level native Z-A roster minus documented Alpha exclusions. Individual forms and encounters can differ.',items:alphaZa},
+ {id:'shiny-alpha-za',title:'Shiny Alpha Dex · Z-A',emoji:'✨',group:'special',starter:true,description:'Documented repeatable wild Alpha species and starter families; DLC and other combinations need individual review.',items:shinyZa},
+ {id:'shiny-alpha-hisui',title:'Shiny Alpha Dex · Hisui',emoji:'✨',group:'special',starter:true,description:'Existing Hisui Alpha form catalog, sharing the original Shiny Forms Alpha checkmarks. Story encounters may be locked.',items:shinyHisui}
+);
 export const SHINY_FORM_ITEMS = buildShinyFormEntries(COLLECTIONS);
 COLLECTIONS.find(coll=>coll.id==='shiny-forms').items=SHINY_FORM_ITEMS;
 function matchSpeciesId(name){const n=name.toLowerCase();if(n.startsWith('lycanroc'))return 745;if(n.startsWith('oricorio'))return 741;if(n.startsWith('rotom'))return 479;if(n.startsWith('toxtricity'))return 849;if(n.startsWith('furfrou'))return 676;return undefined;}
@@ -84,11 +111,11 @@ function sidForEntry(name,species){
 }
 export function collectionEntries(collection,species,custom=[]){
  if(!collection)return [];
- const raw=collection.fullSpecies?species.map(mon=>({id:String(mon.id),name:mon.name,speciesId:mon.id})):collection.items||[];
+ const raw=collection.fullSpecies?species.map(mon=>({id:String(mon.id),name:mon.name,speciesId:mon.id,...shinyEligibility(mon.id)})):collection.items||[];
  const ids=new Set(raw.map(item=>item.id));
- const all=[...raw,...custom.filter(item=>!ids.has(item.id))];
+ const all=[...raw,...custom.filter(item=>!ids.has(item.id))].map(item=>['alpha-za','shiny-alpha-za'].includes(collection.id)&&item.speciesId?{...item,name:(item.shiny?'Shiny ':'')+'Alpha '+(species.find(m=>m.id===item.speciesId)?.name||'#'+item.speciesId)}:item);
  if(!ASSOCIATED_COLLECTIONS.has(collection.id))return all;
  return all.map(item=>item.speciesId?item:{...item,speciesId:sidForEntry(item.name,species)});
 }
 export {FORM_CATALOG_COUNTS};
-export const CATALOG_VERSION='2026-11-prototype';
+export const CATALOG_VERSION='2026-12-04-eligibility-audit';
