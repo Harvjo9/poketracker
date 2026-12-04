@@ -12,7 +12,7 @@ export const PURPOSES=['Story','Champion','Singles','Doubles','Nuzlocke','Monoty
 export const ROLES=['','Lead','Physical attacker','Special attacker','Mixed attacker','Tank','Support','Sweeper','Wall','Revenge killer'];
 export const STATUS=['Planning','Playing','Completed','Archived'];
 export const TRAINING=['Level','Moves','Ability','Held item','Stat training'];
-export const GAMES=[{id:'national',label:'National Dex · unrestricted planning',generation:9,ids:Array.from({length:1025},(_,i)=>i+1)},...GAME_OPTIONS.filter(g=>g.kind!=='home').map(g=>{const home=GAME_OPTIONS.find(x=>x.id==='home:hisui');return {...g,ids:g.id==='game:legends-arceus'&&home?home.ids:g.id.includes('lets-go')?g.ids.filter(id=>id<=151||id===808||id===809):/brilliant-diamond|shining-pearl/.test(g.id)?g.ids.filter(id=>id<=493):g.ids};})];
+export const GAMES=[{id:'national',label:'National Dex · unrestricted planning',generation:9,ids:Array.from({length:1025},(_,i)=>i+1)},...GAME_OPTIONS.filter(g=>g.kind!=='home').map(g=>{const home=GAME_OPTIONS.find(x=>x.id==='home:hisui');return {...g,ids:g.id==='game:legends-arceus'&&home?home.ids:g.id.includes('lets-go')?[...Array.from({length:151},(_,i)=>i+1),808,809]:/brilliant-diamond|shining-pearl/.test(g.id)?Array.from({length:493},(_,i)=>i+1):g.ids};})];
 export const gameFor=id=>GAMES.find(g=>g.id===id)||GAMES[0];
 const str=(v,n=120)=>String(v??'').trim().slice(0,n);
 const integer=(v,min,max,def)=>Number.isFinite(Number(v))&&String(v).trim()!==''?Math.max(min,Math.min(max,Math.trunc(Number(v)))):def;
