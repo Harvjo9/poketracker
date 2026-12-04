@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {TEAM_PREFIX,TEMPLATE_PREFIX,team,member,listTeams,mechanics,gameFor,groupFor,moveChoices,findForms,calculatedStats,validateMember,analysis,randomTeam,exportShowdown,importShowdown,exportTeam,importTeam} from '../app/src/main/assets/www/team-builder.js';
+import {TEAM_PREFIX,TEMPLATE_PREFIX,team,member,listTeams,mechanics,gameFor,groupFor,moveChoices,findForms,calculatedStats,validateMember,analysis,synergy,randomTeam,exportShowdown,importShowdown,exportTeam,importTeam} from '../app/src/main/assets/www/team-builder.js';
 const base=new URL('../app/src/main/assets/www/',import.meta.url),read=p=>readFile(new URL(p,base),'utf8');
 const d=JSON.parse(await read('assets/discovery.json')),e=JSON.parse(await read('assets/encyclopedia.json'));
 const mon=id=>({id,name:({1:'Bulbasaur',6:'Charizard',9:'Blastoise',25:'Pikachu',94:'Gengar',292:'Shedinja'})[id]||d.forms[e.species[id]?.default]?.name});
@@ -20,6 +20,8 @@ assert.ok(validateMember(member({...z,ev:[252,252,252,0,0,0]}),'national',d).som
 assert.ok(validateMember(z,'game:red',d).some(x=>x.includes('Ability')));
 const t=team({name:'Kanto',members:[z,b],game:'national'});
 const a=analysis(t,d,e);assert.equal(a.count,2);assert.equal(a.rows.find(x=>x.type==='rock').weak,1);assert.equal(a.rows.find(x=>x.type==='ground').immune,1);assert.ok(a.rows.find(x=>x.type==='grass').coverage);
+assert.ok(synergy(team({members:[member({form:6,ability:'drought',moves:['Solar Beam','Tailwind']})]}),d).some(x=>x.includes('Sun setter')));
+assert.ok(synergy(team({members:[member({form:6,moves:['Tailwind']})]}),d).some(x=>x.includes('Speed control')));
 const json=importTeam(exportTeam(t),d);assert.notEqual(json.id,t.id);assert.deepEqual(json.members,t.members);
 const show=importShowdown(exportShowdown(t,d,mon),d,mon);assert.deepEqual(show.members[0].moves,z.moves);assert.deepEqual(show.members[0].ev,z.ev);assert.equal(show.members[0].shiny,true);
 assert.throws(()=>importShowdown('Unknown creature\n- Surf',d,mon));
@@ -36,5 +38,16 @@ const ui=await import('../app/src/main/assets/www/team-ui.js'),s=ui.teamState(),
 assert.ok(ui.renderTeamBuilder(s,ctx).includes('Champion Teams'));s.id=t.id;s.page='edit';
 for(const layout of ['A','B','C']){s.layout=layout;assert.ok(ui.renderTeamBuilder(s,ctx).includes('tb-layout-'+layout));}
 for(const page of ['slot','analysis','random','export','compare','database','import','new','list','templates']){s.page=page;assert.ok(ui.renderTeamBuilder(s,ctx).includes('tb-page'),page);}
+const calls=[];const live={...ctx,render:()=>calls.push('render'),notify:x=>calls.push(x)};
+s.page='edit';s.id=t.id;
+await ui.teamAction(s,'duplicate','',live);
+assert.notEqual(s.id,t.id);assert.equal(listTeams(store.getRecords()).length,2);
+await ui.teamAction(s,'slot','2',live);await ui.teamAction(s,'pick','25',live);
+assert.equal(store.get(TEAM_PREFIX+s.id).members[2].form,25);
+assert.equal(store.get(TEAM_PREFIX+t.id).members[2],null);
+ui.addDexToTeam(s,94,true,false);assert.ok(ui.renderAddDex(s,ctx).includes('Add Pokémon to team'));
+await ui.teamAction(s,'add-to',t.id,live);assert.equal(store.get(TEAM_PREFIX+t.id).members[2].form,94);
+assert.ok(!store.checked('coll:shiny:94'));assert.equal(store.get('team:Red').notes,'legacy');
+s.compare=listTeams(store.getRecords()).find(x=>x.id!==s.id).id;s.page='compare';assert.ok(ui.renderTeamBuilder(s,ctx).includes('tb-compare-head'));
 const app=await read('app.js');for(const key of ['teamScreen','teamLayoutSettings','data-add-to-team','data-save-advanced-random','teamSubmit','teamAction','featured-dex','entry-compact-main'])assert.ok(app.includes(key),key);
 console.log('Advanced team tests: independent records, legacy backup, game profiles, exact learnsets, modern stats, analysis, randomization, text/JSON round trips and all team screen renders passed.');
