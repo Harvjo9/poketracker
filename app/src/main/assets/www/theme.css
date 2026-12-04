@@ -450,3 +450,17 @@ html[data-theme]:is([data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"
 .evolution-condition p{margin:3px 0}.evolution-branch{display:grid;gap:6px}
 .game-availability{display:flex;flex-wrap:wrap;gap:5px}
 .game-availability span{font-size:11px;padding:5px 8px;border:1px solid var(--theme-line);border-radius:8px}
+
+/* v0.6.1: chosen font applies to controls and body, while theme mode retains its own typography. */
+html[data-font="retro"]{--app-font:"Courier New",monospace}
+html[data-font="digital"]{--app-font:ui-monospace,monospace}
+html[data-font="standard"]{--app-font:system-ui,sans-serif}
+html:is([data-font="retro"],[data-font="digital"],[data-font="standard"]) :is(body,button,input,select,textarea,h1,h2,h3,h4,p,small,label,span,strong,b,a){font-family:var(--app-font);letter-spacing:normal}
+html :is(input,select,textarea,button){font-family:inherit}
+.record-meta{display:block;font-size:12px;line-height:1.35;color:var(--theme-ink);overflow-wrap:anywhere}
+.special-record{border:1px solid var(--theme-line);border-radius:10px;margin:8px 0;padding:8px;display:grid;gap:4px}
+.special-record a{font-size:12px;color:var(--theme-ink);text-decoration:underline}
+.sync-record-counts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;font-size:12px}
+.sync-record-counts span{padding:7px;border:1px solid var(--theme-line);border-radius:8px}
+.dex-order-row button:focus-visible,.dex-order-row input:focus-visible{outline:2px solid var(--theme-ink)}
+.dex-detail-sheet .entry-art img{object-fit:contain;max-width:100%;max-height:100%}
