@@ -4,7 +4,7 @@ import {HOME_DEX_DEFINITIONS} from './home-game-dex.js';
 import {TERA_TYPES,teraTypeById,isTeraType,teraSlotKey,teraOwnedKey,teraAllowedForSpecies} from './terastal.js';
 import {getGameOption,defaultGame,filteredGameSpecies,makeRandomTeam,alphaSupported,smartTraitKey,GAME_OPTIONS} from './game-smart.js';
 import {allTeamGroups,renderSmartSearch,renderRandomizer} from './smart-ui.js';
-import {checked,toggleCheck,get,set,subscribe,getCustomItems,addCustomItem,deleteCustomItem,exportBackup,inspectBackup,importBackup,lastConfirmedBackupAt,confirmBackupSaved,clearLocalData} from './store.js';
+import {checked,toggleCheck,get,set,subscribe,getRecords,getCustomItems,addCustomItem,deleteCustomItem,exportBackup,inspectBackup,importBackup,lastConfirmedBackupAt,confirmBackupSaved,clearLocalData} from './store.js';
 import {configured,sessionUser,syncStatus,onSyncChange,initializeSync,requestEmailCode,verifyMagicLink,signOut,syncNow,saveCloudConfig} from './sync.js';
 import {entryArtSources,exactFormArtAvailable,strictEntryArt} from './entry-art.js';
 import {RECORD_COLLECTIONS,recordMatches} from './special-records.js';
@@ -311,11 +311,12 @@ let toastTimer;
 function notify(message){state.toast=message;clearTimeout(toastTimer);render();toastTimer=setTimeout(()=>{state.toast='';render()},3000)}
 function render({preserve=true}={}){const scroll=document.querySelector('.scroll-body');const scrollY=preserve?scroll?.scrollTop||0:0;const orderY=root.querySelector('.dex-order-list')?.scrollTop||0;const detailY=preserve?root.querySelector('.detail-sheet')?.scrollTop||0:0;root.innerHTML=`<div class="app-shell">${topbar()}<main class="scroll-body" id="scroll-body">${state.view==='home'?home():state.view==='dex'?dex():state.view==='collections'?collections():state.view==='collection'?collectionPage():state.view==='favorites'?favorites():state.view==='teams'?teams():state.view==='smart-search'?smartScreen():state.view==='randomizer'?randomScreen():state.view==='discovery'?renderDiscovery(discovery,encyclopedia,disc,{mon:byId,owned:discoveryOwned,lists:discLists(),searches:discSearches()}):settings()}</main>${nav()}${state.detail?detail():''}${toast()}</div>`;document.querySelector('.scroll-body')?.scrollTo(0,scrollY);const nextDetail=root.querySelector('.detail-sheet');if(nextDetail)nextDetail.scrollTop=detailY;const orderList=root.querySelector('.dex-order-list');if(orderList)orderList.scrollTop=orderY;document.body.classList.toggle('modal-open',Boolean(state.detail));}
 function discoveryOwned(id,status){if(status==='complete')return monProgress(id).complete;if(status==='missing')return !monProgress(id).complete;if(status==='shiny')return isChecked('shiny',String(id));if(status==='favorite')return Boolean(get('favorite:'+id));if(status==='alpha')return collectionById('alpha').items.some(x=>x.speciesId===id&&isChecked('alpha',x.id))||checked('game-trait:game:legends-za:'+id+':alpha');return true;}
-const discLists=()=>{const rows=get('discovery:list-index',[]);return Array.isArray(rows)?rows.map(id=>get('discovery:list:'+id,null)).filter(x=>x&&Array.isArray(x.items)):[];};
-const discSearches=()=>{const rows=get('discovery:search-index',[]);return Array.isArray(rows)?rows.map(id=>get('discovery:search:'+id,null)).filter(Boolean):[];};
+const discRows=kind=>Object.entries(getRecords()).filter(([k,row])=>k.startsWith('discovery:'+kind+':')&&row.value&&typeof row.value==='object').map(([,row])=>row.value).sort((a,b)=>a.name.localeCompare(b.name));
+const discLists=()=>discRows('list').filter(x=>Array.isArray(x.items));
+const discSearches=()=>discRows('search');
 const discId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
-function addDiscRecord(kind,row){const index='discovery:'+kind+'-index';set('discovery:'+kind+':'+row.id,row);set(index,[...new Set([...(get(index,[])||[]),row.id])]);}
-function deleteDiscRecord(kind,id){const index='discovery:'+kind+'-index';set(index,(get(index,[])||[]).filter(x=>x!==id));set('discovery:'+kind+':'+id,null);}
+function addDiscRecord(kind,row){set('discovery:'+kind+':'+row.id,row);}
+function deleteDiscRecord(kind,id){set('discovery:'+kind+':'+id,null);}
 function go(view){state.view=view;state.detail=null;state.toast='';if(view==='collection'){state.collectionQuery='';state.collectionFilter='all';}render({preserve:false});}
 function openCollection(id){state.collection=id;state.gameDex=id.startsWith('game-')?gameDefinitions(id.slice(5))[0]?.id||null:null;state.regionalRegion='Alola';state.variantFamily=null;state.alcremieCream='All';state.shinySource='All';state.distributionYear='All';state.recordGame='All';state.recordGeneration='All';state.collectionShown=72;go('collection');}
 function openMon(id,collection=null,item=null){state.detail=id;disc.learnGame='';disc.learnMethod='';state.viewerForm='base';state.viewerShiny=false;state.viewerAlpha='standard';state.viewerGender='male';state.dexDisplayOpen=false;state.detailGroups=new Set();if(collection&&item){const forms=currentViewerForms(byId(id));const pick=collection==='shiny-forms'?item.sourceCollection+'|'+item.originId:collection+'|'+item.id;const f=forms.find(x=>x.id===pick);if(f){state.viewerForm=viewerRegularFor(forms,f);state.viewerAlpha=['alpha','za-alpha'].includes(f.collection)?f.id:'standard';}state.viewerShiny=collection==='shiny'||collection==='shiny-forms'||Boolean(item.shiny);}render();root.querySelector('.detail-sheet')?.scrollTo(0,0);}
@@ -332,7 +333,7 @@ root.addEventListener('click',async(e)=>{const target=e.target.closest('button,[
   if(a==='tab'){disc.tab=v;disc.query='';disc.move='';disc.ability='';disc.shown=50;go('discovery');return;}
   if(['teams','randomizer','smart-search'].includes(a)){go(a);return;}
   if(a==='move-detail'||a==='ability-detail'){disc.tab=a==='move-detail'?'moves':'abilities';disc[a==='move-detail'?'move':'ability']=v;disc.game='';disc.method='';disc.shown=50;go('discovery');return;}
-  if(a==='open-form'){const f=discovery?.forms[v];if(!f)return;openMon(f.species);if(!f.default){const forms=currentViewerForms(byId(f.species));const match=forms.find(x=>x.file===v+'.png'&&!['alpha','za-alpha'].includes(x.collection));if(match){state.viewerForm=viewerRegularFor(forms,match);render();}else notify('Exact form is available in Discovery; collection viewer mapping is not available.');}return;}
+  if(a==='open-form'){const f=discovery?.forms[v];if(!f)return;openMon(f.species);if(!f.default){const forms=currentViewerForms(byId(f.species));const match=forms.find(x=>x.file===v+'.png'&&!['alpha','za-alpha'].includes(x.collection));if(match){state.viewerForm=viewerRegularFor(forms,match);render();}else{state.detail=null;disc.form=v;disc.tab='form';go('discovery');}}return;}
   if(a==='clear-move'||a==='clear-ability'){disc[a==='clear-move'?'move':'ability']='';disc.shown=50;}
   else if(a==='more')disc.shown+=50;
   else if(a==='reset'){disc.filters={...DEFAULT_FILTERS};disc.shown=50;}
