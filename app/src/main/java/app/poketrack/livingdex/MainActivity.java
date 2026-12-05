@@ -31,9 +31,11 @@ public class MainActivity extends Activity {
     private static final String APP_URL = "https://appassets.androidplatform.net/assets/www/index.html";
     private static final int REQUEST_BACKUP_SAVE = 501;
     private static final int REQUEST_BACKUP_IMPORT = 502;
+    private static final int REQUEST_REPORT_SAVE = 503;
     private WebView webView;
     private ValueCallback<Uri[]> importCallback;
     private String pendingBackup;
+    private String pendingReport;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -140,6 +142,20 @@ public class MainActivity extends Activity {
     }
 
     private class NativeBridge {
+        @JavascriptInterface public void saveReport(String content, String filename, String mime) {
+            if (content == null || content.length() > 8_000_000) return;
+            if (!java.util.Arrays.asList("text/csv", "text/plain", "text/html", "application/json").contains(mime)) return;
+            runOnUiThread(() -> {
+                if (pendingReport != null) { Toast.makeText(MainActivity.this, "Finish the current report export first", Toast.LENGTH_SHORT).show(); return; }
+                pendingReport = content;
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType(mime);
+                intent.putExtra(Intent.EXTRA_TITLE, filename == null ? "poke-track-report.txt" : filename.replaceAll("[^A-Za-z0-9_.-]", "-"));
+                try { startActivityForResult(intent, REQUEST_REPORT_SAVE); }
+                catch (Exception e) { pendingReport = null; Toast.makeText(MainActivity.this, "No save location available", Toast.LENGTH_LONG).show(); }
+            });
+        }
         @JavascriptInterface public void saveBackup(String json, String filename) {
             if (json == null || json.length() > 8_000_000) return;
             runOnUiThread(() -> {
@@ -162,6 +178,19 @@ public class MainActivity extends Activity {
                 importCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
                 importCallback = null;
             }
+            return;
+        }
+        if (requestCode == REQUEST_REPORT_SAVE) {
+            try {
+                if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingReport != null) {
+                    try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                        if (out == null) throw new Exception("No output stream");
+                        out.write(pendingReport.getBytes(StandardCharsets.UTF_8));
+                    }
+                    Toast.makeText(this, "Report saved", Toast.LENGTH_SHORT).show();
+                }
+            } catch (Exception ex) { Toast.makeText(this, "Could not save report", Toast.LENGTH_LONG).show(); }
+            finally { pendingReport = null; }
             return;
         }
         if (requestCode == REQUEST_BACKUP_SAVE) {
