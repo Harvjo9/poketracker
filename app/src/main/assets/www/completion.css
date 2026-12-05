@@ -1,0 +1,24 @@
+/* Completion tools only; do not modify existing Home or entry styles. */
+.cc-page{display:flex;flex-direction:column;gap:10px;color:var(--theme-ink)}
+.cc-page :is(h1,h2,h3,h4,p,b,strong,summary,label){color:var(--theme-ink)}
+.cc-page .page-title{margin:0}
+.cc-panel{display:grid;gap:9px;min-width:0;border:1px solid var(--theme-line);border-radius:13px;background:var(--theme-surface);padding:12px}
+.cc-panel :is(h2,h3,p){margin:2px 0}.cc-panel small,.cc-tile small,.cc-target small{display:block;color:var(--theme-muted);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.cc-page label{display:grid;gap:4px;font-size:12px;font-weight:700;min-width:0}
+.cc-page :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;min-width:0;max-width:100%;border:1px solid var(--theme-line);border-radius:8px;background:var(--theme-bg);color:var(--theme-ink);font:inherit;font-size:13px;padding:9px;min-height:42px}
+.cc-page select option{background:var(--theme-surface);color:var(--theme-ink)}.cc-page textarea{resize:vertical}
+.cc-check{display:flex!important;align-items:center;gap:8px;min-height:36px}.cc-check input{width:17px;height:17px;accent-color:var(--theme-secondary)}
+.cc-fields,.cc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cc-actions{display:flex;flex-wrap:wrap;gap:6px}.cc-actions button{flex:1 1 auto;min-height:38px;min-width:0;overflow-wrap:anywhere}
+.cc-selected{border:1px solid var(--theme-secondary);border-radius:8px;padding:8px;color:var(--theme-ink);font-weight:800;background:color-mix(in srgb,var(--theme-secondary) 18%,var(--theme-surface))}
+.cc-tile{display:grid;gap:5px;min-width:0;min-height:94px;text-align:left;border:1px solid var(--theme-line);border-radius:12px;padding:12px;background:var(--theme-surface);color:var(--theme-ink)}.cc-tile>span{font-size:23px}.cc-tile b{font-size:14px;overflow-wrap:anywhere}
+.cc-summary{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:12px}.cc-summary strong{font-size:22px;line-height:1.2}.cc-summary p{font-size:12px}
+.cc-ring{width:86px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--theme-secondary) var(--p),var(--theme-bg) 0);position:relative;isolation:isolate}.cc-ring::before{content:'';position:absolute;inset:7px;background:var(--theme-surface);border-radius:50%;z-index:-1}.cc-ring b{font-size:18px}
+.cc-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cc-metrics>div{min-width:0;text-align:center;border-top:1px solid var(--theme-line);padding-top:8px}.cc-metrics b{display:block;font-size:17px}.cc-metrics small{font-size:10px}
+.cc-bar{height:8px;background:var(--theme-bg);border-radius:8px;overflow:hidden}.cc-bar i{display:block;height:100%;background:var(--theme-secondary);border-radius:8px}
+.cc-catalog-card{justify-items:center;text-align:center}.cc-catalog-card>div{width:100%}.cc-catalog-card>.cc-ring{width:76px}.cc-catalog-row>div:first-of-type{min-width:0}.cc-catalog-row b{overflow-wrap:anywhere}.cc-catalog-row small{margin:4px 0}.cc-catalog-row .cc-bar{margin-top:5px}
+.cc-line{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;flex-wrap:wrap}.cc-line b{flex:1;min-width:70px;overflow-wrap:anywhere;font-size:13px}.cc-line small{font-size:11px}
+.cc-target{display:grid;grid-template-columns:24px minmax(0,1fr);gap:7px;align-items:start;background:var(--theme-surface);border:1px solid var(--theme-line);border-radius:10px;padding:10px}.cc-status{font-size:19px;color:var(--theme-secondary)}.cc-target b{font-size:13px;overflow-wrap:anywhere}.cc-target .cc-actions{grid-column:2}
+.cc-toggle{width:42px;min-height:40px;background:var(--theme-bg);border:1px solid var(--theme-secondary);border-radius:8px;color:var(--theme-ink);font-weight:900;font-size:19px}
+.cc-chart{width:100%;height:auto;max-height:200px;color:var(--theme-muted)}.cc-panel summary{cursor:pointer;font-size:13px;font-weight:800;padding:5px 0}.cc-panel details[open]{display:grid;gap:8px}
+@media(max-width:360px){.cc-fields{grid-template-columns:1fr}.cc-summary{grid-template-columns:76px 1fr}.cc-ring{width:72px}.cc-tile{padding:9px}.cc-summary strong{font-size:18px}}
