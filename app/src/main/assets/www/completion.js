@@ -24,6 +24,7 @@ export function buildIndex({species,slots,collections,items,check,slotReview,fav
  const required=local.filter(x=>x.required);catalog.push({id:c.id,title:c.title,group:c.group||(c.gameDex?'games':'special'),...count(required),excluded:local.length-required.length,starter:!!c.starter||c.complete===false,origin:c.origin||'',reward:c.reward||'',groupId:c.groupId||'',expected:c.expected??null});
  if(c.expected!=null&&required.length!==c.expected)audit.push({kind:'denominator mismatch',key:c.id,name:c.title,detail:'Indexed '+required.length+' vs documented snapshot '+c.expected+' required entries.'});
  }
+ for(const [key,entries] of byKey){if(entries.length>1&&entries.some(r=>r.required!==entries[0].required))audit.push({kind:'alias eligibility conflict',key,name:entries[0].name,detail:'Shared key has mixed required/optional status; distinct count includes it only once if any view requires it.'});}
  const unique=[...byKey.values()].filter(a=>a.some(x=>x.required)).map(a=>a.find(x=>x.required));
  const generations=Array.from({length:9},(_,i)=>{const a=national.filter(x=>x.gen===i+1),sids=[...new Set(a.map(x=>x.sid))];return {gen:i+1,...count(a),speciesTotal:sids.length,speciesDone:sids.filter(sid=>a.filter(x=>x.sid===sid).every(x=>x.owned)).length};});
  return {rows,catalog,byKey,bySpecies,audit,national:count(national),completeSpecies,partialSpecies,missingSpecies:species.length-completeSpecies-partialSpecies,speciesTotal:species.length,unique:count(unique),generations,completeCollections:catalog.filter(x=>x.total>0&&x.done===x.total).length};
