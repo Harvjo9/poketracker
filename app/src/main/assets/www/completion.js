@@ -1,6 +1,7 @@
 // Read-only analytics over the existing checklist keys. No ownership migrations.
 import {requiredEntry,collectionRecordKey,homeRewardGroup} from './collection-eligibility.js';
 import {referenceFor} from './pokemon-reference.js';
+import {exactFormArtAvailable} from './entry-art.js';
 export const HUNT='completion:hunt:',GOAL='completion:goal:',HISTORY='completion:day:';
 export const groups={living:'Living & Shiny',forms:'Forms & Regional',special:'Special Pokémon',records:'Records & Memorabilia',games:'HOME game origin'};
 const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
@@ -19,6 +20,7 @@ export function buildIndex({species,slots,collections,items,check,slotReview,fav
  const row={key,collection:c.id,title:c.title,group:c.group||(c.gameDex?'games':'special'),name:item.name,sid,gen:m?.gen||null,types:referenceFor(sid)?.types||[],required,owned:check(key),status,kind,region:item.region||'',origin:c.origin||'',game:item.game||'',source:item.sourceUrl||item.source||'',favorite:sid?favorite(sid):false,shiny:c.id.startsWith('shiny')||!!item.shiny,alpha:c.id.includes('alpha')||!!item.alpha,custom:String(item.id).startsWith('custom-'),itemId:String(item.id)};
  local.push(row);add(row);
  if(!required&&row.owned)audit.push({kind:'excluded owned',key,name:item.name,detail:c.title+' · saved ownership retained outside required denominator.'});
+ if(['variants','regional','shiny-forms','vivillon','alcremie','unown','furfrou'].includes(c.id)&&!row.custom&&!exactFormArtAvailable(c.id,item))audit.push({kind:'artwork mapping review',key,name:item.name,detail:c.title+' · no exact artwork mapping indexed. A mapping is not proof of successful download.'});
  if(sid&&!m)audit.push({kind:'unknown species',key,name:item.name,detail:c.title+' · species association not found.'});
  }
  const required=local.filter(x=>x.required);catalog.push({id:c.id,title:c.title,group:c.group||(c.gameDex?'games':'special'),...count(required),excluded:local.length-required.length,starter:!!c.starter||c.complete===false,origin:c.origin||'',reward:c.reward||'',groupId:c.groupId||'',expected:c.expected??null});
@@ -36,7 +38,7 @@ export function findTargets(index,f={}){const q=String(f.query||'').trim().toLow
  (!f.multi||r.sid&&new Set((index.bySpecies.get(r.sid)||[]).filter(x=>x.required&&!x.owned).map(x=>x.collection)).size>1));}
 export function uniqueTargets(rows){return [...new Map(rows.map(r=>[r.key,r])).values()];}
 export function auditRecords(index,records){const result=index.audit.slice();for(const [k,r] of Object.entries(records||{})){if(!k.startsWith('check:')||r?.value!==true)continue;const key=k.slice(6);if(!/^(main:|coll:|game-trait:game:legends-za:\d+:(?:alpha|shiny-alpha)$)/.test(key)||index.byKey.has(key)||result.some(x=>x.key===key))continue;result.push({kind:'unmapped saved key',key,name:key,detail:'May be an old or custom entry. Retained; not counted until mapped.'});}return result;}
-export function rewardRows(index,rewards){return rewards.map(item=>{const group=homeRewardGroup(item);const regional=group?index.catalog.filter(c=>c.groupId===group):[];const done=regional.reduce((n,r)=>n+r.done,0),total=regional.reduce((n,r)=>n+r.total,0);return {id:item.id,name:item.name,group,regional,done,total,missing:total-done,claimed:index.byKey.get(collectionRecordKey('home-rewards',item.id))?.[0]?.owned||false,requirement:item.requirement||'',ready:total>0&&done===total};});}
+export function rewardRows(index,rewards){return rewards.map(item=>{const group=homeRewardGroup(item);const regional=group?index.catalog.filter(c=>c.groupId===group):[];const done=regional.reduce((n,r)=>n+r.done,0),total=regional.reduce((n,r)=>n+r.total,0);return {id:item.id,name:item.name,group,regional,done,total,missing:total-done,claimed:index.byKey.get(collectionRecordKey('home-rewards',item.id))?.[0]?.owned||false,requirement:item.requirement||'',source:item.sourceUrl||item.source||'',ready:total>0&&done===total};});}
 export function hunt(raw={},newId=id()){return {id:text(newId,80),name:text(raw.name)||'Hunting list',mode:raw.mode==='linked'?'linked':'planning',game:text(raw.game),priority:['High','Normal','Low'].includes(raw.priority)?raw.priority:'Normal',notes:text(raw.notes,3000),targets:[...new Map((Array.isArray(raw.targets)?raw.targets:[]).filter(x=>x&&typeof x.key==='string'&&x.key.length<=240).slice(0,1500).map(x=>[x.key,{key:x.key,name:text(x.name),done:!!x.done,notes:text(x.notes,500),method:text(x.method,120)}])).values()]};}
 export function huntProgress(h,index){const targets=h.targets.map(t=>({...t,owned:h.mode==='linked'?index.byKey.get(t.key)?.[0]?.owned===true:!!t.done,unmapped:h.mode==='linked'&&!index.byKey.has(t.key)}));return {...count(targets),targets};}
 export function makeTargets(rows){return uniqueTargets(rows).map(r=>({key:r.key,name:r.name+' · '+r.title,done:false,notes:'',method:''}));}
