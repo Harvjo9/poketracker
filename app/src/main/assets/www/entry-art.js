@@ -1,4 +1,4 @@
-import {ADDITIONAL_FORM_ART,preferredFormView} from './linked-forms.js';
+import {ADDITIONAL_FORM_ART,preferredFormView,historicalArtSources,SHARED_STAMP_ART} from './linked-forms.js';
 import {HOME_ART_FILES} from './form-art-index.js';
 import {SHINY_EXACT_SPRITES,SHINY_BASE_SPECIES_IDS} from './shiny-art.js';
 // Exact Pokémon HOME sprite paths verified against PokeAPI/sprites Git tree (Nov 2026).
@@ -68,6 +68,7 @@ export function entryArtSources(collection,item){
 export function exactFormArtAvailable(collection,item){
  const coll=String(collection||''),id=String(item?.id||'');
  if(coll==='shiny-forms')return shinyFormHasExactArtwork(item);
+ if(id.startsWith('historical-'))return historicalArtSources(id).length>0;
  if(coll==='variants'&&item.sourceCollection==='regional')return exactFormArtAvailable('regional',{...item,id:item.originId});
  if(coll==='pikachu'||coll==='eevee'){const match=Object.keys(EXACT_FORM_IMAGES).find(k=>k==='variants|'+id||k==='variants|25:'+id.replace(/-pikachu$/,'')||k==='gmax|'+id);return Boolean(match)||id==='pikachu';}
  return ['alcremie','vivillon','unown','furfrou'].includes(coll)||Boolean(EXACT_FORM_IMAGES[coll+'|'+id]);
@@ -79,8 +80,8 @@ export function strictEntryArt(collection,item,style='home'){
  const coll=String(collection),id=String(item.id),sid=Number(item.speciesId);
  if(coll==='shiny-alpha-hisui')return strictEntryArt('shiny-forms',{...item,id:'alpha|'+id,sourceCollection:'alpha',originId:id},style);
  if(coll==='variants'&&item.sourceCollection==='regional')return strictEntryArt('regional',{...item,id:item.originId},style);
- if(item.registration&&id.startsWith('historical-')&&!EXACT_FORM_IMAGES['variants|'+id])return {sources:[],exact:false};
- if(coll==='variants'&&['854:antique','855:antique','1012:artisan','1013:masterpiece'].includes(id))return {...strictEntryArt('illustration',{speciesId:sid,id:String(sid)},style),exact:false,shared:true};
+ if(id.startsWith('historical-')){const sources=historicalArtSources(id,style);return {sources,exact:sources.length>0};}
+ if(coll==='variants'&&SHARED_STAMP_ART.has(id))return {...strictEntryArt('illustration',{speciesId:sid,id:String(sid)},style),exact:false,shared:true};
  const formCollections=['regional','variants','vivillon','alcremie','unown','furfrou','mega','gmax','shiny-forms','alpha'];
  let file=null,shiny=Boolean(item.shiny)||coll==='shiny'||coll==='shiny-forms';
  if(coll==='shiny-forms'){file=shinyArtFile(item);if(!file&&item.sourceCollection==='alpha'&&!String(item.name).includes('Hisuian'))file=sid===550?'10247.png':sid+'.png';}
