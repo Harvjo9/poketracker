@@ -421,58 +421,58 @@ export const FORM_LINK_GROUPS=[
   ]
  },
  {
-  "canonical": "form-link:pikachu:original-cap",
+  "canonical": "form-link:pikachu:original-cap-pikachu",
   "keys": [
-   "coll:pikachu:original-cap",
+   "coll:pikachu:original-cap-pikachu",
    "coll:variants:25:original-cap"
   ]
  },
  {
-  "canonical": "form-link:pikachu:hoenn-cap",
+  "canonical": "form-link:pikachu:hoenn-cap-pikachu",
   "keys": [
-   "coll:pikachu:hoenn-cap",
+   "coll:pikachu:hoenn-cap-pikachu",
    "coll:variants:25:hoenn-cap"
   ]
  },
  {
-  "canonical": "form-link:pikachu:sinnoh-cap",
+  "canonical": "form-link:pikachu:sinnoh-cap-pikachu",
   "keys": [
-   "coll:pikachu:sinnoh-cap",
+   "coll:pikachu:sinnoh-cap-pikachu",
    "coll:variants:25:sinnoh-cap"
   ]
  },
  {
-  "canonical": "form-link:pikachu:unova-cap",
+  "canonical": "form-link:pikachu:unova-cap-pikachu",
   "keys": [
-   "coll:pikachu:unova-cap",
+   "coll:pikachu:unova-cap-pikachu",
    "coll:variants:25:unova-cap"
   ]
  },
  {
-  "canonical": "form-link:pikachu:kalos-cap",
+  "canonical": "form-link:pikachu:kalos-cap-pikachu",
   "keys": [
-   "coll:pikachu:kalos-cap",
+   "coll:pikachu:kalos-cap-pikachu",
    "coll:variants:25:kalos-cap"
   ]
  },
  {
-  "canonical": "form-link:pikachu:alola-cap",
+  "canonical": "form-link:pikachu:alola-cap-pikachu",
   "keys": [
-   "coll:pikachu:alola-cap",
+   "coll:pikachu:alola-cap-pikachu",
    "coll:variants:25:alola-cap"
   ]
  },
  {
-  "canonical": "form-link:pikachu:partner-cap",
+  "canonical": "form-link:pikachu:partner-cap-pikachu",
   "keys": [
-   "coll:pikachu:partner-cap",
+   "coll:pikachu:partner-cap-pikachu",
    "coll:variants:25:partner-cap"
   ]
  },
  {
-  "canonical": "form-link:pikachu:world-cap",
+  "canonical": "form-link:pikachu:world-cap-pikachu",
   "keys": [
-   "coll:pikachu:world-cap",
+   "coll:pikachu:world-cap-pikachu",
    "coll:variants:25:world-cap"
   ]
  },
