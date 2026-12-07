@@ -1,3 +1,4 @@
+import {ADDITIONAL_VARIANTS} from './linked-forms.js';
 import {shinyEligibility,mergeCatalog,genderAudit,ZA_SHINY_ALPHA_IDS,ZA_EXCLUDED,ZA_ALPHA_SOURCE,PLA_ALPHA_SOURCE} from './collection-eligibility.js';
 import {EXTRA_TRADES,EXTRA_MARKS,EXTRA_BALLS,EXTRA_RIBBONS,EXTRA_REWARDS,EXTRA_GIFTS,EXTRA_EVENTS,EXTRA_WORLDS,EXTRA_ENCOUNTERS} from './collection-expansion.js';
 import {getGameOption,alphaSupported} from './game-smart.js';
@@ -103,6 +104,9 @@ COLLECTIONS.push(
 );
 export const SHINY_FORM_ITEMS = buildShinyFormEntries(COLLECTIONS).map(item=>{const s=shinyEligibility(item.speciesId);return !s.required||item.originId==='670:eternal'?{...item,required:false,eligibility:'locked',note:'Shiny availability audit; prior checkmarks retained.'}:item;});
 COLLECTIONS.find(coll=>coll.id==='shiny-forms').items=SHINY_FORM_ITEMS;
+// Append master aliases only after the existing shiny targets are generated. Preserve their original IDs and denominator.
+variantCollection.items=mergeCatalog(variantCollection.items,[...REGIONAL_FORMS.map(x=>({...x,id:'regional|'+x.id,family:'Regional Forms',sourceCollection:'regional',originId:x.id})),...ADDITIONAL_VARIANTS]);
+variantCollection.description='Master form checklist. Identical entries share ownership with their dedicated form Dexes. Main Living and Shiny Dexes remain independent. Optional game-exclusive appearances do not count toward completion.';
 function matchSpeciesId(name){const n=name.toLowerCase();if(n.startsWith('lycanroc'))return 745;if(n.startsWith('oricorio'))return 741;if(n.startsWith('rotom'))return 479;if(n.startsWith('toxtricity'))return 849;if(n.startsWith('furfrou'))return 676;return undefined;}
 export function collectionById(id){return COLLECTIONS.find(x=>x.id===id);}
 const ASSOCIATED_COLLECTIONS = new Set(['titan','ride','eevee','pikachu','trainer','events','worlds']);
