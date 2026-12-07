@@ -21,6 +21,7 @@ export function viewerForms(mon,groups,zaKey=null){
  for(const {c,entries} of groups){
   if(!GROUPS.includes(c.id)||c.id==='variants'&&DEDICATED.has(mon.id))continue;
   for(const item of entries){
+   if(c.id==='variants'&&item.sourceCollection==='regional')continue;
    const id=c.id+'|'+item.id;
    let file=item.artId?item.artId+'.png':EXACT_FORM_IMAGES[id]||null;
    if(c.id==='alpha')file=EXACT_FORM_IMAGES['regional|'+String(item.id).replace(/^alpha-/,'')]||(mon.id===550?'10247.png':mon.id+'.png');
@@ -53,7 +54,7 @@ export function viewerImage(form,shiny,style='home'){
  const home=exact?HOME+path:null;
  // Every fallback retains the selected form and shiny/gender identity. Cosmetic
  // suffixes only have HOME paths. Missing female artwork must not show male.
- const choices=style==='classic'?[classic,home,official]:style==='artwork'?[official,home,classic]:[home];
+ const choices=style==='classic'?[classic,home,official]:style==='artwork'?[official,home,classic]:[home,official,classic];
  if(style==='home'&&form.id==='base'&&!shiny)choices.push(official);
  const sources=[...new Set(choices.filter(Boolean))];
  return {url:sources[0]||null,sources,label:sources.length?(['alpha','za-alpha'].includes(form.collection)?'Species/form artwork — Alpha size is not illustrated.':'Form artwork (exact identity)'):'Exact '+(shiny?'shiny ':'')+'artwork unavailable'};
