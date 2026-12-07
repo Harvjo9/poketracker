@@ -1,3 +1,4 @@
+import {canonicalFormKey} from './linked-forms.js';
 // Eligibility audit, December 4, 2026. Species-wide vs game/encounter/form scope matters.
 // Sources are stored as reference URLs; a sprite is NOT evidence of obtainability.
 export const SHINY_SOURCE='https://bulbapedia.bulbagarden.net/wiki/List_of_unobtainable_Shiny_Pok%C3%A9mon';
@@ -14,7 +15,7 @@ export function shinyEligibility(id){id=Number(id);if(!Number.isInteger(id)||id<
 export const STATUS_LABELS={locked:'Shiny locked',event:'Limited / event',catalog:'Catalog target',obtainable:'Documented',unverified:'Unverified',optional:'Optional / registration only'};
 export function requiredEntry(coll,item){return item.required!==false&&(!coll.gameDex||!String(item.id).startsWith('custom-'));}
 export function eligibleProgress(coll,items,check){const required=items.filter(x=>requiredEntry(coll,x));const done=required.filter(x=>check(coll.id,x.id)).length;return {done,total:required.length,pct:required.length?Math.round((coll.id==='shiny-forms'?1000:100)*done/required.length)/(coll.id==='shiny-forms'?10:1):null,excluded:items.length-required.length,legacyOwned:items.filter(x=>!requiredEntry(coll,x)&&check(coll.id,x.id)).length};}
-export function collectionRecordKey(collection,id){if(collection==='alpha-za')return 'game-trait:game:legends-za:'+id+':alpha';if(collection==='shiny-alpha-za')return 'game-trait:game:legends-za:'+id+':shiny-alpha';if(collection==='shiny-alpha-hisui')return 'coll:shiny-forms:alpha|'+id;return 'coll:'+collection+':'+id;}
+export function collectionRecordKey(collection,id){if(collection==='alpha-za')return 'game-trait:game:legends-za:'+id+':alpha';if(collection==='shiny-alpha-za')return 'game-trait:game:legends-za:'+id+':shiny-alpha';if(collection==='shiny-alpha-hisui')return 'coll:shiny-forms:alpha|'+id;return canonicalFormKey('coll:'+collection+':'+id);}
 export function mergeCatalog(existing,extra){const known=new Set(existing.map(x=>x.id));return [...existing,...extra.filter(x=>{if(known.has(x.id))return false;known.add(x.id);return true;})];}
 export function genderSlots(rate){return rate===-1?['First','Second']:rate===0?['Male 1','Male 2']:rate===8?['Female 1','Female 2']:Number.isInteger(rate)&&rate>=1&&rate<=7?['Male','Female']:null;}
 export function genderAudit(legacy,rate){const current=genderSlots(rate)||legacy;return {current,legacy:legacy.filter(k=>!current.includes(k)),changed:current.some((k,i)=>k!==legacy[i])};}
