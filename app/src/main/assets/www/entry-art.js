@@ -69,7 +69,7 @@ export function exactFormArtAvailable(collection,item){
  const coll=String(collection||''),id=String(item?.id||'');
  if(coll==='shiny-forms')return shinyFormHasExactArtwork(item);
  if(coll==='variants'&&item.sourceCollection==='regional')return exactFormArtAvailable('regional',{...item,id:item.originId});
- if(coll==='pikachu'||coll==='eevee'){const match=Object.keys(EXACT_FORM_IMAGES).find(k=>k==='variants|'+id||k==='variants|25:'+id||k==='gmax|'+id);return Boolean(match)||id==='pikachu';}
+ if(coll==='pikachu'||coll==='eevee'){const match=Object.keys(EXACT_FORM_IMAGES).find(k=>k==='variants|'+id||k==='variants|25:'+id.replace(/-pikachu$/,'')||k==='gmax|'+id);return Boolean(match)||id==='pikachu';}
  return ['alcremie','vivillon','unown','furfrou'].includes(coll)||Boolean(EXACT_FORM_IMAGES[coll+'|'+id]);
 }
 
@@ -90,7 +90,7 @@ export function strictEntryArt(collection,item,style='home'){
   if(!file&&['vivillon','alcremie','unown','furfrou'].includes(coll))file=entryArtSources(coll,item)[0]?.slice(HOME.length)||null;
   if(!file&&coll==='alpha'&&!String(item.name).includes('Hisuian'))file=sid===550?'10247.png':sid+'.png';
  }else if(coll==='pikachu'){
-  const cap=Object.keys(EXACT_FORM_IMAGES).find(k=>k==='variants|25:'+id||k==='variants|'+id);
+  const cap=Object.keys(EXACT_FORM_IMAGES).find(k=>k==='variants|25:'+id.replace(/-pikachu$/,'')||k==='variants|'+id);
   file=cap?EXACT_FORM_IMAGES[cap]:/gigantamax/i.test(item.name)?EXACT_FORM_IMAGES['gmax|gigantamax-pikachu']:/cap/i.test(item.name)?null:sid+'.png';shiny=shiny||/shiny/i.test(item.name);
  }else if(coll==='eevee'&&id==='gigantamax-eevee')file=EXACT_FORM_IMAGES['gmax|'+id]||null;
  else if(coll==='eevee'&&id.startsWith('historical-'))file=EXACT_FORM_IMAGES['variants|'+id]||null;
