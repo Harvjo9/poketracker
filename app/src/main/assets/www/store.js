@@ -1,3 +1,4 @@
+import {canonicalFormKey,linkedOwned} from './linked-forms.js';
 // Poké Track local-first record store.
 // The v0.1 keys and backup format are intentionally unchanged for upgrades.
 const LOCAL_KEY='pldt_v01_entries';
@@ -28,9 +29,10 @@ function persist(next){
 }
 export function set(key,value){
  if(typeof key!=='string'||!key||key.length>256)throw new Error('Invalid checklist entry key.');
+ if(key.startsWith('check:'))key='check:'+canonicalFormKey(key.slice(6));
  persist({...records,[key]:{value,updated_at:stamp()}});
 }
-export const checked=(key)=>get(`check:${key}`)===true;
+export const checked=(key)=>linkedOwned(records,key);
 export function toggleCheck(key){set(`check:${key}`,!checked(key));}
 export function getCustomItems(id){const items=get(`items:${id}`,[]);return Array.isArray(items)?items:[];}
 export function addCustomItem(id,name){
