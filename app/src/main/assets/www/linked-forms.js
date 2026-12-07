@@ -1454,3 +1454,9 @@ export const ADDITIONAL_FORM_ART={
  "variants|550:white-striped": "10247.png"
 };
 export const ADDITIONAL_VARIANTS=[{"id":"487:altered","name":"Giratina — Altered","speciesId":487,"family":"Alternate Forms","artId":487},{"id":"487:origin","name":"Giratina — Origin","speciesId":487,"family":"Alternate Forms","artId":10007},{"id":"483:altered","name":"Dialga — Altered","speciesId":483,"family":"Alternate Forms","artId":483},{"id":"483:origin","name":"Dialga — Origin","speciesId":483,"family":"Alternate Forms","artId":10245},{"id":"484:altered","name":"Palkia — Altered","speciesId":484,"family":"Alternate Forms","artId":484},{"id":"484:origin","name":"Palkia — Origin","speciesId":484,"family":"Alternate Forms","artId":10246},{"id":"550:white-striped","name":"Basculin — White Striped","speciesId":550,"family":"Alternate Forms","artId":10247}];
+
+// Verified official-artwork and classic sprite trees from PokeAPI/sprites revision d7b009d97244ac1454f6ef44ed808ad5b9f8edab.
+const HISTORICAL_IDS={"historical-pikachu-cosplay":10085,"historical-pikachu-rock-star":10080,"historical-pikachu-belle":10081,"historical-pikachu-pop-star":10082,"historical-pikachu-phd":10083,"historical-pikachu-libre":10084,"historical-pikachu-partner":10158,"historical-eevee-partner":10159};
+const HISTORICAL_ROOT='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/';
+export function historicalArtSources(id,style='home'){if(id==='historical-pichu-spiky-eared')return [HISTORICAL_ROOT+'versions/generation-iv/heartgold-soulsilver/172-spiky-eared.png'];const n=HISTORICAL_IDS[id];if(!n)return [];const classic=HISTORICAL_ROOT+n+'.png',official=HISTORICAL_ROOT+'other/official-artwork/'+n+'.png';return style==='classic'?[classic,official]:[official,classic];}
+export const SHARED_STAMP_ART=new Set(['854:antique','855:antique','1012:artisan','1013:masterpiece']);
