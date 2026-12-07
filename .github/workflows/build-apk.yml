@@ -2,7 +2,7 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.10.0-completion-center]
+    branches: [main, dev/v0.10.1-linked-forms]
 permissions:
   contents: read
   actions: read
@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in app/src/main/assets/www/{app,data,store,sync,config,entry-art,distributions,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui,pokemon-reference,form-reference,form-art-index,form-viewer,dex-display,sync-pages,special-records,discovery,discovery-ui,collection-eligibility,collection-expansion,entry-pages,team-builder,team-ui,completion,completion-ui}.js; do
+          for file in app/src/main/assets/www/{app,data,store,sync,config,entry-art,distributions,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui,pokemon-reference,form-reference,form-art-index,form-viewer,dex-display,sync-pages,special-records,discovery,discovery-ui,collection-eligibility,collection-expansion,entry-pages,team-builder,team-ui,completion,completion-ui,linked-forms}.js; do
             node --input-type=module --check < "$file"
           done
       - name: Verify Pokédex and form catalog requirements
@@ -83,6 +83,8 @@ jobs:
         run: node scripts/verify-team-builder.mjs
       - name: Verify Completion Center and data isolation
         run: node scripts/verify-completion-center.mjs
+      - name: Verify linked forms and artwork mappings
+        run: node scripts/verify-linked-forms.mjs
       - name: Check stable signing setup
         id: signing
         shell: bash
@@ -124,15 +126,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47422041803
-          artifact-ids: 15889265972
+          run-id: 47541047204
+          artifact-ids: 15940694425
           path: prior-release
       - name: Verify certificate continuity and Android upgrade metadata
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          old="$(find prior-release -name Poke-Track-v0.9.0-SIGNED.apk -type f -print -quit)"
+          old="$(find prior-release -name Poke-Track-v0.10.0-SIGNED.apk -type f -print -quit)"
           new="app/build/outputs/apk/release/app-release.apk"
           test -f "$old"
           for apk in "$old" "$new"; do
@@ -153,13 +155,13 @@ jobs:
           print("Certificate continuity, application ID and version upgrade verified.")
           PY
       - name: Prepare clearly named signed APK
-        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.10.0-SIGNED.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.10.1-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Poke-Track-v0.10.0-SIGNED
-          path: Poke-Track-v0.10.0-SIGNED.apk
+          name: Poke-Track-v0.10.1-SIGNED
+          path: Poke-Track-v0.10.1-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key
