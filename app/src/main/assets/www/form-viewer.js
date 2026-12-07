@@ -1,3 +1,4 @@
+import {historicalArtSources,SHARED_STAMP_ART} from './linked-forms.js';
 import {EXACT_FORM_IMAGES,entryArtSources} from './entry-art.js';
 import {HOME_ART_FILES} from './form-art-index.js';
 import {FORM_REFERENCE,GENDER_DIFFERENCES} from './form-reference.js';
@@ -24,6 +25,7 @@ export function viewerForms(mon,groups,zaKey=null){
    if(c.id==='variants'&&item.sourceCollection==='regional')continue;
    const id=c.id+'|'+item.id;
    let file=item.artId?item.artId+'.png':EXACT_FORM_IMAGES[id]||null;
+   if(c.id==='variants'&&SHARED_STAMP_ART.has(String(item.id)))file=mon.id+'.png';
    if(c.id==='alpha')file=EXACT_FORM_IMAGES['regional|'+String(item.id).replace(/^alpha-/,'')]||(mon.id===550?'10247.png':mon.id+'.png');
    if(!file&&['vivillon','alcremie','unown','furfrou'].includes(c.id)){
     const first=entryArtSources(c.id,item)[0];if(first?.startsWith(HOME))file=first.slice(HOME.length);
@@ -43,6 +45,7 @@ export function viewerReference(form){
  return null;
 }
 export function viewerImage(form,shiny,style='home'){
+ if(form.item?.id?.startsWith('historical-')){const sources=shiny?[]:historicalArtSources(form.item.id,style);return {url:sources[0]||null,sources,label:sources.length?'Game-exclusive appearance (not a transferable HOME form)':'Exact shiny artwork unavailable'};}
  let file=form.file;
  if(form.collection==='alpha'&&form.item?.name.includes('Hisuian')&&file===form.speciesId+'.png')file=null;
  const path=file?(shiny?'shiny/':'')+file:null;
@@ -57,7 +60,7 @@ export function viewerImage(form,shiny,style='home'){
  const choices=style==='classic'?[classic,home,official]:style==='artwork'?[official,home,classic]:[home,official,classic];
  if(style==='home'&&form.id==='base'&&!shiny)choices.push(official);
  const sources=[...new Set(choices.filter(Boolean))];
- return {url:sources[0]||null,sources,label:sources.length?(['alpha','za-alpha'].includes(form.collection)?'Species/form artwork — Alpha size is not illustrated.':'Form artwork (exact identity)'):'Exact '+(shiny?'shiny ':'')+'artwork unavailable'};
+ return {url:sources[0]||null,sources,label:sources.length?(['alpha','za-alpha'].includes(form.collection)?'Species/form artwork — Alpha size is not illustrated.':(form.collection==='variants'&&SHARED_STAMP_ART.has(String(form.item?.id))?'Shared illustration — stamp not depicted':'Form artwork (exact identity)')):'Exact '+(shiny?'shiny ':'')+'artwork unavailable'};
 }
 export function viewerTracking(form,shiny,shinyTargets){
  if(form.collection==='main'){
