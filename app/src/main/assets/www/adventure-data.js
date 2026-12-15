@@ -4,6 +4,8 @@ export const SOURCES={
  elite:'https://bulbapedia.bulbagarden.net/wiki/Elite_Four',
  badges:'https://bulbapedia.bulbagarden.net/wiki/Badge',
  frlg:'https://pokemondb.net/firered-leafgreen/gymleaders-elitefour',
+ rb:'https://pokemondb.net/red-blue/gymleaders-elitefour',
+ yellow:'https://pokemondb.net/yellow/gymleaders-elitefour',
  alola:'https://bulbapedia.bulbagarden.net/wiki/Island_challenge',
  hisui:'https://bulbapedia.bulbagarden.net/wiki/Noble_Pokemon',
  za:'https://legends.pokemon.com/en-gb/gameplay',
@@ -71,8 +73,13 @@ const frlg={
 };
 const rematch={Lorelei:[[87,64],[91,63],[221,63],[124,66],[131,66]],Bruno:[[208,65],[107,65],[106,65],[208,66],[68,68]],Agatha:[[94,66],[169,66],[200,65],[24,68],[94,70]],Lance:[[130,68],[149,66],[230,66],[142,70],[149,72]]};
 const champion=(starter,rem)=>{const head=rem?[[214,72],[65,73],[248,72]]:[[18,59],[65,57],[112,59]];const tail=starter==='Bulbasaur'?[[103,59],[130,61],[6,63]]:starter==='Charmander'?[[59,59],[103,61],[9,63]]:[[130,59],[59,61],[3,63]];return [...head,...tail.map(([id,lv],i)=>[id,rem?(i===2?75:73):lv])];};
-export function battles(game,trainer){if(!['FireRed','LeafGreen'].includes(game))return [];if(trainer.name==='Blue'&&trainer.role==='Champion')return ['Bulbasaur','Charmander','Squirtle'].flatMap(starter=>[false,true].map(rem=>({label:(rem?'Rematch':'First battle')+' · Your starter: '+starter,team:champion(starter,rem),source:SOURCES.frlg})));const first=frlg[trainer.name];return first?[{label:'First battle',team:first,source:SOURCES.frlg},...(rematch[trainer.name]?[{label:'Rematch',team:rematch[trainer.name],source:SOURCES.frlg}]:[])]:[];}
-export function portrait(game,t){return ['FireRed','LeafGreen'].includes(game)&&([...Object.keys(frlg),'Blue'].includes(t.name))?'https://img.pokemondb.net/sprites/trainers/firered-leafgreen/'+slug(t.name)+'.png':'';}
+const rb={...frlg,Giovanni:[[111,45],[51,42],[31,44],[34,45],[112,50]],...Object.fromEntries(['Lorelei','Bruno','Agatha','Lance'].map(n=>[n,frlg[n].map(([id,lv])=>[id,lv+2])]))};
+const yellow={...rb,Brock:[[74,10],[95,12]],'Lt. Surge':[[26,28]],Erika:[[114,30],[70,32],[44,32]],Koga:[[48,44],[48,46],[48,48],[49,50]],Sabrina:[[63,50],[64,50],[65,50]],Blaine:[[38,48],[78,50],[59,54]],Giovanni:[[51,50],[53,53],[31,53],[34,55],[112,55]]};
+const yellowChampion={Vaporeon:[[28,61],[65,59],[103,61],[38,61],[82,63],[134,65]],Jolteon:[[28,61],[65,59],[103,61],[91,61],[38,63],[135,65]],Flareon:[[28,61],[65,59],[103,61],[82,61],[91,63],[136,65]]};
+export function battles(game,trainer){
+ if(['Red','Blue','Yellow'].includes(game)){const y=game==='Yellow',source=y?SOURCES.yellow:SOURCES.rb;if(trainer.name==='Blue'&&trainer.role==='Champion')return y?Object.entries(yellowChampion).map(([n,team])=>({label:'Rival Eevee evolves into '+n,team,source})):['Bulbasaur','Charmander','Squirtle'].map(starter=>({label:'Your starter: '+starter,team:champion(starter,false).map(([id,lv])=>[id,lv+2]),source}));const team=(y?yellow:rb)[trainer.name];return team?[{label:'First battle',team,source}]:[];}
+ if(!['FireRed','LeafGreen'].includes(game))return [];if(trainer.name==='Blue'&&trainer.role==='Champion')return ['Bulbasaur','Charmander','Squirtle'].flatMap(starter=>[false,true].map(rem=>({label:(rem?'Rematch':'First battle')+' · Your starter: '+starter,team:champion(starter,rem),source:SOURCES.frlg})));const first=frlg[trainer.name];return first?[{label:'First battle',team:first,source:SOURCES.frlg},...(rematch[trainer.name]?[{label:'Rematch',team:rematch[trainer.name],source:SOURCES.frlg}]:[])]:[];}
+export function portrait(game,t){if(['Red','Blue','Yellow'].includes(game)&&t.name==='Brock')return 'https://img.pokemondb.net/sprites/trainers/red-blue/brock.png';return ['FireRed','LeafGreen'].includes(game)&&([...Object.keys(frlg),'Blue'].includes(t.name))?'https://img.pokemondb.net/sprites/trainers/firered-leafgreen/'+slug(t.name)+'.png':'';}
 const isJohto=g=>REGION_GAMES.Johto.includes(g);
 export function profile(region,game){
  if(!REGION_GAMES[region]?.includes(game))return null;
