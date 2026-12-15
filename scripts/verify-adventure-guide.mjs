@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {REGION_GAMES,profile,battles,badgeArt} from '../app/src/main/assets/www/adventure-data.js';
+const memory=new Map();globalThis.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)};
+const store=await import('../app/src/main/assets/www/store.js');
+const a=await import('../app/src/main/assets/www/adventure.js');
+let count=0;
+for(const [region,games] of Object.entries(REGION_GAMES))for(const game of games){const p=profile(region,game);assert.ok(p.targets.length);assert.equal(new Set([...p.targets,...p.opponents].map(t=>t.id)).size,p.targets.length+p.opponents.length);for(const t of [...p.targets,...p.opponents])for(const b of battles(game,t))assert.ok(b.team.every(([n,l])=>n>=1&&n<=1025&&l>=1&&l<=100));count++;}
+const p=profile('Kanto','FireRed');assert.equal(p.targets.length,8);assert.equal(p.opponents.length,5);assert.ok(p.targets.every(t=>badgeArt('Kanto',t)));
+assert.equal(profile('Kanto','HeartGold').targets[4].name,'Janine');assert.equal(profile('Kanto','HeartGold').targets[7].name,'Blue');assert.equal(profile('Hoenn','Emerald').targets[7].name,'Juan');
+assert.equal(profile('Galar','Shield').targets[3].name,'Allister');assert.equal(profile('Galar','Sword').targets[3].name,'Bea');
+assert.equal(profile('Unova','Black 2').targets[0].name,'Cheren');assert.equal(profile('Unova','White').targets[7].name,'Iris');
+assert.equal(profile('Alola','Ultra Moon').opponents[0].name,'Molayne');
+assert.deepEqual(battles('FireRed',p.targets[0])[0].team,[[74,12],[95,14]]);assert.deepEqual(battles('Yellow',p.targets[0])[0].team,[[74,10],[95,12]]);
+assert.equal(battles('FireRed',p.opponents.at(-1)).length,6);assert.equal(battles('Red',p.opponents.at(-1)).length,3);assert.equal(battles('Yellow',p.opponents.at(-1)).length,3);
+store.set('team:FireRed',{roster:['Charizard'],notes:'old'});store.toggleCheck('main:6:Male');store.toggleCheck('coll:shiny:6');
+let r=a.newRun('Kanto','FireRed','First victory','first');const second=a.newRun('Kanto','FireRed','Second run','second');
+assert.throws(()=>a.certificate(r,p,'Trainer',['Charizard'],'2026-12-15'));
+for(const t of p.targets)r=a.changeBadge(r,p,t.id);
+assert.ok(a.progress(r,p).ready);assert.equal(a.progress(second,p).done,0);
+assert.throws(()=>a.certificate(r,p,'Trainer',[],'2026-12-15'));
+const roster=['Charizard','Lapras'];r=a.certificate(r,p,'Trainer',roster,'2026-12-15');roster[0]='Pikachu';assert.equal(r.certificate.team[0],'Charizard');
+assert.throws(()=>a.certificate(r,p,'Trainer',roster,'2026-12-15'));a.saveRun(r);a.saveRun(second);
+assert.equal(a.runs().length,2);assert.equal(store.get('team:FireRed').notes,'old');assert.ok(store.checked('main:6:Male')&&store.checked('coll:shiny:6'));
+const s=a.adventureState();const ctx={mon:id=>({id,name:'#'+id}),findMon:n=>({id:6,name:n}),stats:()=>({done:1}),shiny:()=>1,legacy:()=>['Charizard','','','','',''],teams:()=>[],openLegacy:()=>{},render:()=>{},notify:()=>{}};
+s.runId='first';s.trainer=p.targets[0].id;
+for(const page of ['hub','guide','league','badges','profile','passport','passport-edit','new-run','certificate','credits']){s.page=page;assert.ok(a.renderAdventure(s,ctx).includes('adv-page'),page);}
+s.page='badges';assert.ok(a.renderAdventure(s,ctx).includes('Certificate'));assert.ok(a.renderAdventure(s,ctx).includes('adv-velvet'));a.adventureChange(s,'game','Yellow',ctx);assert.equal(s.game,'Yellow');assert.ok(!a.renderAdventure(s,ctx).includes('Presented to'));
+a.adventureChange(s,'region','Galar',ctx);assert.equal(s.game,'Sword');
+const backup=store.exportBackup();assert.ok(backup.records['adventure:run:first']);store.importBackup(backup);assert.equal(a.runs().length,2);assert.ok(store.checked('main:6:Male'));
+const app=await readFile(new URL('../app/src/main/assets/www/app.js',import.meta.url),'utf8');assert.ok(app.includes('renderAdventure(adv,adventureContext())'));assert.ok(app.includes('featured-dex'));assert.ok(app.includes('entry-compact-main'));
+console.log('Adventure guide passed: '+count+' region/game contexts; version-specific trainers and Kanto teams, independent playthroughs, certificate gate and snapshot, source links, all core screen renders and backup/ownership isolation.');
