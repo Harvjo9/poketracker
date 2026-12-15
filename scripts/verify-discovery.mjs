@@ -38,5 +38,8 @@ const storage=new Map();globalThis.localStorage={getItem:k=>storage.get(k)??null
 const store=await import('../app/src/main/assets/www/store.js');
 store.toggleCheck('main:6:Male');store.set('discovery:list:test',{id:'test',name:'Test',items:[{key:newTargetKey(6,true),form:6,shiny:true,checked:true}]});store.set('discovery:search:test',{id:'test',name:'Search',filters:normalizeFilters({move:'earthquake'})});
 const backup=store.exportBackup();assert.ok(store.checked('main:6:Male'));assert.equal(backup.records['discovery:list:test'].value.items[0].checked,true);assert.equal(backup.records['discovery:search:test'].value.filters.move,'earthquake');
-const app=await read('app.js'),ui=await read('discovery-ui.js');for(const x of ['renderDiscovery','dataset.discAction','dataset.discField','discovery:list:','discRows(\'search\')','learnsetPanel','formForViewer','data-go="discovery"','getRecords()'])assert.ok(app.includes(x),x);for(const x of ['data-disc-action','data-disc-field'])assert.ok(ui.includes(x),x);
+const app=await read('app.js'),ui=await read('discovery-ui.js');for(const x of ['renderDiscovery','dataset.discAction','dataset.discField','discovery:list:','discRows(\'search\')','learnsetPanel','formForViewer','getRecords()'])assert.ok(app.includes(x),x);for(const x of ['data-disc-action','data-disc-field'])assert.ok(ui.includes(x),x);
 console.log('Discovery verified: exact form/game filters, type chart, learnsets, all UI screens, personal list and saved search backup isolation.');
+
+const resourceSource=app.slice(app.indexOf('function resourcesPage()'),app.indexOf('function dex()'));
+assert.match(new Function(resourceSource+'\nreturn resourcesPage();')(),/data-go="discovery"/);
