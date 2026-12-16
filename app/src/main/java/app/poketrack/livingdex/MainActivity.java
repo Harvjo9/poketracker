@@ -215,7 +215,7 @@ public class MainActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (webView != null) {
-            webView.evaluateJavascript("(function(){let b=document.querySelector('[data-go=\"home\"]');if(b)b.click();})()", null);
+            webView.evaluateJavascript("window.PokeTrackBack ? window.PokeTrackBack() : false", handled -> { if ("false".equals(handled)) finish(); });
         } else super.onBackPressed();
     }
 
