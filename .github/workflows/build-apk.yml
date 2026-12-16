@@ -2,7 +2,7 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.12.1-passport-polish]
+    branches: [main, dev/v0.12.2-artwork]
 permissions:
   contents: read
   actions: read
@@ -157,13 +157,13 @@ jobs:
           print("Certificate continuity, application ID and version upgrade verified.")
           PY
       - name: Prepare clearly named signed APK
-        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.12.1-dev-SIGNED.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.12.2-dev-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Poke-Track-v0.12.1-dev-SIGNED
-          path: Poke-Track-v0.12.1-dev-SIGNED.apk
+          name: Poke-Track-v0.12.2-dev-SIGNED
+          path: Poke-Track-v0.12.2-dev-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key
