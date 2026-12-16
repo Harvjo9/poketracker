@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {REGION_GAMES,profile,battles,badgeArt,portrait} from '../app/src/main/assets/www/adventure-data.js';
+import {REGION_GAMES,profile,battles,badgeArt,portrait,portraitReference} from '../app/src/main/assets/www/adventure-data.js';
 const memory=new Map();globalThis.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)};
 const store=await import('../app/src/main/assets/www/store.js');
 const a=await import('../app/src/main/assets/www/adventure.js');
@@ -34,6 +34,21 @@ assert.ok(badgeArt('Paldea',{badge:'Bug Badge'}).includes('SVbadge_VictoryRoad_B
 assert.ok(portrait('Scarlet',{name:'Iono'}).includes('Scarlet_Violet_Iono'));
 const za=profile('Lumiose','Legends: Z-A');assert.deepEqual(za.targets.map(t=>t.id),['rank-z','rank-y','rank-x','rank-w','rank-v','rank-f','rank-e','rank-d','rank-c','rank-b','rank-a']);
 a.adventureChange(s,'region','Lumiose',ctx);s.page='badges';const zaHtml=a.renderAdventure(s,ctx);assert.equal((zaHtml.match(/class="adv-rank-token"/g)||[]).length,11);assert.ok(!zaHtml.includes('Skipped'));assert.ok(!zaHtml.includes('data-value="rank-u"'));assert.ok(zaHtml.includes('Infinite Z-A Royale'));
+// Every character has a primary reference and (when appropriate) a distinct image fallback.
+for(const [region,games] of Object.entries(REGION_GAMES))for(const game of games){
+ const p=profile(region,game);
+ for(const t of [...p.targets,...p.opponents]){
+  if(t.id.startsWith('rank-')||t.name==='Z-A Royale')continue;
+  assert.ok(portrait(game,t),game+' '+t.name);
+  assert.ok(portraitReference(game,t),game+' '+t.name+' fallback');
+ }
+}
+assert.ok(portrait('Red',{name:'Misty'}).endsWith('/misty-gen1rb.png'));
+assert.ok(portrait('Yellow',{name:'Misty'}).endsWith('/misty-gen1.png'));
+assert.ok(portrait('Shield',{name:'Allister'}).endsWith('/allister.png'));
+assert.ok(portraitReference('Scarlet',{name:'Nemona'}).endsWith('/nemona-s.png'));
+assert.ok(portraitReference('Violet',{name:'Nemona'}).endsWith('/nemona-v.png'));
+a.adventureChange(s,'region','Paldea',ctx);s.page='guide';assert.ok(a.renderAdventure(s,ctx).includes('data-adv-art-alt='));
 const backup=store.exportBackup();assert.ok(backup.records['adventure:run:first']);store.importBackup(backup);assert.equal(a.runs().length,2);assert.ok(store.checked('main:6:Male'));
 const app=await readFile(new URL('../app/src/main/assets/www/app.js',import.meta.url),'utf8');assert.ok(app.includes('renderAdventure(adv,adventureContext())'));assert.ok(app.includes('featured-dex'));assert.ok(app.includes('entry-compact-main'));
 console.log('Adventure guide passed: '+count+' region/game contexts; version-specific trainers and Kanto teams, independent playthroughs, certificate gate and snapshot, source links, all core screen renders and backup/ownership isolation.');
