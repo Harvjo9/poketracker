@@ -57,15 +57,327 @@ const standardLeague={
  Hisui:[['Volo','Mixed','Postgame challenge']],
  Lumiose:[['Z-A Royale','Varies','Final rank challenge']]
 };
-const kantoArt={
- 'Boulder':'d/dd/Boulder_Badge.png/50px-Boulder_Badge.png','Cascade':'9/9c/Cascade_Badge.png/50px-Cascade_Badge.png','Thunder':'a/a6/Thunder_Badge.png/50px-Thunder_Badge.png','Rainbow':'b/b5/Rainbow_Badge.png/50px-Rainbow_Badge.png','Soul':'7/7d/Soul_Badge.png/50px-Soul_Badge.png','Marsh':'6/6b/Marsh_Badge.png/50px-Marsh_Badge.png','Volcano':'1/12/Volcano_Badge.png/50px-Volcano_Badge.png','Earth':'7/78/Earth_Badge.png/50px-Earth_Badge.png'
+// Existing reference images, linked by their exact archive filename. Regional names are kept separate.
+const ARCHIVE_ART="https://archives.bulbagarden.net/media/upload/";
+const badgeFiles={
+  "Kanto": {
+    "Boulder Badge": "d/dd/Boulder_Badge.png",
+    "Cascade Badge": "9/9c/Cascade_Badge.png",
+    "Thunder Badge": "a/a6/Thunder_Badge.png",
+    "Rainbow Badge": "b/b5/Rainbow_Badge.png",
+    "Soul Badge": "7/7d/Soul_Badge.png",
+    "Marsh Badge": "6/6b/Marsh_Badge.png",
+    "Volcano Badge": "1/12/Volcano_Badge.png",
+    "Earth Badge": "7/78/Earth_Badge.png"
+  },
+  "Johto": {
+    "Zephyr Badge": "4/4a/Zephyr_Badge.png",
+    "Hive Badge": "0/08/Hive_Badge.png",
+    "Plain Badge": "a/a7/Plain_Badge.png",
+    "Fog Badge": "4/48/Fog_Badge.png",
+    "Storm Badge": "b/b9/Storm_Badge.png",
+    "Mineral Badge": "7/7b/Mineral_Badge.png",
+    "Glacier Badge": "e/e6/Glacier_Badge.png",
+    "Rising Badge": "5/58/Rising_Badge.png"
+  },
+  "Hoenn": {
+    "Stone Badge": "6/63/Stone_Badge.png",
+    "Knuckle Badge": "9/97/Knuckle_Badge.png",
+    "Dynamo Badge": "3/34/Dynamo_Badge.png",
+    "Heat Badge": "c/c4/Heat_Badge.png",
+    "Balance Badge": "6/63/Balance_Badge.png",
+    "Feather Badge": "6/62/Feather_Badge.png",
+    "Mind Badge": "c/cc/Mind_Badge.png",
+    "Rain Badge": "9/9b/Rain_Badge.png"
+  },
+  "Sinnoh": {
+    "Coal Badge": "0/0b/Coal_Badge.png",
+    "Forest Badge": "8/8c/Forest_Badge.png",
+    "Cobble Badge": "2/27/Cobble_Badge.png",
+    "Fen Badge": "1/13/Fen_Badge.png",
+    "Relic Badge": "2/28/Relic_Badge.png",
+    "Mine Badge": "f/fe/Mine_Badge.png",
+    "Icicle Badge": "0/09/Icicle_Badge.png",
+    "Beacon Badge": "0/0c/Beacon_Badge.png"
+  },
+  "Unova": {
+    "Trio Badge": "7/74/Trio_Badge.png",
+    "Basic Badge": "8/85/Basic_Badge.png",
+    "Insect Badge": "8/8a/Insect_Badge.png",
+    "Bolt Badge": "5/5b/Bolt_Badge.png",
+    "Quake Badge": "2/29/Quake_Badge.png",
+    "Jet Badge": "9/9c/Jet_Badge.png",
+    "Freeze Badge": "a/ac/Freeze_Badge.png",
+    "Legend Badge": "c/c0/Legend_Badge.png",
+    "Toxic Badge": "3/3e/Toxic_Badge.png",
+    "Wave Badge": "0/00/Wave_Badge.png"
+  },
+  "Kalos": {
+    "Bug Badge": "a/a5/Bug_Badge.png",
+    "Cliff Badge": "3/39/Cliff_Badge.png",
+    "Rumble Badge": "d/d4/Rumble_Badge.png",
+    "Plant Badge": "7/7d/Plant_Badge.png",
+    "Voltage Badge": "f/fc/Voltage_Badge.png",
+    "Fairy Badge": "d/d1/Fairy_Badge.png",
+    "Psychic Badge": "1/13/Psychic_Badge.png",
+    "Iceberg Badge": "8/84/Iceberg_Badge.png"
+  },
+  "Galar": {
+    "Grass Badge": "0/00/Grass_Badge.png",
+    "Water Badge": "7/7a/Water_Badge.png",
+    "Fire Badge": "c/cc/Fire_Badge.png",
+    "Fighting Badge": "2/20/Fighting_Badge.png",
+    "Fairy Badge": "e/e3/GalarFairy_Badge.png",
+    "Rock Badge": "3/3e/Rock_Badge.png",
+    "Dark Badge": "4/4d/Dark_Badge.png",
+    "Dragon Badge": "2/27/Dragon_Badge.png",
+    "Ghost Badge": "3/30/Ghost_Badge.png",
+    "Ice Badge": "4/43/Ice_Badge.png"
+  },
+  "Paldea": {
+    "Bug Badge": "9/95/SVbadge_VictoryRoad_Bug.png",
+    "Grass Badge": "a/ac/SVbadge_VictoryRoad_Grass.png",
+    "Electric Badge": "f/ff/SVbadge_VictoryRoad_Electric.png",
+    "Water Badge": "4/4f/SVbadge_VictoryRoad_Water.png",
+    "Normal Badge": "d/d6/SVbadge_VictoryRoad_Normal.png",
+    "Ghost Badge": "4/4c/SVbadge_VictoryRoad_Ghost.png",
+    "Psychic Badge": "2/2d/SVbadge_VictoryRoad_Psychic.png",
+    "Ice Badge": "4/46/SVbadge_VictoryRoad_Ice.png"
+  },
+  "Alola": {
+    "Fightinium Z": "0/08/Dream_Fightinium_Z_Sprite.png",
+    "Rockium Z": "9/9b/Dream_Rockium_Z_Sprite.png",
+    "Darkinium Z": "1/1e/Dream_Darkinium_Z_Sprite.png",
+    "Groundium Z": "7/7e/Dream_Groundium_Z_Sprite.png"
+  }
 };
-const regionalArt={
- Johto:['4/4a/Zephyr_Badge.png/51px-Zephyr_Badge.png','0/08/Hive_Badge.png/50px-Hive_Badge.png','a/a7/Plain_Badge.png/52px-Plain_Badge.png','4/48/Fog_Badge.png/57px-Fog_Badge.png','b/b9/Storm_Badge.png/61px-Storm_Badge.png','7/7b/Mineral_Badge.png/49px-Mineral_Badge.png','e/e6/Glacier_Badge.png/43px-Glacier_Badge.png','5/58/Rising_Badge.png/45px-Rising_Badge.png'],
- Hoenn:['6/63/Stone_Badge.png/50px-Stone_Badge.png','9/97/Knuckle_Badge.png/50px-Knuckle_Badge.png','3/34/Dynamo_Badge.png/50px-Dynamo_Badge.png','c/c4/Heat_Badge.png/50px-Heat_Badge.png','6/63/Balance_Badge.png/50px-Balance_Badge.png','6/62/Feather_Badge.png/50px-Feather_Badge.png','c/cc/Mind_Badge.png/50px-Mind_Badge.png','9/9b/Rain_Badge.png/50px-Rain_Badge.png'],
- Sinnoh:['0/0b/Coal_Badge.png/54px-Coal_Badge.png','8/8c/Forest_Badge.png/54px-Forest_Badge.png','2/27/Cobble_Badge.png/49px-Cobble_Badge.png','1/13/Fen_Badge.png/50px-Fen_Badge.png','2/28/Relic_Badge.png/55px-Relic_Badge.png','f/fe/Mine_Badge.png/54px-Mine_Badge.png','0/09/Icicle_Badge.png/55px-Icicle_Badge.png','0/0c/Beacon_Badge.png/52px-Beacon_Badge.png']
+const portraitFiles={
+  "HeartGold": {
+    "Blaine": "thumb/2/22/HeartGold_SoulSilver_Blaine.png/160px-HeartGold_SoulSilver_Blaine.png",
+    "Blue": "thumb/8/84/HeartGold_SoulSilver_Blue.png/160px-HeartGold_SoulSilver_Blue.png",
+    "Brock": "thumb/7/7b/HeartGold_SoulSilver_Brock.png/160px-HeartGold_SoulSilver_Brock.png",
+    "Bruno": "thumb/1/1b/HeartGold_SoulSilver_Bruno.png/160px-HeartGold_SoulSilver_Bruno.png",
+    "Bugsy": "thumb/6/6b/HeartGold_SoulSilver_Bugsy.png/160px-HeartGold_SoulSilver_Bugsy.png",
+    "Chuck": "thumb/b/bd/HeartGold_SoulSilver_Chuck.png/160px-HeartGold_SoulSilver_Chuck.png",
+    "Clair": "thumb/f/fe/HeartGold_SoulSilver_Clair.png/160px-HeartGold_SoulSilver_Clair.png",
+    "Erika": "thumb/4/4a/HeartGold_SoulSilver_Erika.png/160px-HeartGold_SoulSilver_Erika.png",
+    "Falkner": "thumb/e/e0/HeartGold_SoulSilver_Falkner.png/160px-HeartGold_SoulSilver_Falkner.png",
+    "Janine": "thumb/9/9a/HeartGold_SoulSilver_Janine.png/160px-HeartGold_SoulSilver_Janine.png",
+    "Jasmine": "thumb/b/b3/HeartGold_SoulSilver_Jasmine.png/160px-HeartGold_SoulSilver_Jasmine.png",
+    "Karen": "thumb/4/4b/HeartGold_SoulSilver_Karen.png/160px-HeartGold_SoulSilver_Karen.png",
+    "Koga": "thumb/f/fc/HeartGold_SoulSilver_Koga.png/160px-HeartGold_SoulSilver_Koga.png",
+    "Lance": "thumb/f/f5/HeartGold_SoulSilver_Lance.png/160px-HeartGold_SoulSilver_Lance.png",
+    "Lt. Surge": "thumb/8/8f/HeartGold_SoulSilver_Lt_Surge.png/160px-HeartGold_SoulSilver_Lt_Surge.png",
+    "Misty": "thumb/a/a2/HeartGold_SoulSilver_Misty.png/160px-HeartGold_SoulSilver_Misty.png",
+    "Morty": "thumb/1/1c/HeartGold_SoulSilver_Morty.png/160px-HeartGold_SoulSilver_Morty.png",
+    "Pryce": "thumb/0/02/HeartGold_SoulSilver_Pryce.png/160px-HeartGold_SoulSilver_Pryce.png",
+    "Sabrina": "thumb/6/65/HeartGold_SoulSilver_Sabrina.png/160px-HeartGold_SoulSilver_Sabrina.png",
+    "Whitney": "thumb/e/e1/HeartGold_SoulSilver_Whitney.png/160px-HeartGold_SoulSilver_Whitney.png",
+    "Will": "thumb/8/80/HeartGold_SoulSilver_Will.png/160px-HeartGold_SoulSilver_Will.png"
+  },
+  "SoulSilver": {
+    "Blaine": "thumb/2/22/HeartGold_SoulSilver_Blaine.png/160px-HeartGold_SoulSilver_Blaine.png",
+    "Blue": "thumb/8/84/HeartGold_SoulSilver_Blue.png/160px-HeartGold_SoulSilver_Blue.png",
+    "Brock": "thumb/7/7b/HeartGold_SoulSilver_Brock.png/160px-HeartGold_SoulSilver_Brock.png",
+    "Bruno": "thumb/1/1b/HeartGold_SoulSilver_Bruno.png/160px-HeartGold_SoulSilver_Bruno.png",
+    "Bugsy": "thumb/6/6b/HeartGold_SoulSilver_Bugsy.png/160px-HeartGold_SoulSilver_Bugsy.png",
+    "Chuck": "thumb/b/bd/HeartGold_SoulSilver_Chuck.png/160px-HeartGold_SoulSilver_Chuck.png",
+    "Clair": "thumb/f/fe/HeartGold_SoulSilver_Clair.png/160px-HeartGold_SoulSilver_Clair.png",
+    "Erika": "thumb/4/4a/HeartGold_SoulSilver_Erika.png/160px-HeartGold_SoulSilver_Erika.png",
+    "Falkner": "thumb/e/e0/HeartGold_SoulSilver_Falkner.png/160px-HeartGold_SoulSilver_Falkner.png",
+    "Janine": "thumb/9/9a/HeartGold_SoulSilver_Janine.png/160px-HeartGold_SoulSilver_Janine.png",
+    "Jasmine": "thumb/b/b3/HeartGold_SoulSilver_Jasmine.png/160px-HeartGold_SoulSilver_Jasmine.png",
+    "Karen": "thumb/4/4b/HeartGold_SoulSilver_Karen.png/160px-HeartGold_SoulSilver_Karen.png",
+    "Koga": "thumb/f/fc/HeartGold_SoulSilver_Koga.png/160px-HeartGold_SoulSilver_Koga.png",
+    "Lance": "thumb/f/f5/HeartGold_SoulSilver_Lance.png/160px-HeartGold_SoulSilver_Lance.png",
+    "Lt. Surge": "thumb/8/8f/HeartGold_SoulSilver_Lt_Surge.png/160px-HeartGold_SoulSilver_Lt_Surge.png",
+    "Misty": "thumb/a/a2/HeartGold_SoulSilver_Misty.png/160px-HeartGold_SoulSilver_Misty.png",
+    "Morty": "thumb/1/1c/HeartGold_SoulSilver_Morty.png/160px-HeartGold_SoulSilver_Morty.png",
+    "Pryce": "thumb/0/02/HeartGold_SoulSilver_Pryce.png/160px-HeartGold_SoulSilver_Pryce.png",
+    "Sabrina": "thumb/6/65/HeartGold_SoulSilver_Sabrina.png/160px-HeartGold_SoulSilver_Sabrina.png",
+    "Whitney": "thumb/e/e1/HeartGold_SoulSilver_Whitney.png/160px-HeartGold_SoulSilver_Whitney.png",
+    "Will": "thumb/8/80/HeartGold_SoulSilver_Will.png/160px-HeartGold_SoulSilver_Will.png"
+  },
+  "Omega Ruby": {
+    "Brawly": "thumb/2/23/Omega_Ruby_Alpha_Sapphire_Brawly.png/160px-Omega_Ruby_Alpha_Sapphire_Brawly.png",
+    "Drake": "thumb/3/3e/Omega_Ruby_Alpha_Sapphire_Drake.png/160px-Omega_Ruby_Alpha_Sapphire_Drake.png",
+    "Flannery": "thumb/b/ba/Omega_Ruby_Alpha_Sapphire_Flannery.png/160px-Omega_Ruby_Alpha_Sapphire_Flannery.png",
+    "Glacia": "thumb/3/3c/Omega_Ruby_Alpha_Sapphire_Glacia.png/160px-Omega_Ruby_Alpha_Sapphire_Glacia.png",
+    "Tate and Liza": "thumb/0/09/Omega_Ruby_Alpha_Sapphire_Liza_%26_Tate.png/160px-Omega_Ruby_Alpha_Sapphire_Liza_%26_Tate.png",
+    "Norman": "thumb/0/05/Omega_Ruby_Alpha_Sapphire_Norman.png/160px-Omega_Ruby_Alpha_Sapphire_Norman.png",
+    "Phoebe": "thumb/f/f8/Omega_Ruby_Alpha_Sapphire_Phoebe.png/160px-Omega_Ruby_Alpha_Sapphire_Phoebe.png",
+    "Roxanne": "thumb/b/bd/Omega_Ruby_Alpha_Sapphire_Roxanne.png/160px-Omega_Ruby_Alpha_Sapphire_Roxanne.png",
+    "Sidney": "thumb/f/fa/Omega_Ruby_Alpha_Sapphire_Sidney.png/160px-Omega_Ruby_Alpha_Sapphire_Sidney.png",
+    "Steven": "thumb/3/3f/Omega_Ruby_Alpha_Sapphire_Steven.png/160px-Omega_Ruby_Alpha_Sapphire_Steven.png",
+    "Wallace": "thumb/e/e5/Omega_Ruby_Alpha_Sapphire_Wallace.png/160px-Omega_Ruby_Alpha_Sapphire_Wallace.png",
+    "Wattson": "thumb/a/a0/Omega_Ruby_Alpha_Sapphire_Wattson.png/160px-Omega_Ruby_Alpha_Sapphire_Wattson.png",
+    "Winona": "thumb/9/96/Omega_Ruby_Alpha_Sapphire_Winona.png/160px-Omega_Ruby_Alpha_Sapphire_Winona.png"
+  },
+  "Alpha Sapphire": {
+    "Brawly": "thumb/2/23/Omega_Ruby_Alpha_Sapphire_Brawly.png/160px-Omega_Ruby_Alpha_Sapphire_Brawly.png",
+    "Drake": "thumb/3/3e/Omega_Ruby_Alpha_Sapphire_Drake.png/160px-Omega_Ruby_Alpha_Sapphire_Drake.png",
+    "Flannery": "thumb/b/ba/Omega_Ruby_Alpha_Sapphire_Flannery.png/160px-Omega_Ruby_Alpha_Sapphire_Flannery.png",
+    "Glacia": "thumb/3/3c/Omega_Ruby_Alpha_Sapphire_Glacia.png/160px-Omega_Ruby_Alpha_Sapphire_Glacia.png",
+    "Tate and Liza": "thumb/0/09/Omega_Ruby_Alpha_Sapphire_Liza_%26_Tate.png/160px-Omega_Ruby_Alpha_Sapphire_Liza_%26_Tate.png",
+    "Norman": "thumb/0/05/Omega_Ruby_Alpha_Sapphire_Norman.png/160px-Omega_Ruby_Alpha_Sapphire_Norman.png",
+    "Phoebe": "thumb/f/f8/Omega_Ruby_Alpha_Sapphire_Phoebe.png/160px-Omega_Ruby_Alpha_Sapphire_Phoebe.png",
+    "Roxanne": "thumb/b/bd/Omega_Ruby_Alpha_Sapphire_Roxanne.png/160px-Omega_Ruby_Alpha_Sapphire_Roxanne.png",
+    "Sidney": "thumb/f/fa/Omega_Ruby_Alpha_Sapphire_Sidney.png/160px-Omega_Ruby_Alpha_Sapphire_Sidney.png",
+    "Steven": "thumb/3/3f/Omega_Ruby_Alpha_Sapphire_Steven.png/160px-Omega_Ruby_Alpha_Sapphire_Steven.png",
+    "Wallace": "thumb/e/e5/Omega_Ruby_Alpha_Sapphire_Wallace.png/160px-Omega_Ruby_Alpha_Sapphire_Wallace.png",
+    "Wattson": "thumb/a/a0/Omega_Ruby_Alpha_Sapphire_Wattson.png/160px-Omega_Ruby_Alpha_Sapphire_Wattson.png",
+    "Winona": "thumb/9/96/Omega_Ruby_Alpha_Sapphire_Winona.png/160px-Omega_Ruby_Alpha_Sapphire_Winona.png"
+  },
+  "Diamond": {
+    "Aaron": "thumb/b/bc/Diamond_Pearl_Aaron.png/160px-Diamond_Pearl_Aaron.png",
+    "Bertha": "thumb/5/5e/Diamond_Pearl_Bertha.png/160px-Diamond_Pearl_Bertha.png",
+    "Byron": "thumb/2/25/Diamond_Pearl_Byron.png/160px-Diamond_Pearl_Byron.png",
+    "Candice": "thumb/1/1a/Diamond_Pearl_Candice.png/160px-Diamond_Pearl_Candice.png",
+    "Crasher Wake": "thumb/a/a1/Diamond_Pearl_Crasher_Wake.png/160px-Diamond_Pearl_Crasher_Wake.png",
+    "Cynthia": "thumb/3/38/Diamond_Pearl_Cynthia.png/160px-Diamond_Pearl_Cynthia.png",
+    "Fantina": "thumb/e/ef/Diamond_Pearl_Fantina.png/160px-Diamond_Pearl_Fantina.png",
+    "Flint": "thumb/a/a8/Diamond_Pearl_Flint.png/160px-Diamond_Pearl_Flint.png",
+    "Gardenia": "thumb/e/e9/Diamond_Pearl_Gardenia.png/160px-Diamond_Pearl_Gardenia.png",
+    "Lucian": "thumb/e/e1/Diamond_Pearl_Lucian.png/160px-Diamond_Pearl_Lucian.png",
+    "Maylene": "thumb/1/15/Diamond_Pearl_Maylene.png/160px-Diamond_Pearl_Maylene.png",
+    "Roark": "thumb/8/86/Diamond_Pearl_Roark.png/160px-Diamond_Pearl_Roark.png",
+    "Volkner": "thumb/8/83/Diamond_Pearl_Volkner.png/160px-Diamond_Pearl_Volkner.png"
+  },
+  "Pearl": {
+    "Aaron": "thumb/b/bc/Diamond_Pearl_Aaron.png/160px-Diamond_Pearl_Aaron.png",
+    "Bertha": "thumb/5/5e/Diamond_Pearl_Bertha.png/160px-Diamond_Pearl_Bertha.png",
+    "Byron": "thumb/2/25/Diamond_Pearl_Byron.png/160px-Diamond_Pearl_Byron.png",
+    "Candice": "thumb/1/1a/Diamond_Pearl_Candice.png/160px-Diamond_Pearl_Candice.png",
+    "Crasher Wake": "thumb/a/a1/Diamond_Pearl_Crasher_Wake.png/160px-Diamond_Pearl_Crasher_Wake.png",
+    "Cynthia": "thumb/3/38/Diamond_Pearl_Cynthia.png/160px-Diamond_Pearl_Cynthia.png",
+    "Fantina": "thumb/e/ef/Diamond_Pearl_Fantina.png/160px-Diamond_Pearl_Fantina.png",
+    "Flint": "thumb/a/a8/Diamond_Pearl_Flint.png/160px-Diamond_Pearl_Flint.png",
+    "Gardenia": "thumb/e/e9/Diamond_Pearl_Gardenia.png/160px-Diamond_Pearl_Gardenia.png",
+    "Lucian": "thumb/e/e1/Diamond_Pearl_Lucian.png/160px-Diamond_Pearl_Lucian.png",
+    "Maylene": "thumb/1/15/Diamond_Pearl_Maylene.png/160px-Diamond_Pearl_Maylene.png",
+    "Roark": "thumb/8/86/Diamond_Pearl_Roark.png/160px-Diamond_Pearl_Roark.png",
+    "Volkner": "thumb/8/83/Diamond_Pearl_Volkner.png/160px-Diamond_Pearl_Volkner.png"
+  },
+  "Platinum": {
+    "Aaron": "thumb/b/bc/Diamond_Pearl_Aaron.png/160px-Diamond_Pearl_Aaron.png",
+    "Bertha": "thumb/5/5e/Diamond_Pearl_Bertha.png/160px-Diamond_Pearl_Bertha.png",
+    "Byron": "thumb/2/25/Diamond_Pearl_Byron.png/160px-Diamond_Pearl_Byron.png",
+    "Candice": "thumb/1/1a/Diamond_Pearl_Candice.png/160px-Diamond_Pearl_Candice.png",
+    "Crasher Wake": "thumb/a/a1/Diamond_Pearl_Crasher_Wake.png/160px-Diamond_Pearl_Crasher_Wake.png",
+    "Cynthia": "thumb/3/38/Diamond_Pearl_Cynthia.png/160px-Diamond_Pearl_Cynthia.png",
+    "Fantina": "thumb/e/ef/Diamond_Pearl_Fantina.png/160px-Diamond_Pearl_Fantina.png",
+    "Flint": "thumb/a/a8/Diamond_Pearl_Flint.png/160px-Diamond_Pearl_Flint.png",
+    "Gardenia": "thumb/e/e9/Diamond_Pearl_Gardenia.png/160px-Diamond_Pearl_Gardenia.png",
+    "Lucian": "thumb/e/e1/Diamond_Pearl_Lucian.png/160px-Diamond_Pearl_Lucian.png",
+    "Maylene": "thumb/1/15/Diamond_Pearl_Maylene.png/160px-Diamond_Pearl_Maylene.png",
+    "Roark": "thumb/8/86/Diamond_Pearl_Roark.png/160px-Diamond_Pearl_Roark.png",
+    "Volkner": "thumb/8/83/Diamond_Pearl_Volkner.png/160px-Diamond_Pearl_Volkner.png"
+  },
+  "Black": {
+    "Alder": "thumb/7/71/Black_White_Alder.png/160px-Black_White_Alder.png",
+    "Brycen": "thumb/b/b5/Black_White_Brycen.png/160px-Black_White_Brycen.png",
+    "Burgh": "thumb/a/ae/Black_White_Burgh.png/160px-Black_White_Burgh.png",
+    "Caitlin": "thumb/0/04/Black_White_Caitlin.png/160px-Black_White_Caitlin.png",
+    "Cilan / Chili / Cress": "thumb/7/75/Black_White_Chili_Cilan_Cress.png/160px-Black_White_Chili_Cilan_Cress.png",
+    "Clay": "thumb/d/d0/Black_White_Clay.png/160px-Black_White_Clay.png",
+    "Drayden": "thumb/7/7a/Black_White_Drayden.png/160px-Black_White_Drayden.png",
+    "Elesa": "thumb/e/e9/Black_White_Elesa.png/160px-Black_White_Elesa.png",
+    "Grimsley": "thumb/8/8c/Black_White_Grimsley.png/160px-Black_White_Grimsley.png",
+    "Iris": "thumb/e/eb/Black_White_Iris.png/160px-Black_White_Iris.png",
+    "Lenora": "thumb/a/a6/Black_White_Lenora.png/160px-Black_White_Lenora.png",
+    "Marshal": "thumb/1/18/Black_White_Marshal.png/160px-Black_White_Marshal.png",
+    "Shauntal": "thumb/b/bf/Black_White_Shauntal.png/160px-Black_White_Shauntal.png"
+  },
+  "White": {
+    "Alder": "thumb/7/71/Black_White_Alder.png/160px-Black_White_Alder.png",
+    "Brycen": "thumb/b/b5/Black_White_Brycen.png/160px-Black_White_Brycen.png",
+    "Burgh": "thumb/a/ae/Black_White_Burgh.png/160px-Black_White_Burgh.png",
+    "Caitlin": "thumb/0/04/Black_White_Caitlin.png/160px-Black_White_Caitlin.png",
+    "Cilan / Chili / Cress": "thumb/7/75/Black_White_Chili_Cilan_Cress.png/160px-Black_White_Chili_Cilan_Cress.png",
+    "Clay": "thumb/d/d0/Black_White_Clay.png/160px-Black_White_Clay.png",
+    "Drayden": "thumb/7/7a/Black_White_Drayden.png/160px-Black_White_Drayden.png",
+    "Elesa": "thumb/e/e9/Black_White_Elesa.png/160px-Black_White_Elesa.png",
+    "Grimsley": "thumb/8/8c/Black_White_Grimsley.png/160px-Black_White_Grimsley.png",
+    "Iris": "thumb/e/eb/Black_White_Iris.png/160px-Black_White_Iris.png",
+    "Lenora": "thumb/a/a6/Black_White_Lenora.png/160px-Black_White_Lenora.png",
+    "Marshal": "thumb/1/18/Black_White_Marshal.png/160px-Black_White_Marshal.png",
+    "Shauntal": "thumb/b/bf/Black_White_Shauntal.png/160px-Black_White_Shauntal.png"
+  },
+  "Scarlet": {
+    "Amarys": "thumb/2/22/Scarlet_Violet_Amarys.png/160px-Scarlet_Violet_Amarys.png",
+    "Brassius": "thumb/f/fd/Scarlet_Violet_Brassius.png/160px-Scarlet_Violet_Brassius.png",
+    "Crispin": "thumb/2/2e/Scarlet_Violet_Crispin.png/160px-Scarlet_Violet_Crispin.png",
+    "Drayton": "thumb/3/3b/Scarlet_Violet_Drayton.png/160px-Scarlet_Violet_Drayton.png",
+    "Geeta": "thumb/9/98/Scarlet_Violet_Geeta.png/160px-Scarlet_Violet_Geeta.png",
+    "Grusha": "thumb/0/01/Scarlet_Violet_Grusha.png/160px-Scarlet_Violet_Grusha.png",
+    "Hassel": "thumb/e/ee/Scarlet_Violet_Hassel.png/160px-Scarlet_Violet_Hassel.png",
+    "Iono": "thumb/0/00/Scarlet_Violet_Iono.png/160px-Scarlet_Violet_Iono.png",
+    "Katy": "thumb/e/ef/Scarlet_Violet_Katy.png/160px-Scarlet_Violet_Katy.png",
+    "Kieran": "thumb/e/e1/Scarlet_Violet_Kieran_The_Indigo_Disk.png/160px-Scarlet_Violet_Kieran_The_Indigo_Disk.png",
+    "Kofu": "thumb/e/e3/Scarlet_Violet_Kofu.png/160px-Scarlet_Violet_Kofu.png",
+    "Lacey": "thumb/8/83/Scarlet_Violet_Lacey.png/160px-Scarlet_Violet_Lacey.png",
+    "Larry": "thumb/4/41/Scarlet_Violet_Larry.png/160px-Scarlet_Violet_Larry.png",
+    "Nemona": "thumb/7/7f/Scarlet_Violet_Nemona.png/160px-Scarlet_Violet_Nemona.png",
+    "Poppy": "thumb/7/70/Scarlet_Violet_Poppy.png/160px-Scarlet_Violet_Poppy.png",
+    "Rika": "thumb/b/be/Scarlet_Violet_Rika.png/160px-Scarlet_Violet_Rika.png",
+    "Ryme": "thumb/5/58/Scarlet_Violet_Ryme.png/160px-Scarlet_Violet_Ryme.png",
+    "Tulip": "thumb/d/d1/Scarlet_Violet_Tulip.png/160px-Scarlet_Violet_Tulip.png"
+  },
+  "Violet": {
+    "Amarys": "thumb/2/22/Scarlet_Violet_Amarys.png/160px-Scarlet_Violet_Amarys.png",
+    "Brassius": "thumb/f/fd/Scarlet_Violet_Brassius.png/160px-Scarlet_Violet_Brassius.png",
+    "Crispin": "thumb/2/2e/Scarlet_Violet_Crispin.png/160px-Scarlet_Violet_Crispin.png",
+    "Drayton": "thumb/3/3b/Scarlet_Violet_Drayton.png/160px-Scarlet_Violet_Drayton.png",
+    "Geeta": "thumb/9/98/Scarlet_Violet_Geeta.png/160px-Scarlet_Violet_Geeta.png",
+    "Grusha": "thumb/0/01/Scarlet_Violet_Grusha.png/160px-Scarlet_Violet_Grusha.png",
+    "Hassel": "thumb/e/ee/Scarlet_Violet_Hassel.png/160px-Scarlet_Violet_Hassel.png",
+    "Iono": "thumb/0/00/Scarlet_Violet_Iono.png/160px-Scarlet_Violet_Iono.png",
+    "Katy": "thumb/e/ef/Scarlet_Violet_Katy.png/160px-Scarlet_Violet_Katy.png",
+    "Kieran": "thumb/e/e1/Scarlet_Violet_Kieran_The_Indigo_Disk.png/160px-Scarlet_Violet_Kieran_The_Indigo_Disk.png",
+    "Kofu": "thumb/e/e3/Scarlet_Violet_Kofu.png/160px-Scarlet_Violet_Kofu.png",
+    "Lacey": "thumb/8/83/Scarlet_Violet_Lacey.png/160px-Scarlet_Violet_Lacey.png",
+    "Larry": "thumb/4/41/Scarlet_Violet_Larry.png/160px-Scarlet_Violet_Larry.png",
+    "Nemona": "thumb/7/7f/Scarlet_Violet_Nemona.png/160px-Scarlet_Violet_Nemona.png",
+    "Poppy": "thumb/7/70/Scarlet_Violet_Poppy.png/160px-Scarlet_Violet_Poppy.png",
+    "Rika": "thumb/b/be/Scarlet_Violet_Rika.png/160px-Scarlet_Violet_Rika.png",
+    "Ryme": "thumb/5/58/Scarlet_Violet_Ryme.png/160px-Scarlet_Violet_Ryme.png",
+    "Tulip": "thumb/d/d1/Scarlet_Violet_Tulip.png/160px-Scarlet_Violet_Tulip.png"
+  },
+  "Legends: Arceus": {
+    "Kleavor / Lian": "thumb/9/99/Legends_Arceus_Lian.png/160px-Legends_Arceus_Lian.png",
+    "Hisuian Lilligant / Arezu": "thumb/f/f5/Legends_Arceus_Arezu.png/160px-Legends_Arceus_Arezu.png",
+    "Hisuian Arcanine / Palina": "thumb/8/8d/Legends_Arceus_Palina.png/160px-Legends_Arceus_Palina.png",
+    "Hisuian Electrode / Melli": "thumb/c/cb/Legends_Arceus_Melli.png/160px-Legends_Arceus_Melli.png",
+    "Hisuian Avalugg / Gaeric": "thumb/8/80/Legends_Arceus_Gaeric.png/160px-Legends_Arceus_Gaeric.png",
+    "Volo": "thumb/6/6d/Legends_Arceus_Volo.png/160px-Legends_Arceus_Volo.png"
+  },
+  "Sword": {
+    "Nessa": "thumb/0/0e/Sword_Shield_Nessa.png/160px-Sword_Shield_Nessa.png"
+  },
+  "Shield": {
+    "Nessa": "thumb/0/0e/Sword_Shield_Nessa.png/160px-Sword_Shield_Nessa.png"
+  },
+  "Sun": {
+    "Hala": "thumb/0/08/Sun_Moon_Hala.png/160px-Sun_Moon_Hala.png"
+  },
+  "Moon": {
+    "Hala": "thumb/0/08/Sun_Moon_Hala.png/160px-Sun_Moon_Hala.png"
+  },
+  "Ultra Sun": {
+    "Hala": "thumb/0/08/Sun_Moon_Hala.png/160px-Sun_Moon_Hala.png"
+  },
+  "Ultra Moon": {
+    "Hala": "thumb/0/08/Sun_Moon_Hala.png/160px-Sun_Moon_Hala.png"
+  }
 };
-export function badgeArt(region,t){const path=region==='Kanto'?kantoArt[t.badge?.replace(' Badge','')]:regionalArt[region]?.find(x=>x.includes('/'+t.badge?.replaceAll(' ','_')+'.png/'));return path?'https://archives.bulbagarden.net/media/upload/thumb/'+path:'';}
+const nobleArtwork={'noble-kleavor':900,'noble-lilligant':10237,'noble-arcanine':10230,'noble-electrode':10232,'noble-avalugg':10243};
+export function badgeArt(region,t){
+ const path=badgeFiles[region]?.[t.badge];
+ if(path)return ARCHIVE_ART+path;
+ if(region==='Hisui'&&nobleArtwork[t.id])return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+nobleArtwork[t.id]+'.png';
+ if(region==='Blueberry Academy'&&portraitFiles.Scarlet[t.name])return ARCHIVE_ART+portraitFiles.Scarlet[t.name];
+ return '';
+}
 // Numeric National Dex identifiers and battle levels; no modern type inference for historic games.
 const frlg={
  Brock:[[74,12],[95,14]],Misty:[[120,18],[121,21]],'Lt. Surge':[[100,21],[25,18],[26,24]],Erika:[[71,29],[114,24],[45,29]],Koga:[[109,37],[109,37],[89,39],[110,43]],Sabrina:[[64,38],[122,37],[49,38],[65,43]],Blaine:[[58,42],[77,40],[78,42],[59,47]],Giovanni:[[111,45],[51,42],[31,44],[34,45],[111,50]],
@@ -80,7 +392,7 @@ export function battles(game,trainer){
  if(game.startsWith("Let's Go")){const first={"Brock":[[74,11],[95,12]],"Misty":[[54,18],[121,19]],"Lt. Surge":[[100,25],[81,25],[26,26]],"Erika":[[114,33],[70,33],[45,34]],"Koga":[[110,43],[89,43],[42,43],[49,44]],"Sabrina":[[122,43],[80,43],[124,43],[65,44]],"Lorelei":[[87,51],[124,51],[91,51],[80,51],[131,52]],"Bruno":[[95,52],[106,52],[107,52],[62,52],[68,53]],"Agatha":[[24,53],[94,53],[42,53],[110,53],[94,54]],"Lance":[[117,54],[142,54],[130,54],[6,54],[149,55]]},rem={"Brock":[[95,56],[141,56],[139,56],[142,56],[76,57]],"Misty":[[55,56],[87,56],[121,56],[134,56],[130,57]],"Lt. Surge":[[101,56],[135,56],[125,56],[82,56],[26,57]],"Erika":[[114,56],[47,56],[71,56],[103,56],[45,57]],"Koga":[[73,56],[42,56],[110,56],[49,56],[89,57]],"Sabrina":[[122,56],[124,56],[97,56],[80,56],[65,57]]},source='https://pokemondb.net/lets-go-pikachu-eevee/gymleaders-elitefour';if(trainer.name==='Trace'){const t=[[18,56],[45,56],[105,56],[78,56],[80,56],[game.endsWith('Pikachu')?135:26,57]];return [{label:'First battle',team:t,source},{label:'Rematch',team:t.map(([id,lv])=>[id,lv+10]),source}];}const t=first[trainer.name];return t?[{label:'First battle',team:t,source},...(rem[trainer.name]?[{label:'Rematch',team:rem[trainer.name],source}]:[])]:[];}
  if(['Red','Blue','Yellow'].includes(game)){const y=game==='Yellow',source=y?SOURCES.yellow:SOURCES.rb;if(trainer.name==='Blue'&&trainer.role==='Champion')return y?Object.entries(yellowChampion).map(([n,team])=>({label:'Rival Eevee evolves into '+n,team,source})):['Bulbasaur','Charmander','Squirtle'].map(starter=>({label:'Your starter: '+starter,team:champion(starter,false).map(([id,lv])=>[id,lv+2]),source}));const team=(y?yellow:rb)[trainer.name];return team?[{label:'First battle',team,source}]:[];}
  if(!['FireRed','LeafGreen'].includes(game))return [];if(trainer.name==='Blue'&&trainer.role==='Champion')return ['Bulbasaur','Charmander','Squirtle'].flatMap(starter=>[false,true].map(rem=>({label:(rem?'Rematch':'First battle')+' · Your starter: '+starter,team:champion(starter,rem),source:SOURCES.frlg})));const first=frlg[trainer.name];return first?[{label:'First battle',team:first,source:SOURCES.frlg},...(rematch[trainer.name]?[{label:'Rematch',team:rematch[trainer.name],source:SOURCES.frlg}]:[])]:[];}
-export function portrait(game,t){if(['Red','Blue','Yellow'].includes(game)&&t.name==='Brock')return 'https://img.pokemondb.net/sprites/trainers/red-blue/brock.png';return ['FireRed','LeafGreen'].includes(game)&&([...Object.keys(frlg),'Blue'].includes(t.name))?'https://img.pokemondb.net/sprites/trainers/firered-leafgreen/'+slug(t.name)+'.png':'';}
+export function portrait(game,t){const path=portraitFiles[game]?.[t.name];if(path)return ARCHIVE_ART+path;if(['Red','Blue','Yellow'].includes(game)&&t.name==='Brock')return 'https://img.pokemondb.net/sprites/trainers/red-blue/brock.png';return ['FireRed','LeafGreen'].includes(game)&&([...Object.keys(frlg),'Blue'].includes(t.name))?'https://img.pokemondb.net/sprites/trainers/firered-leafgreen/'+slug(t.name)+'.png':'';}
 const isJohto=g=>REGION_GAMES.Johto.includes(g);
 export function profile(region,game){
  if(!REGION_GAMES[region]?.includes(game))return null;
