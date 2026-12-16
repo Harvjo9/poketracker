@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {REGION_GAMES,profile,battles,badgeArt} from '../app/src/main/assets/www/adventure-data.js';
+import {REGION_GAMES,profile,battles,badgeArt,portrait} from '../app/src/main/assets/www/adventure-data.js';
 const memory=new Map();globalThis.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)};
 const store=await import('../app/src/main/assets/www/store.js');
 const a=await import('../app/src/main/assets/www/adventure.js');
@@ -27,6 +27,13 @@ s.runId='first';s.trainer=p.targets[0].id;
 for(const page of ['hub','guide','league','badges','profile','passport','passport-edit','new-run','certificate','credits']){s.page=page;assert.ok(a.renderAdventure(s,ctx).includes('adv-page'),page);}
 s.page='badges';assert.ok(a.renderAdventure(s,ctx).includes('Certificate'));assert.ok(a.renderAdventure(s,ctx).includes('adv-velvet'));a.adventureChange(s,'game','Yellow',ctx);assert.equal(s.game,'Yellow');assert.ok(!a.renderAdventure(s,ctx).includes('Presented to'));
 a.adventureChange(s,'region','Galar',ctx);assert.equal(s.game,'Sword');
+// All gym, noble, grand-trial and Blueberry markers have regional reference art links.
+for(const [region,games] of Object.entries(REGION_GAMES))for(const game of games)if(region!=='Lumiose')assert.ok(profile(region,game).targets.every(t=>badgeArt(region,t)),region+' '+game);
+assert.notEqual(badgeArt('Kalos',{badge:'Fairy Badge'}),badgeArt('Galar',{badge:'Fairy Badge'}));
+assert.ok(badgeArt('Paldea',{badge:'Bug Badge'}).includes('SVbadge_VictoryRoad_Bug'));
+assert.ok(portrait('Scarlet',{name:'Iono'}).includes('Scarlet_Violet_Iono'));
+const za=profile('Lumiose','Legends: Z-A');assert.deepEqual(za.targets.map(t=>t.id),['rank-z','rank-y','rank-x','rank-w','rank-v','rank-f','rank-e','rank-d','rank-c','rank-b','rank-a']);
+a.adventureChange(s,'region','Lumiose',ctx);s.page='badges';const zaHtml=a.renderAdventure(s,ctx);assert.equal((zaHtml.match(/class="adv-rank-token"/g)||[]).length,11);assert.ok(!zaHtml.includes('Skipped'));assert.ok(!zaHtml.includes('data-value="rank-u"'));assert.ok(zaHtml.includes('Infinite Z-A Royale'));
 const backup=store.exportBackup();assert.ok(backup.records['adventure:run:first']);store.importBackup(backup);assert.equal(a.runs().length,2);assert.ok(store.checked('main:6:Male'));
 const app=await readFile(new URL('../app/src/main/assets/www/app.js',import.meta.url),'utf8');assert.ok(app.includes('renderAdventure(adv,adventureContext())'));assert.ok(app.includes('featured-dex'));assert.ok(app.includes('entry-compact-main'));
 console.log('Adventure guide passed: '+count+' region/game contexts; version-specific trainers and Kanto teams, independent playthroughs, certificate gate and snapshot, source links, all core screen renders and backup/ownership isolation.');
