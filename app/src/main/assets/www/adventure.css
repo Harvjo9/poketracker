@@ -111,3 +111,14 @@
 .go-medal-slot .go-medallion{min-height:40px;min-width:40px;width:92%;max-width:84px;aspect-ratio:1}
 .go-medal-slot .go-medal-motif{font-family:system-ui,"Noto Sans Symbols 2",sans-serif;font-size:clamp(20px,6vw,32px);line-height:1}
 .go-medallion.tier-0{opacity:.88}
+
+/* The region name is the case lid's own selector; no extra toolbar. */
+.universal-case .adv-case-lid>.case-heading{width:100%;max-width:100%;min-width:0;text-align:center}
+.universal-case .case-heading>summary{display:flex;justify-content:center;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:5px 8px;min-height:38px;color:var(--case-metal-light);font-weight:800;font-size:clamp(16px,5.5vw,24px);letter-spacing:.07em;text-transform:uppercase;overflow-wrap:anywhere}
+.universal-case .case-heading>summary::-webkit-details-marker{display:none}
+.universal-case .case-heading>summary>span:last-child{font-size:16px;flex:0 0 auto}
+.universal-case .case-heading[open]>summary>span:last-child{transform:rotate(180deg)}
+.universal-case .case-heading .case-menu{max-height:340px;overflow-y:auto;overscroll-behavior:contain;text-align:left;background:var(--theme-surface);color:var(--theme-ink)}
+.universal-case .case-heading .case-menu-regions>details>summary{font-size:14px;font-weight:650;letter-spacing:0;color:var(--theme-ink)}
+.universal-case .case-game-caption{color:#dce4ee;font-weight:600;font-size:13px;text-align:center;line-height:1.2;margin-top:-5px}
+.universal-case .adv-case-lid{gap:7px}
