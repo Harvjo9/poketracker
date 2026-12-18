@@ -66,7 +66,7 @@ a.setGoTier('jogger',4);a.setGoTier('collector',2);assert.throws(()=>a.setGoTier
 // Every region uses the same frame, with a valid game-specific palette, progress and GO entry.
 for(const [region,games] of Object.entries(REGION_GAMES))for(const game of games){
  s.region=region;s.game=game;s.page='badges';const html=a.renderAdventure(s,ctx);
- assert.ok(html.includes('universal-case')&&html.includes('case-progress')&&html.includes('Pokémon GO'),game);
+ assert.ok(html.includes('universal-case')&&html.includes('case-progress')&&html.includes('Pokémon GO'),game);assert.ok(html.includes('<div class="adv-case-lid"><details class="case-select case-heading"><summary><span>'+region+'</span>'));assert.ok(html.includes('class="case-game-caption">'+game.replaceAll("'","&#39;")+'</div>')&&!html.includes('class="case-toolbar"'));
  assert.equal((html.match(/data-adv-action="profile"/g)||[]).length,profile(region,game).targets.length);
  assert.ok(html.includes('--case-velvet:')&&!html.includes('undefined'));
  if(region!=='Lumiose'){assert.equal((html.match(/class="adv-local-emblem/g)||[]).length,profile(region,game).targets.length);assert.equal((html.match(/data-adv-badge-reference/g)||[]).length,profile(region,game).targets.length);}
@@ -75,7 +75,7 @@ for(const [region,games] of Object.entries(REGION_GAMES))for(const game of games
 s.region='Kanto';s.game='FireRed';s.runId='first';
 a.adventureAction(s,'go-medals','',ctx);assert.equal(s.page,'go-medals');
 s.goExpanded=['Regional Pokédex','General medals','Type medals'];
-let medals=a.renderAdventure(s,ctx);assert.equal((medals.match(/data-adv-action="go-medal-detail"/g)||[]).length,GO_MEDALS.length);
+let medals=a.renderAdventure(s,ctx);assert.ok(medals.includes('<div class="adv-case-lid"><details class="case-select case-heading"><summary><span>Pokémon GO</span>'));assert.equal((medals.match(/data-adv-action="go-medal-detail"/g)||[]).length,GO_MEDALS.length);
 assert.ok(medals.includes('tier-4')&&medals.includes('tier-2')&&medals.includes('tier-0'));
 a.adventureAction(s,'go-medal-detail','collector',ctx);assert.equal(s.page,'go-medal-detail');assert.ok(a.renderAdventure(s,ctx).includes('My medal tier'));
 a.adventureAction(s,'go-tier',JSON.stringify(['collector',3]),ctx);assert.equal(a.goTier(GO_MEDALS.find(m=>m.id==='collector')),3);
