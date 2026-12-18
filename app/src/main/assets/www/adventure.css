@@ -128,3 +128,15 @@
 .passport-tiles > .adv-tile[data-adv-action="badges"]>span{grid-row:1/3;align-self:center;justify-self:center;font-size:30px}
 .passport-tiles > .adv-tile[data-adv-action="badges"]>b{font-size:16px}
 .passport-tiles > .adv-tile[data-adv-action="badges"]>small{grid-column:2}
+
+/* Real per-tier Pokémon GO reference art, with a neutral offline state rather than substitute imagery. */
+.go-medal-reference{position:relative;display:grid;place-items:center;isolation:isolate;width:94%;max-width:90px;aspect-ratio:1;min-width:40px;min-height:40px}
+.go-medal-reference img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;filter:drop-shadow(0 3px 3px #0008);pointer-events:none}
+.go-medal-reference.reference-ready img{opacity:1}
+.go-medal-reference.tier-0.reference-ready img{filter:grayscale(1) brightness(.82) drop-shadow(0 2px 2px #0008)}
+.go-medal-reference img[hidden]{display:none!important}
+.go-medal-offline{display:grid;place-items:center;align-content:center;gap:3px;width:88%;height:88%;aspect-ratio:1;border:1px solid #9aacc577;border-radius:50%;background:#0002;color:#c2cddd}
+.go-medal-offline>span{font-size:19px;line-height:1}
+.go-medal-offline>small{font-size:9px!important;text-align:center;line-height:1.1!important;overflow-wrap:normal!important}
+.go-medal-reference.reference-ready .go-medal-offline{visibility:hidden}
+.go-detail-art .go-medal-reference{max-width:110px;width:100%}
