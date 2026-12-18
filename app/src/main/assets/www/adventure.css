@@ -87,3 +87,27 @@
 .go-tier-choice span{font-size:11px;font-weight:600;color:var(--theme-secondary)}
 @media(min-width:600px){.universal-case .adv-velvet{padding:14px 20px;gap:12px}.go-case-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.go-medal-slot b{font-size:13px}.universal-case .adv-badge small{font-size:13px}}
 @media(max-width:360px){.universal-case{padding:5px}.universal-case .adv-velvet{padding:7px 4px;gap:4px}.universal-case .adv-badge small,.go-medal-slot b{font-size:10px}.go-case-grid{gap:7px 3px}.go-medallion{box-shadow:inset 0 0 0 2px var(--shade),inset 0 0 0 3px var(--rim),0 2px 3px #0008}}
+
+/* Badge artwork stays visible offline; the remote reference is an optional overlay. */
+.adv-page .adv-milestone-art{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;min-height:44px;height:auto;aspect-ratio:1;width:100%}
+.universal-case .adv-badge .adv-milestone-art{display:grid;place-items:center;max-width:90px;min-height:45px;padding:0;overflow:visible;aspect-ratio:1}
+.adv-milestone-art .adv-reference-art{position:absolute;inset:2%;width:96%;height:96%;max-width:none;max-height:none;display:block;object-fit:contain;opacity:0;pointer-events:none}
+.adv-milestone-art.reference-ready .adv-reference-art{opacity:1}
+.adv-milestone-art.reference-ready .adv-local-emblem{visibility:hidden}
+.adv-milestone-art .adv-reference-art[hidden]{display:none!important}
+.adv-local-emblem{display:grid;place-items:center;width:86%;height:86%;aspect-ratio:1;max-width:78px;max-height:78px;position:relative;color:var(--emblem-color);isolation:isolate;filter:drop-shadow(0 2px 2px #000a)}
+.adv-local-emblem::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:24%;background:linear-gradient(145deg,#fff5d7 0%,#b4a078 18%,var(--emblem-color) 35%,#252835 72%,#e8d9b3 95%);box-shadow:inset 0 0 0 1px #fff9}
+.adv-emblem-rim{position:relative;display:grid;place-items:center;align-content:center;width:86%;height:86%;border-radius:21%;background:radial-gradient(ellipse at 38% 22%,var(--emblem-color),#303d4e 71%,#17202d);border:1px solid #ffffff7a;box-shadow:inset 0 0 0 2px #0004,inset 0 0 7px #0008}
+.adv-emblem-symbol{display:block;font:900 clamp(19px,7vw,34px)/1 system-ui,sans-serif;color:#f9f5dc;text-shadow:0 2px 2px #0009,0 -1px 1px #fff6}
+.adv-emblem-code{display:block;font:800 9px/1 system-ui,sans-serif;color:#fff;letter-spacing:1px;margin-top:4px;text-shadow:0 1px 2px #000b}
+.adv-local-emblem:is(.kind-rock,.kind-ground,.kind-steel)::before{clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);border-radius:0}
+.adv-local-emblem:is(.kind-water,.kind-psychic,.kind-normal,.kind-ghost,.kind-fairy)::before{border-radius:50%}
+.adv-local-emblem:is(.kind-water,.kind-psychic,.kind-normal,.kind-ghost,.kind-fairy) .adv-emblem-rim{border-radius:50%}
+.adv-local-emblem:is(.kind-electric,.kind-fire,.kind-fighting,.kind-dragon)::before{clip-path:polygon(50% 0,91% 15%,100% 58%,77% 86%,50% 100%,23% 86%,0 58%,9% 15%);border-radius:0}
+.universal-case .adv-badge.missing .adv-milestone-art{filter:grayscale(.88) brightness(.85) drop-shadow(0 2px 2px #000a);opacity:.86}
+.adv-badge-detail .adv-milestone-art{width:72px;height:72px;min-width:72px;min-height:72px}
+.adv-badge-reference-link{font-size:11px}
+.go-case-grid .go-medal-slot{min-height:90px}
+.go-medal-slot .go-medallion{min-height:40px;min-width:40px;width:92%;max-width:84px;aspect-ratio:1}
+.go-medal-slot .go-medal-motif{font-family:system-ui,"Noto Sans Symbols 2",sans-serif;font-size:clamp(20px,6vw,32px);line-height:1}
+.go-medallion.tier-0{opacity:.88}
