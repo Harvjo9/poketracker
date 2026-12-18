@@ -25,7 +25,7 @@ assert.equal(a.runs().length,2);assert.equal(store.get('team:FireRed').notes,'ol
 const s=a.adventureState();const ctx={mon:id=>({id,name:'#'+id}),findMon:n=>({id:6,name:n}),stats:()=>({done:1}),shiny:()=>1,legacy:()=>['Charizard','','','','',''],teams:()=>[],openLegacy:()=>{},render:()=>{},notify:()=>{}};
 s.runId='first';s.trainer=p.targets[0].id;
 for(const page of ['hub','guide','league','badges','profile','passport','passport-edit','new-run','certificate','credits']){s.page=page;assert.ok(a.renderAdventure(s,ctx).includes('adv-page'),page);}
-s.page='badges';assert.ok(a.renderAdventure(s,ctx).includes('Certificate'));assert.ok(a.renderAdventure(s,ctx).includes('adv-velvet'));a.adventureChange(s,'game','Yellow',ctx);assert.equal(s.game,'Yellow');assert.ok(!a.renderAdventure(s,ctx).includes('Presented to'));
+s.page='passport';const passportHtml=a.renderAdventure(s,ctx);assert.ok(passportHtml.includes('passport-tiles')&&passportHtml.includes('My Badge Case')&&!passportHtml.includes('data-adv-action="go-medals"'));s.page='badges';assert.ok(a.renderAdventure(s,ctx).includes('Certificate'));assert.ok(a.renderAdventure(s,ctx).includes('adv-velvet'));a.adventureChange(s,'game','Yellow',ctx);assert.equal(s.game,'Yellow');assert.ok(!a.renderAdventure(s,ctx).includes('Presented to'));
 a.adventureChange(s,'region','Galar',ctx);assert.equal(s.game,'Sword');
 // All gym, noble, grand-trial and Blueberry markers have regional reference art links.
 for(const [region,games] of Object.entries(REGION_GAMES))for(const game of games)if(region!=='Lumiose')assert.ok(profile(region,game).targets.every(t=>badgeArt(region,t)),region+' '+game);
