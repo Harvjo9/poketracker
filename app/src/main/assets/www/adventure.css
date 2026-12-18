@@ -122,3 +122,9 @@
 .universal-case .case-heading .case-menu-regions>details>summary{font-size:14px;font-weight:650;letter-spacing:0;color:var(--theme-ink)}
 .universal-case .case-game-caption{color:#dce4ee;font-weight:600;font-size:13px;text-align:center;line-height:1.2;margin-top:-5px}
 .universal-case .adv-case-lid{gap:7px}
+
+/* Match the badge shortcut to the full width of the Passport panel. */
+.passport-tiles > .adv-tile[data-adv-action="badges"]{grid-column:1/-1;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-content:center;min-height:76px}
+.passport-tiles > .adv-tile[data-adv-action="badges"]>span{grid-row:1/3;align-self:center;justify-self:center;font-size:30px}
+.passport-tiles > .adv-tile[data-adv-action="badges"]>b{font-size:16px}
+.passport-tiles > .adv-tile[data-adv-action="badges"]>small{grid-column:2}
