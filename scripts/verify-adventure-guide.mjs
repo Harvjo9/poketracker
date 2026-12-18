@@ -69,6 +69,8 @@ for(const [region,games] of Object.entries(REGION_GAMES))for(const game of games
  assert.ok(html.includes('universal-case')&&html.includes('case-progress')&&html.includes('Pokémon GO'),game);
  assert.equal((html.match(/data-adv-action="profile"/g)||[]).length,profile(region,game).targets.length);
  assert.ok(html.includes('--case-velvet:')&&!html.includes('undefined'));
+ if(region!=='Lumiose'){assert.equal((html.match(/class="adv-local-emblem/g)||[]).length,profile(region,game).targets.length);assert.equal((html.match(/data-adv-badge-reference/g)||[]).length,profile(region,game).targets.length);}
+
 }
 s.region='Kanto';s.game='FireRed';s.runId='first';
 a.adventureAction(s,'go-medals','',ctx);assert.equal(s.page,'go-medals');
@@ -81,7 +83,7 @@ a.adventureAction(s,'go-medal-detail','ace-trainer',ctx);assert.ok(!a.renderAdve
 a.adventureAction(s,'go-medals','',ctx);a.adventureAction(s,'case-game',JSON.stringify(['Kanto','FireRed']),ctx);
 assert.equal(s.page,'badges');assert.ok(a.renderAdventure(s,ctx).includes('Presented to'));assert.ok(store.checked('main:6:Male'));
 assert.equal(a.runs().length,2);assert.equal(a.goTier(GO_MEDALS.find(m=>m.id==='collector')),3);
-const css=await readFile(new URL('../app/src/main/assets/www/adventure.css',import.meta.url),'utf8');assert.ok(css.includes('.universal-case')&&css.includes('.go-medallion.tier-4'));
+const css=await readFile(new URL('../app/src/main/assets/www/adventure.css',import.meta.url),'utf8');assert.ok(css.includes('.universal-case')&&css.includes('.go-medallion.tier-4'));assert.ok(css.includes('.adv-local-emblem')&&css.includes('.adv-milestone-art.reference-ready'));assert.ok(app.includes('data-adv-badge-reference')&&app.includes('naturalWidth>0'));
 console.log('Universal Badge Case verified: all regions, GO category expansion, tier details, case switching and persistent independent medal and badge data.');
 console.log('Expanded coverage: '+profileCount+' trainer/game profiles and '+rosterCount+' game-context roster entries; '+GO_MEDALS.length+' independent GO medals.');
 console.log('Adventure guide passed: '+count+' region/game contexts; version-specific trainers and Kanto teams, independent playthroughs, certificate gate and snapshot, source links, all core screen renders and backup/ownership isolation.');
