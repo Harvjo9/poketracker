@@ -62,7 +62,27 @@ const pal=profile('Paldea','Scarlet');assert.notDeepEqual(battles('Scarlet',pal.
 const gal=profile('Galar','Sword');assert.notDeepEqual(battles('Sword',gal.targets.find(t=>t.name==='Nessa'))[0].team,battles('Sword',gal.opponents.find(t=>t.name==='Nessa'))[0].team);
 assert.equal(battles('Legends: Z-A',za.targets.find(t=>t.id==='rank-a'))[0].label,'Promotion match — Grisham');
 assert.ok(GO_MEDALS.length>=70);assert.equal(new Set(GO_MEDALS.map(m=>m.id)).size,GO_MEDALS.length);
-a.setGoTier('jogger',4);a.setGoTier('collector',2);assert.throws(()=>a.setGoTier('ace-trainer',4));assert.deepEqual(a.goStats(),{earned:2,maxed:1});s.page='go-medals';assert.ok(a.renderAdventure(s,ctx).includes('Jogger'));assert.ok(store.exportBackup().records['adventure:go-medal:jogger']);
+a.setGoTier('jogger',4);a.setGoTier('collector',2);assert.throws(()=>a.setGoTier('ace-trainer',4));assert.deepEqual(a.goStats(),{earned:2,maxed:1});s.page='go-medals';assert.ok(a.renderAdventure(s,ctx).includes('Kanto'));assert.ok(!a.renderAdventure(s,ctx).includes('Jogger'));a.adventureAction(s,'go-category','General medals',ctx);assert.ok(a.renderAdventure(s,ctx).includes('Jogger'));assert.ok(store.exportBackup().records['adventure:go-medal:jogger']);
+// Every region uses the same frame, with a valid game-specific palette, progress and GO entry.
+for(const [region,games] of Object.entries(REGION_GAMES))for(const game of games){
+ s.region=region;s.game=game;s.page='badges';const html=a.renderAdventure(s,ctx);
+ assert.ok(html.includes('universal-case')&&html.includes('case-progress')&&html.includes('Pokémon GO'),game);
+ assert.equal((html.match(/data-adv-action="profile"/g)||[]).length,profile(region,game).targets.length);
+ assert.ok(html.includes('--case-velvet:')&&!html.includes('undefined'));
+}
+s.region='Kanto';s.game='FireRed';s.runId='first';
+a.adventureAction(s,'go-medals','',ctx);assert.equal(s.page,'go-medals');
+s.goExpanded=['Regional Pokédex','General medals','Type medals'];
+let medals=a.renderAdventure(s,ctx);assert.equal((medals.match(/data-adv-action="go-medal-detail"/g)||[]).length,GO_MEDALS.length);
+assert.ok(medals.includes('tier-4')&&medals.includes('tier-2')&&medals.includes('tier-0'));
+a.adventureAction(s,'go-medal-detail','collector',ctx);assert.equal(s.page,'go-medal-detail');assert.ok(a.renderAdventure(s,ctx).includes('My medal tier'));
+a.adventureAction(s,'go-tier',JSON.stringify(['collector',3]),ctx);assert.equal(a.goTier(GO_MEDALS.find(m=>m.id==='collector')),3);
+a.adventureAction(s,'go-medal-detail','ace-trainer',ctx);assert.ok(!a.renderAdventure(s,ctx).includes('Platinum'));
+a.adventureAction(s,'go-medals','',ctx);a.adventureAction(s,'case-game',JSON.stringify(['Kanto','FireRed']),ctx);
+assert.equal(s.page,'badges');assert.ok(a.renderAdventure(s,ctx).includes('Presented to'));assert.ok(store.checked('main:6:Male'));
+assert.equal(a.runs().length,2);assert.equal(a.goTier(GO_MEDALS.find(m=>m.id==='collector')),3);
+const css=await readFile(new URL('../app/src/main/assets/www/adventure.css',import.meta.url),'utf8');assert.ok(css.includes('.universal-case')&&css.includes('.go-medallion.tier-4'));
+console.log('Universal Badge Case verified: all regions, GO category expansion, tier details, case switching and persistent independent medal and badge data.');
 console.log('Expanded coverage: '+profileCount+' trainer/game profiles and '+rosterCount+' game-context roster entries; '+GO_MEDALS.length+' independent GO medals.');
 console.log('Adventure guide passed: '+count+' region/game contexts; version-specific trainers and Kanto teams, independent playthroughs, certificate gate and snapshot, source links, all core screen renders and backup/ownership isolation.');
 
