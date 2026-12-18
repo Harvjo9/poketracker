@@ -2,7 +2,7 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.13.5-go-medal-art]
+    branches: [main, dev/v0.14.0-dex-styles]
 permissions:
   contents: read
   actions: read
@@ -79,6 +79,8 @@ jobs:
         run: node scripts/verify-entry-redesign.mjs
       - name: Verify compact overview, ownership and artwork
         run: node scripts/verify-compact-entry.mjs
+      - name: Verify switchable Dex themes and long entries
+        run: node scripts/verify-dex-styles.mjs
       - name: Verify advanced team builder and compatibility
         run: node scripts/verify-team-builder.mjs
       - name: Verify Completion Center and data isolation
@@ -128,15 +130,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 50384021787
-          artifact-ids: 17266261077
+          run-id: 50386000226
+          artifact-ids: 17266990068
           path: prior-release
       - name: Verify certificate continuity and Android upgrade metadata
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          old="$(find prior-release -name Poke-Track-v0.13.4-dev-SIGNED.apk -type f -print -quit)"
+          old="$(find prior-release -name Poke-Track-v0.13.5-dev-SIGNED.apk -type f -print -quit)"
           new="app/build/outputs/apk/release/app-release.apk"
           test -f "$old"
           for apk in "$old" "$new"; do
@@ -157,16 +159,17 @@ jobs:
           print("Certificate continuity, application ID and version upgrade verified.")
           PY
       - name: Prepare clearly named signed APK
-        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.13.5-dev-SIGNED.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.14.0-dev-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Poke-Track-v0.13.5-dev-SIGNED
-          path: Poke-Track-v0.13.5-dev-SIGNED.apk
+          name: Poke-Track-v0.14.0-dev-SIGNED
+          path: Poke-Track-v0.14.0-dev-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key
         if: always()
         shell: bash
         run: rm -f "$RUNNER_TEMP/poketrack-stable.jks"
+
