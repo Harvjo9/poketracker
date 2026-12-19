@@ -49,3 +49,22 @@
 .dex-style-scope .entry-species-nav button{color:var(--theme-ink);background:var(--theme-surface);border-color:var(--theme-line)}
 .dex-style-scope .entry-species-nav button[aria-pressed="true"]{background:var(--theme-secondary);color:var(--theme-bg)}
 @media(max-width:360px){.dex-style-scope .entry-compact-main .viewer-stage{height:210px}.dex-style-scope .entry-form-row{gap:3px 7px}}
+
+/* Type chips share the top-right artwork corner, with their own space above
+   the image. The single-type and dual-type cases use the same alignment. */
+.dex-style-scope .entry-compact-main .viewer-stage.viewer-with-type-corner{
+ position:relative;padding-top:37px;height:clamp(239px,calc(63vw + 29px),349px)
+}
+.dex-style-scope .entry-compact-main .entry-type-corner{
+ position:absolute;top:7px;right:8px;z-index:2;margin:0;display:flex;
+ flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:5px;
+ max-width:calc(100% - 16px);pointer-events:none
+}
+.dex-style-scope .entry-compact-main .entry-type-corner .dex-type{
+ font-size:11px;line-height:1.3;font-weight:800;text-transform:uppercase;
+ white-space:nowrap;padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.55)
+}
+@media(max-width:360px){
+ .dex-style-scope .entry-compact-main .viewer-stage.viewer-with-type-corner{height:239px}
+ .dex-style-scope .entry-compact-main .entry-type-corner .dex-type{padding:4px 6px;font-size:10px}
+}
