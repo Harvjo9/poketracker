@@ -20,3 +20,10 @@ assert.match(css,/\.entry-flavor-panel\{[^}]*height:auto;max-height:none;overflo
 assert.match(css,/\.dex-flavor p\{[^}]*white-space:normal;overflow-wrap:anywhere/);
 assert.ok(html.indexOf('dex-styles.css')>html.indexOf('adventure.css'));
 console.log('Dex styles: persistent isolated choice, responsive full text, exact form picker, scoped scanner and retro styling verified.');
+assert.ok(app.includes("const cornerTyping=entryLayout==='pages'&&dexDisplay.visible.includes('art')&&dexDisplay.visible.includes('typing')&&Boolean(ref?.types?.length)"));
+assert.ok(app.includes('typeBadges(viewerReference(selected))'));
+assert.ok(app.includes('data-dex-section="typing" aria-label="Pokémon types"'));
+assert.ok(app.includes("cornerTyping?'':part('typing')"));
+assert.match(css,/\.viewer-stage\.viewer-with-type-corner\{[^}]*padding-top:37px/);
+assert.match(css,/\.entry-type-corner\{[^}]*top:7px;right:8px[^}]*flex-wrap:nowrap/);
+console.log('Type corner: exact selected form, dual types adjacent, reserved artwork space, visibility preferences and fallback preserved.');
