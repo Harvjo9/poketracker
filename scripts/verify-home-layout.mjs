@@ -22,8 +22,9 @@ assert.equal((resources.match(/<details /g)||[]).length,4);
 const navSource=app.slice(app.indexOf('function nav()'),app.indexOf('function topbar()'));
 const nav=new Function('state','adv',navSource+'\nreturn nav();')({view:'home'},{page:'passport'});
 assert.deepEqual([...nav.matchAll(/data-go="([^"]+)"/g)].map(x=>x[1]),['home','passport','dex','resources','settings']);
-assert.ok(app.includes("const state={view:'home'"));
+assert.ok(app.includes("const state={view:initialStartup.view"));
 assert.ok(css.includes('.featured-dex{display:flex;flex-direction:column'));
 assert.ok(layoutCss.includes('.three-tile-home'));
 for(const key of ['data-dex-filters-toggle','saveFilterPanels','renderDiscovery'])assert.ok(app.includes(key));
 console.log('Three-tile Home, live progress, resource links and approved navigation verified.');
+
