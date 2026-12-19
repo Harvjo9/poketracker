@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {compactOwnership,ownershipPreview} from '../app/src/main/assets/www/entry-pages.js';
+import {compactOwnership} from '../app/src/main/assets/www/entry-pages.js';
 const normal=[{key:'main:1:Male',label:'Male'},{key:'main:1:Female',label:'Female'}],shiny=[{key:'coll:shiny:1',label:'National Shiny Dex (species-level)'}];
 const rows=compactOwnership(1,['Male','Female'],{collection:'main'},normal,shiny);
 assert.deepEqual(rows.map(r=>r.key),['main:1:Male','main:1:Female','coll:shiny:1']);
 assert.deepEqual(rows.map(r=>r.label),['♂ Male','♀ Female','✨ Shiny']);
-assert.deepEqual(ownershipPreview(rows[1],false,{gender:'male'}),{shiny:false,gender:'female'});
-assert.deepEqual(ownershipPreview(rows[2],false,{gender:'female'}),{shiny:true,gender:'female'});
-assert.deepEqual(ownershipPreview(rows[2],true,{gender:'female'}),{shiny:false,gender:'female'});
 assert.equal(compactOwnership(494,['First','Second'],{collection:'main'},[],[]).length,2);
 assert.deepEqual(compactOwnership(81,['First','Second'],{collection:'main'},[],[]).map(x=>x.label),['Copy 1','Copy 2']);
 assert.deepEqual(compactOwnership(32,['Male 1','Male 2'],{collection:'main'},[],[]).map(x=>x.label),['♂ 1','♂ 2']);
@@ -25,7 +22,31 @@ assert.ok(overview.includes('entry-compact-controls'));
 assert.ok(overview.indexOf("part('art')")<overview.indexOf("part('tracking')")&&overview.indexOf("part('tracking')")<overview.indexOf("part('flavor')"));
 assert.ok(overview.indexOf("part('flavor')")<overview.indexOf("part('typing')"));
 assert.ok(app.includes('Toggle shiny artwork preview only'));
-assert.ok(app.includes('ownershipPreview({preview:target.dataset.entryPreview'));
 assert.ok(app.includes("data-entry-preview-alpha")&&app.includes("data-entry-preview-gender"));
 assert.ok(app.includes("entryLayout==='sections'?renderDexSections(content)"));
 console.log('Compact overview: normal/shiny check keys independent, preview-only controls, exact gender slots, full-width single artwork grid, theme contrast and flavor ordering verified.');
+
+
+// Execute the actual ownership click branch for both preview states.
+// A checkbox may change only its own collection key, not the preview or saved appearance.
+const branch=app.slice(app.indexOf(' if(target.dataset.check){'),app.indexOf(' if(target.dataset.gen)'));
+assert.ok(branch.includes('toggleCheck(id)'));
+assert.doesNotMatch(branch,/viewerShiny|viewerGender|viewerForm|viewerAlpha|saveShinyPreference|entryPreview/);
+assert.doesNotMatch(app,/data-entry-preview="|data-entry-gender="/);
+const click=new Function('target','state','checked','get','set','toggleCheck','shinyEligibility','shinyFormsById','render','notify',branch);
+const keys=['main:1:Male','main:1:Female','coll:shiny:1','coll:regional:alolan-vulpix','coll:shiny-forms:regional|alolan-vulpix'];
+for(const viewerShiny of [false,true])for(const viewerGender of ['male','female']){
+ const state={viewerShiny,viewerGender,viewerForm:'base',viewerAlpha:'standard'};
+ const before={...state},owned=new Set();
+ const toggle=id=>owned.has(id)?owned.delete(id):owned.add(id);
+ for(const key of keys){
+  for(const expected of [true,false]){
+   click({dataset:{check:key}},state,id=>owned.has(id),()=>false,()=>{},toggle,()=>({required:true}),new Map(),()=>{},msg=>assert.fail(msg));
+   assert.equal(owned.has(key),expected);
+   assert.deepEqual(state,before);
+  }
+ }
+ assert.equal(owned.size,0);
+}
+assert.ok(app.includes("state.viewerShiny=target.dataset.viewerColor==='shiny';saveShinyPreference();"));
+console.log('Ownership and preview independence: checked/unchecked normal, shiny, gender and regional form keys preserve current artwork; the explicit preview control still works.');
