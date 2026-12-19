@@ -33,7 +33,7 @@ s.tab='families';html=renderDiscovery(d,e,s,ctx);assert.ok(html.includes('0/9 fa
 s.tab='moves';s.move='89';html=renderDiscovery(d,e,s,ctx);assert.ok(html.includes('disc-type-row'));
 s.tab='abilities';s.ability='aftermath';html=renderDiscovery(d,e,s,ctx);assert.ok(html.includes('disc-type-row'));assert.ok(html.includes('Hidden ability'));
 const app=await read('app.js'),css=await read('theme.css');
-assert.ok(app.includes("const state={view:'home'"));
+assert.ok(app.includes("const state={view:initialStartup.view"));
 const navSource=app.slice(app.indexOf('function nav()'),app.indexOf('function topbar()'));
 const nav=new Function('state','adv',navSource+'\nreturn nav();')({view:'home'},{page:'passport'});
 assert.deepEqual([...nav.matchAll(/data-go="([^"]+)"/g)].map(x=>x[1]),['home','passport','dex','resources','settings']);
@@ -41,3 +41,4 @@ for(const str of ['FILTER_PREF','saveFilterPanels','data-disc-picker','data-disc
 assert.ok(css.includes('.disc-form-link .disc-identity{display:flex;flex-direction:column'));
 assert.ok(css.includes('.disc-type-row .dex-type'));assert.ok(css.includes('.discovery-page select option'));
 console.log('Discovery polish: navigation order, collapsed filters and retained values, named form cards, searchable pickers, shiny artwork, branching trees and stat winners verified.');
+
