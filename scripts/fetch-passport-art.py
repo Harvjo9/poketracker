@@ -19,6 +19,8 @@ def obtain(row):
             error=type(exc).__name__+': '+str(exc);time.sleep(1)
     print('Remote reference retained for',row['id'],error)
     return row['id'],False
-with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+with concurrent.futures.ThreadPoolExecutor(max_workers=18) as pool:
     results=dict(pool.map(obtain,items))
 print('Passport artwork cached:',sum(results.values()),'/',len(results),results)
+verified=[r['id'] for r in items if 'avatar-' in r['local'] and results.get(r['id'])]
+(root/'passport-availability.js').write_text('export const AVAILABLE_PORTRAITS='+json.dumps(verified)+';\n')
