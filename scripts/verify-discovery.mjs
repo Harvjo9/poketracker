@@ -42,4 +42,4 @@ const app=await read('app.js'),ui=await read('discovery-ui.js');for(const x of [
 console.log('Discovery verified: exact form/game filters, type chart, learnsets, all UI screens, personal list and saved search backup isolation.');
 
 const resourceSource=app.slice(app.indexOf('function resourcesPage()'),app.indexOf('function dex()'));
-assert.match(new Function(resourceSource+'\nreturn resourcesPage();')(),/data-go="discovery"/);
+assert.match(new Function('resourceGroupsOpen',resourceSource+'\nreturn resourcesPage();')(()=>[]),/data-go="discovery"/);
