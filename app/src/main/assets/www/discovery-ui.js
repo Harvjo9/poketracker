@@ -1,3 +1,4 @@
+import {typePicture} from './type-art.js';
 import {TYPES,STAT_NAMES,DEFAULT_FILTERS,advancedSearch,learnRows,matchingLearners,defensive,offensive,pretty,listProgress,newTargetKey,displayFormName,filterCount,formChoices,evolutionInstructions,familyTree,statWinner} from './discovery.js';
 import {viewerImage} from './form-viewer.js';
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10,7 +11,7 @@ const typeOpts=TYPES.map(t=>[t,pretty(t)]);
 const groupOpts=d=>Object.entries(d.groups).map(([k,v])=>[k,pretty(v)]);
 const methodOpts=d=>Object.entries(d.methods).map(([k,v])=>[k,pretty(v)]);
 const formOpts=d=>Object.entries(d.forms).map(([id,f])=>[id,pretty(f.name)+' · #'+f.species]);
-const chips=values=>values.map(t=>`<span class="dex-type" data-type="${h(t)}">${h(pretty(t))}</span>`).join(' ');
+const chips=values=>values.map(t=>`<span class="dex-type" data-type="${h(t)}">${typePicture(t)||h(pretty(t))}</span>`).join(' ');
 const gameSelect=(d,v,key='game',allowAny=true)=>select(key,'Game / version group',allowAny?any(groupOpts(d),'All documented groups'):groupOpts(d),v);
 const formLabel=(d,id,ctx)=>displayFormName(d.forms[id],ctx.mon(d.forms[id]?.species)?.name||'');
 function formCard(d,id,extra='',ctx={},shiny=false){const f=d.forms[id];if(!f)return '';const name=displayFormName(f,ctx.mon?.(f.species)?.name||'');const art=viewerImage({id:f.default?'base':'reference',file:id+'.png',speciesId:f.species,collection:'reference'},shiny,ctx.art||'home');return `<div class="disc-result"><button data-disc-action="open-form" data-value="${id}" data-disc-shiny="${shiny?'1':'0'}" class="disc-form-link"><span class="disc-art">${art.url?`<img loading="lazy" src="${h(art.url)}" alt="${h(name)}" data-art-fallback="${h(art.sources.slice(1).join('|'))}"><span class="art-placeholder" style="display:none">◉</span>`:'<span class="art-placeholder">◉</span>'}</span><span class="disc-identity"><b class="disc-name">${h(name)}</b><small class="disc-number">#${String(f.species).padStart(4,'0')}${shiny?' · ✨ Shiny':''}</small><span class="disc-type-row">${chips(f.types)}</span></span></button>${extra}</div>`;}
