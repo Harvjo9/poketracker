@@ -3,7 +3,7 @@ import concurrent.futures, json, pathlib, subprocess, urllib.request, urllib.par
 from html.parser import HTMLParser
 base=pathlib.Path('app/src/main/assets/www/assets/cooking')
 base.mkdir(parents=True,exist_ok=True)
-data=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {COOKING_RECIPES} from './app/src/main/assets/www/cooking-data.js'; import {ingredientParts,CURRY_RANKS} from './app/src/main/assets/www/cooking-art.js'; console.log(JSON.stringify({rows:COOKING_RECIPES,ingredients:[...new Map(COOKING_RECIPES.flatMap(ingredientParts).map(x=>[x.key,x])).values()],ranks:CURRY_RANKS}));"],text=True))
+data=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {COOKING_RECIPES} from './app/src/main/assets/www/cooking-data.js'; import {ingredientParts,CURRY_RANKS,recipeArt} from './app/src/main/assets/www/cooking-art.js'; console.log(JSON.stringify({rows:COOKING_RECIPES.map(r=>({...r,artUrl:recipeArt(r)})),ingredients:[...new Map(COOKING_RECIPES.flatMap(ingredientParts).map(x=>[x.key,x])).values()],ranks:CURRY_RANKS}));"],text=True))
 rows=data['rows']
 def fetch(url):
     req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0','Referer':urllib.parse.urljoin(url,'/')})
@@ -62,7 +62,7 @@ def add(ident,candidates):
     jobs[ident]=list(dict.fromkeys(candidates))
 itemroot='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/'
 for row in rows:
-    candidates=[]
+    candidates=[row['artUrl']] if row.get('artUrl') else []
     for url in sources.get(row['group'],[]):
         candidates+=image_candidates(row['artName'],url)
         if row['id']=='curry-151':
@@ -79,7 +79,7 @@ for item in data['ingredients']:
     for url in groupExtra.get(item['group'],[]):c+=image_candidates(name,url)
     if item['group'] not in ('sleep','quest'):c.append(itemroot+item['itemKey']+'.png')
     add('ingredient-'+key,c)
-for rank in data['ranks']:add('rank-'+str(rank['id']),[rank['url']])
+for rank in data['ranks']:add(pathlib.Path(rank['local']).stem,[rank['url']])
 def cache(job):
     ident,candidates=job
     for url in candidates:
