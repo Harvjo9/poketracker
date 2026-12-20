@@ -1,0 +1,4 @@
+const names=['Normal','Fighting','Flying','Poison','Ground','Rock','Bug','Ghost','Steel','Fire','Water','Grass','Electric','Psychic','Ice','Dragon','Dark','Fairy'];
+export const TYPE_ART=names.map((name,i)=>({name,id:name.toLowerCase(),local:'./assets/passport-art/type-'+(i+1)+'.png',url:'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/'+(i+1)+'.png'}));
+export function favoriteTypes(p){const raw=Array.isArray(p?.types)?p.types:String(p?.type||'').split(/[,/;]/);return [...new Set(raw.map(x=>String(x).trim().toLowerCase()).filter(x=>TYPE_ART.some(t=>t.id===x)))];}
+export function typePicture(value){const t=TYPE_ART.find(t=>t.id===String(value).toLowerCase());return t?'<span class="game-type-art"><img src="'+t.local+'" alt="'+t.name+'" data-adv-art data-adv-art-alt="'+t.url+'"><span hidden>'+t.name+'</span></span>':'';}
