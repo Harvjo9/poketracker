@@ -26,6 +26,6 @@ cookingSubmit(s,'cook-attempt',new FormData({rating:'Charizard Class',recipe:'Fi
 cookingSubmit(s,'cook-attempt',new FormData({rating:'Koffing Class',recipe:'Other berries'}),ctx);
 assert.equal(cookingRecord('curry-7').best,'Charizard Class');assert.equal(cookingRecord('curry-7').attempts.length,2);assert.equal(cookingRecord('curry-7').favorite,true);
 cookingSubmit(s,'cook-attempt',new FormData({recipe:'Recipe only'}),ctx,'recipe');assert.equal(cookingRecord('curry-7').attempts.length,2);
-cookingSubmit(s,'cook-custom',new FormData({group:'donut',name:'My donut',ingredients:'Berries'}),ctx);assert.ok(renderCooking(s).includes('My donut'));
+assert.ok(!renderCooking(s).includes('custom recipe'));assert.ok(renderCooking(s).includes('rank-6.png'));assert.ok(renderCooking(s).includes('ingredient-curry-sausages.png'));set('cooking:custom',[{id:'old',name:'Legacy Custom',group:'donut'}]);cookingAction(s,'cook-group','donut',ctx);assert.ok(!renderCooking(s).includes('Legacy Custom'));assert.equal(get('cooking:custom')[0].id,'old');
 assert.ok(exportBackup().records['cooking:recipe:curry-7']);assert.equal(get('check:main:25:Male'),true);
 console.log('Cooking catalogs, all 18 type selections, migration, favorites, best ratings, histories, custom recipes, backups and existing data tested.');
