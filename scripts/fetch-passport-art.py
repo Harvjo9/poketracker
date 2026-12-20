@@ -1,7 +1,7 @@
 """Cache the small, source-linked portrait and team images for local rendering."""
 import concurrent.futures, json, pathlib, subprocess, time, urllib.request
 root=pathlib.Path('app/src/main/assets/www')
-items=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {AVATARS,GO_TEAMS} from './app/src/main/assets/www/passport-art.js'; console.log(JSON.stringify([...AVATARS,...GO_TEAMS]));"],text=True))
+items=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {AVATARS,GO_TEAMS} from './app/src/main/assets/www/passport-art.js'; import {TYPE_ART} from './app/src/main/assets/www/type-art.js'; console.log(JSON.stringify([...AVATARS,...GO_TEAMS,...TYPE_ART]));"],text=True))
 def obtain(row):
     target=root/row['local']
     target.parent.mkdir(parents=True,exist_ok=True)
