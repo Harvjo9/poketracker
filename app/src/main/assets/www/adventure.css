@@ -140,3 +140,23 @@
 .go-medal-offline>small{font-size:9px!important;text-align:center;line-height:1.1!important;overflow-wrap:normal!important}
 .go-medal-reference.reference-ready .go-medal-offline{visibility:hidden}
 .go-detail-art .go-medal-reference{max-width:110px;width:100%}
+
+/* Passport: visible portrait choices and exact team emblem references. */
+.adv-avatar{flex:0 0 78px;width:78px;height:78px;padding:3px;overflow:hidden;border:1px solid var(--theme-line)}
+.adv-avatar .passport-avatar-image{width:100%;height:100%}
+.passport-avatar-image img{image-rendering:pixelated}
+.passport-legacy-avatar{font-size:32px;display:grid;place-items:center}
+.passport-go-team{display:grid;grid-template-columns:46px minmax(0,1fr) 16px;gap:10px;align-items:center;width:100%;padding:7px 10px;border:1px solid var(--go-team-color,var(--theme-line));border-radius:10px;background:var(--theme-bg);color:var(--theme-ink);text-align:left;margin:10px 0}
+.passport-go-team b,.passport-go-team small{display:block}
+.passport-go-team small{font-size:11px;color:var(--theme-muted)}
+.passport-go-team .passport-team-image{height:42px;width:42px}
+.passport-team-empty{font-size:26px;text-align:center}
+.passport-picker{min-width:0;padding:9px;border:1px solid var(--theme-line);border-radius:10px;margin:12px 0}
+.passport-picker legend{font-weight:750;font-size:14px;padding:0 5px;color:var(--theme-ink)}
+.passport-avatar-grid,.passport-team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.adv-page label.passport-art-choice{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:81px;padding:5px;border:1px solid var(--theme-line);border-radius:8px;background:var(--theme-bg);color:var(--theme-ink);text-align:center;font-size:11px;cursor:pointer}
+.adv-page label.passport-art-choice:has(input:checked){border:2px solid var(--go-team-color,var(--theme-secondary));background:color-mix(in srgb,var(--go-team-color,var(--theme-secondary)) 10%,var(--theme-surface))}
+.adv-page .passport-art-choice input[type=radio],.adv-page .passport-no-team input[type=radio]{width:15px;height:15px;min-height:0;margin:0;accent-color:var(--go-team-color,var(--theme-secondary))}
+.passport-art-choice .adv-image{height:48px;max-width:64px}
+.adv-page label.passport-no-team{display:flex;flex-direction:row;align-items:center;gap:6px;padding-top:8px}
+.adv-page .passport-art-choice input[type=radio],.adv-page .passport-no-team input[type=radio]{padding:0;border:0;border-radius:50%}
