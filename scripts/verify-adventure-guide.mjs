@@ -91,3 +91,21 @@ console.log('Universal Badge Case verified: all regions, GO category expansion, 
 console.log('Expanded coverage: '+profileCount+' trainer/game profiles and '+rosterCount+' game-context roster entries; '+GO_MEDALS.length+' independent GO medals.');
 console.log('Adventure guide passed: '+count+' region/game contexts; version-specific trainers and Kanto teams, independent playthroughs, certificate gate and snapshot, source links, all core screen renders and backup/ownership isolation.');
 
+
+// Deleting a named playthrough is isolated and requires confirmation; backups and sync preserve deletion.
+s.region='Kanto';s.game='FireRed';s.page='passport';s.runId='first';
+assert.ok(a.renderAdventure(s,ctx).includes('data-adv-action="delete-run" data-value="first"'));
+s.page='badges';assert.ok(a.renderAdventure(s,ctx).includes('Delete playthrough'));
+let confirmation='';globalThis.confirm=message=>{confirmation=message;return false;};
+const beforeDelete=store.exportBackup();
+a.adventureAction(s,'delete-run','first',ctx);assert.equal(a.runs().length,2);assert.ok(confirmation.includes('First victory')&&confirmation.includes('championship certificate'));
+globalThis.confirm=()=>true;
+a.adventureAction(s,'delete-run','first',ctx);assert.equal(a.runs().length,1);assert.equal(a.runs()[0].id,'second');assert.equal(s.runId,'second');
+assert.equal(store.getRecords()['adventure:run:first'].value,null);assert.ok(store.getRecords()['adventure:run:second'].value);
+assert.ok(store.checked('main:6:Male')&&store.checked('coll:shiny:6'));assert.equal(store.get('team:FireRed').notes,'old');assert.equal(a.goTier(GO_MEDALS.find(m=>m.id==='collector')),3);
+s.page='hall';assert.ok(!a.renderAdventure(s,ctx).includes('First victory'));
+assert.equal(store.mergeRecords(beforeDelete.records),false);assert.equal(a.runs().length,1);
+const afterDelete=store.exportBackup();store.importBackup(afterDelete);assert.equal(a.runs().length,1);
+s.page='badges';a.adventureAction(s,'delete-run','second',ctx);assert.equal(a.runs().length,0);assert.equal(s.runId,'');assert.ok(a.renderAdventure(s,ctx).includes('No saved playthrough yet.'));assert.ok(!a.renderAdventure(s,ctx).includes('Delete playthrough'));
+assert.equal(a.deleteRun('nonexistent'),false);
+console.log('Playthrough cancellation, deletion, selection fallback, Hall of Fame, backup/sync tombstone and unrelated data verified.');
