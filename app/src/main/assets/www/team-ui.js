@@ -1,3 +1,4 @@
+import {typePicture} from './type-art.js';
 import {TEAM_PREFIX,TEMPLATE_PREFIX,GAMES,STAT_KEYS,NATURES,PURPOSES,STATUS,ROLES,TRAINING,gameFor,team,member,listTeams,mechanics,groupFor,findForms,formName,moveChoices,calculatedStats,analysis,synergy,suggestions,ownedInTeam,randomTeam,exportShowdown,importShowdown,exportTeam,importTeam} from './team-builder.js';
 import {viewerImage} from './form-viewer.js';
 import {TYPES,pretty} from './discovery.js';
@@ -16,7 +17,7 @@ const check=k=>k.startsWith('favorite:')?Boolean(get(k)):checked(k);
 const save=t=>set(TEAM_PREFIX+t.id,t);
 const tile=(label,icon,action,value='')=>'<button type="button" class="tb-tile" data-tb-action="'+action+'" data-value="'+h(value)+'"><span>'+icon+'</span><b>'+h(label)+'</b><small>›</small></button>';
 const art=(ctx,m)=>{const f=ctx.data?.forms?.[m.form];if(!f)return '<span class="tb-art">?</span>';const a=viewerImage({id:f.default?'base':'reference',file:m.form+'.png',speciesId:f.species,collection:'reference'},m.shiny,ctx.art);return '<span class="tb-art">'+(a.url?'<img loading="lazy" src="'+h(a.url)+'" alt="'+h(formName(ctx.data,m.form,ctx.mon))+'" data-art-fallback="'+h(a.sources.slice(1).join('|'))+'"><span class="art-placeholder" style="display:none">◉</span>':'<span>◉</span>')+'</span>';};
-const types=(ctx,m)=>'<span class="tb-types">'+(ctx.data?.forms?.[m.form]?.types||[]).map(t=>'<span class="dex-type" data-type="'+h(t)+'">'+h(pretty(t))+'</span>').join('')+'</span>';
+const types=(ctx,m)=>'<span class="tb-types">'+(ctx.data?.forms?.[m.form]?.types||[]).map(t=>'<span class="dex-type" data-type="'+h(t)+'">'+(typePicture(t)||h(pretty(t)))+'</span>').join('')+'</span>';
 const page=(title,body)=>'<section class="page tb-page"><div class="page-title"><p class="eyebrow">TEAM BUILDER</p><h1>'+h(title)+'</h1></div>'+btn('hub','‹ Team Hub')+body+'</section>';
 export function teamState(){let layout='C';try{const l=localStorage.getItem('poketrack_team_layout_v1');if(['A','B','C'].includes(l))layout=l;}catch{}return {page:'hub',id:'',slot:0,query:'',layout,filter:'',compare:'',dbGame:'national',source:'',transfer:'showdown',pending:null,locked:[],random:{style:'balanced',size:6,duplicates:false,legendary:false,mythical:false,final:false,starter:false,excludeStarter:false,owned:'all',generation:0,type:'fire'}};}
 export function setTeamLayout(s,v){if(['A','B','C'].includes(v)){s.layout=v;try{localStorage.setItem('poketrack_team_layout_v1',v)}catch{}}}
