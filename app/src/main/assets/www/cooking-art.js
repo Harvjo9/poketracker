@@ -1,0 +1,4 @@
+// Artwork keys shared by the picture cache and UI; no invented game images.
+export const ingredientKey=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+export function ingredientParts(recipe){return String(recipe.ingredients||'').split(/,\s*|\s*;\s*/).filter(Boolean).map(text=>{const clean=text.replace(/^\d+(?:[–-]\d+)?\s*[×x]\s*/i,'').replace(/\s*\(?[×x]\s*\d+\)?$/i,'').replace(/\s*\d+$/,'').trim();return {text,name:clean,group:recipe.group,key:recipe.group+'-'+ingredientKey(clean),itemKey:ingredientKey(clean)};});}
+export const CURRY_RANKS=[['Koffing Class',109],['Wobbuffet Class',202],['Milcery Class',868],['Copperajah Class',879],['Charizard Class',6]].map(([name,id])=>({name,id,local:'./assets/cooking/rank-'+id+'.png',url:'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+id+'.png'}));
