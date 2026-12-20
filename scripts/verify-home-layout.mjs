@@ -17,8 +17,8 @@ for(const [done,pct] of [[0,0],[205,20],[1025,100]]){
  assert.ok(html.includes('2 milestones · 1 adventures · 1 championships'));
 }
 const resources=resourcesPage();
-for(const id of ['collections','completion','guide','league','discovery','team-builder','randomizer','smart-search','favorites'])assert.ok(resources.includes('data-go="'+id+'"'),id);
-assert.equal((resources.match(/<details /g)||[]).length,4);
+for(const id of ['collections','completion','guide','league','discovery','team-builder','randomizer','smart-search','favorites','cooking'])assert.ok(resources.includes('data-go="'+id+'"'),id);
+assert.equal((resources.match(/<details /g)||[]).length,5);
 const navSource=app.slice(app.indexOf('function nav()'),app.indexOf('function topbar()'));
 const nav=new Function('state','adv',navSource+'\nreturn nav();')({view:'home'},{page:'passport'});
 assert.deepEqual([...nav.matchAll(/data-go="([^"]+)"/g)].map(x=>x[1]),['home','passport','dex','resources','settings']);
