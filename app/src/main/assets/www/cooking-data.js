@@ -1,3 +1,4 @@
+import {EXTRA_DONUTS} from './donut-guide.js';
 import {SANDWICH_RECIPES} from './sandwich-recipes.js';
 import {SLEEP_RECIPES} from './sleep-recipes.js';
 export const COOKING_GROUPS=[
@@ -44,4 +45,4 @@ const questExamples=['1 × Tiny Mushroom, 2 × Bluk Berry, 2 × Apricorn','5 × 
 const quest=questNames.map((n,i)=>row('quest',n+' à la Cube',questExamples[i],questRecipes[i]+'; overlapping earlier recipes may take priority. Check result in game.',i+1));
 const cakes=[['Mushroom Cake','Springy Mushroom'],['Honey Cake','Dazzling Honey'],['Grain Cake','Hearty Grains'],['Bean Cake','Plump Beans'],['Salt Cake','Crunchy Salt']].map(([n,i])=>row('cake',n,'1 '+i+' + 1 Cake-Lure Base'));
 const hunting=[["Normal", "Cheese"], ["Fighting", "Potato Tortilla"], ["Flying", "Prosciutto"], ["Poison", "Noodles"], ["Ground", "Ham"], ["Rock", "Bacon, Jalapeño"], ["Bug", "Potato Salad, Cheese"], ["Ghost", "Red Onion, Salt"], ["Steel", "Hamburger, Butter"], ["Fire", "Basil, Ketchup"], ["Water", "Cucumber, Cheese"], ["Grass", "Lettuce, Ketchup"], ["Electric", "Banana, Salt"], ["Psychic", "Onion, Salt"], ["Ice", "Klawf Stick, Cheese"], ["Dragon", "Avocado, Salt"], ["Dark", "Smoked Fillet, Butter"], ["Fairy", "Tomato, Salt"]].map(([type,fill])=>({...row('sandwich',type+' Shiny Hunting Sandwich',fill+', 2 × Salty Herba Mystica','Sparkling Power: '+type+' Lv. 3; Encounter Power: '+type+' Lv. 3; Title Power: '+type+' Lv. 3'),guide:true,source:'https://lovergirlplays.com/guides/shiny-sandwich-recipes/'}));
-export const COOKING_RECIPES=[...curry,...SANDWICH_RECIPES.map(x=>row('sandwich',x.name,x.ingredients,x.powers,x.num)),...hunting,...donut,...poffin,...blocks,...juice,...quest,...SLEEP_RECIPES.map(x=>row('sleep',x.name,x.ingredients,x.group)),...cakes];
+export const COOKING_RECIPES=[...curry,...SANDWICH_RECIPES.map(x=>row('sandwich',x.name,x.ingredients,x.powers,x.num)),...hunting,...donut,...EXTRA_DONUTS,...poffin,...blocks,...juice,...quest,...SLEEP_RECIPES.map(x=>row('sleep',x.name,x.ingredients,x.group)),...cakes];
