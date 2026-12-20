@@ -4,7 +4,11 @@ const ARCHIVE_ROOT='https://archives.bulbagarden.net/media/upload/';
 export const AVATARS=[
  ['red','Red','red-gen3.png'],['ethan','Ethan','ethan.png'],['lyra','Lyra','lyra.png'],
  ['brendan','Brendan','brendan-gen3.png'],['may','May','may-gen3rs.png'],
- ['lucas','Lucas','lucas.png'],['dawn','Dawn','dawn.png']
+ ['lucas','Lucas','lucas.png'],['dawn','Dawn','dawn.png'],
+ ['leaf','Leaf','leaf.png'],['kris','Kris','kris.png'],['hilbert','Hilbert','hilbert.png'],['hilda','Hilda','hilda.png'],
+ ['nate','Nate','nate.png'],['rosa','Rosa','rosa.png'],['calem','Calem','calem.png'],['serena','Serena','serena.png'],
+ ['elio','Elio','elio.png'],['selene','Selene','selene.png'],['victor','Victor','victor.png'],['gloria','Gloria','gloria.png'],
+ ['rei','Rei','rei.png'],['akari','Akari','akari.png'],['florian','Florian','florian.png'],['juliana','Juliana','juliana.png']
 ].map(([id,name,file])=>({id,name,url:TRAINER_ROOT+file,local:'./assets/passport-art/avatar-'+id+'.png'}));
 export const GO_TEAMS=[
  {id:'mystic',name:'Team Mystic',color:'#287ac9',symbol:'❄',url:ARCHIVE_ROOT+'f/f4/Team_Mystic_emblem.png'},
