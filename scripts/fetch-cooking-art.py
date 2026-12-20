@@ -3,7 +3,7 @@ import concurrent.futures, json, pathlib, subprocess, urllib.request, urllib.par
 from html.parser import HTMLParser
 base=pathlib.Path('app/src/main/assets/www/assets/cooking')
 base.mkdir(parents=True,exist_ok=True)
-data=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {COOKING_RECIPES} from './app/src/main/assets/www/cooking-data.js'; import {ingredientParts,CURRY_RANKS,recipeArt} from './app/src/main/assets/www/cooking-art.js'; console.log(JSON.stringify({rows:COOKING_RECIPES.map(r=>({...r,artUrl:recipeArt(r)})),ingredients:[...new Map(COOKING_RECIPES.flatMap(ingredientParts).map(x=>[x.key,x])).values()],ranks:CURRY_RANKS}));"],text=True))
+data=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {DONUT_BERRIES} from './app/src/main/assets/www/donut-guide.js'; import {COOKING_RECIPES} from './app/src/main/assets/www/cooking-data.js'; import {ingredientParts,CURRY_RANKS,recipeArt} from './app/src/main/assets/www/cooking-art.js'; console.log(JSON.stringify({rows:COOKING_RECIPES.map(r=>({...r,artUrl:recipeArt(r)})),ingredients:[...new Map([...COOKING_RECIPES,...DONUT_BERRIES.map(b=>({group:'donut',ingredients:b.name}))].flatMap(ingredientParts).map(x=>[x.key,x])).values()],ranks:CURRY_RANKS}));"],text=True))
 rows=data['rows']
 def fetch(url):
     req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0','Referer':urllib.parse.urljoin(url,'/')})
