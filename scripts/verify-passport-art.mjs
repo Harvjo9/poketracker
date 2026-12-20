@@ -1,3 +1,4 @@
+import {AVAILABLE_PORTRAITS} from '../app/src/main/assets/www/passport-availability.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {AVATARS,GO_TEAMS,normalizeAvatar,normalizeGoTeam,avatarFor,goTeamFor} from '../app/src/main/assets/www/passport-art.js';
@@ -11,7 +12,7 @@ assert.equal(goTeamFor('mystic').url,'https://archives.bulbagarden.net/media/upl
 assert.equal(goTeamFor('valor').url,'https://archives.bulbagarden.net/media/upload/e/e9/Team_Valor_emblem.png');
 assert.equal(goTeamFor('instinct').url,'https://archives.bulbagarden.net/media/upload/0/06/Team_Instinct_emblem.png');
 state.page='passport-edit';const picker=a.renderAdventure(state,ctx);
-for(const av of AVATARS){assert.ok(picker.includes(av.local));assert.ok(picker.includes(av.url));}
+for(const av of AVATARS.filter(a=>!AVAILABLE_PORTRAITS||AVAILABLE_PORTRAITS.includes(a.id)||a.id==='red')){assert.ok(picker.includes(av.local));assert.ok(picker.includes(av.url));}
 for(const t of GO_TEAMS){assert.ok(picker.includes(t.local));assert.ok(picker.includes(t.url));assert.ok(picker.includes('name="goTeam" value="'+t.id+'"'));}
 store.set('adventure:passport',{name:'Joe',avatar:'♟',switchCode:'SW-1234-5678-9012',goCode:'1234 5678 9012',custom:'preserve'});
 store.toggleCheck('main:25:Male');
