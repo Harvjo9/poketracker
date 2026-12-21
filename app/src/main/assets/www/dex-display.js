@@ -22,7 +22,11 @@ export function collapseAll(p,collapse){return {...p,collapsed:collapse?[...keys
 export function chooseFlavor(data,id,version){const texts=data?.species?.[id]?.flavor||{};const available=Object.keys(texts).sort((a,b)=>Number(b)-Number(a));const key=available.includes(String(version))?String(version):available[0];return {key,text:key?texts[key]:null,available};}
 export function selectedMetrics(data,form){const n=Number(form.file?.match(/^(\d+)\.png$/)?.[1]);const sid=form.speciesId,s=data?.species?.[sid];if(!s)return null;
  if(n>1025){const ref=data.forms?.[n];return ref?.species===sid?ref:null;}
+ // Game-exclusive appearances have explicit reference IDs, independent of artwork.
+ const historical={'historical-pikachu-cosplay':10085,'historical-pikachu-rock-star':10080,'historical-pikachu-belle':10081,'historical-pikachu-pop-star':10082,'historical-pikachu-phd':10083,'historical-pikachu-libre':10084,'historical-pikachu-partner':10158,'historical-eevee-partner':10159};
+ const historicalId=historical[form.item?.id];if(historicalId){const ref=data.forms?.[historicalId];return ref?.species===sid?ref:null;}
  if(form.collection==='main'||form.collection==='alpha'||form.collection==='za-alpha')return data.forms?.[s.default]||null;
+ if(form.collection==='variants'&&(n===sid||form.file==='female/'+sid+'.png'||[201,412,422,423,585,586,666,669,670,671,676,869].includes(sid)&&form.file?.startsWith(sid+'-')))return data.forms?.[s.default]||null;
  if(['vivillon','alcremie','unown','furfrou'].includes(form.collection))return data.forms?.[s.default]||null;
  return null;
 }
