@@ -11,8 +11,14 @@ export function deviceAccordion(pages,content,groups,sectionNames,escape){
   return `<section class="device-accordion"><button type="button" class="device-accordion-head" data-entry-accordion="${escape(page.id)}" aria-expanded="${open}"><span class="device-section-icon" aria-hidden="true">${escape(page.icon)}</span><b>${escape(labels[page.id]||page.title)}</b><span class="device-chevron" aria-hidden="true">${open?'▴':'▾'}</span></button>${open?`<div class="device-accordion-content">${sections.map(id=>`<section data-dex-section="${escape(id)}" class="device-inner-section">${sections.length>1?`<h4>${escape(sectionNames[id]||id)}</h4>`:''}${content[id]}</section>`).join('')||'<p class="small-note">Reference unavailable.</p>'}</div>`:''}</section>`;
  }).join('');
 }
-export function firstAbility(ref,descriptions){
- const rows=ref?.abilities||[],pick=rows.find(([,hidden])=>!hidden)||rows[0];if(!pick)return null;
- const [name,hidden]=pick,texts=descriptions?.[name]||{},latest=Object.keys(texts).sort((a,b)=>Number(b)-Number(a))[0];
- return {name,hidden:Boolean(hidden),description:latest?texts[latest]:null};
+// Keep the reference order within standard and hidden ability groups.
+export function abilityChoices(ref,descriptions){
+ return (ref?.abilities||[]).map(([name,hidden])=>{
+  const texts=descriptions?.[name]||{},latest=Object.keys(texts).sort((a,b)=>Number(b)-Number(a))[0];
+  return {name,hidden:Boolean(hidden),description:latest?texts[latest]:null};
+ }).sort((a,b)=>Number(a.hidden)-Number(b.hidden));
+}
+export function firstAbility(ref,descriptions,selectedName){
+ const choices=abilityChoices(ref,descriptions);
+ return choices.find(a=>a.name===selectedName)||choices[0]||null;
 }
