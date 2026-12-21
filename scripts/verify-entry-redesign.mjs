@@ -25,7 +25,8 @@ assert.match(css,/\.catalog-memorabilia \.check-text\{[^}]*word-break:normal/);
 const overview=app.slice(app.indexOf('const main=\x60<div class="entry-main entry-compact-main"'),app.indexOf('const previous=adjacentSpecies'));
 assert.ok(overview.indexOf("part('art')")<overview.indexOf("part('shiny')"));
 assert.ok(overview.indexOf("part('shiny')")<overview.indexOf("part('tracking')"));
-assert.ok(overview.indexOf("part('tracking')")<overview.indexOf("part('flavor')"));
-assert.ok(overview.includes('data-entry-page'));
+assert.ok(overview.indexOf("part('flavor')")<overview.indexOf("part('tracking')"));
+assert.ok(overview.includes('deviceAccordion(pages,content,state.detailGroups'));
 for(const token of ['data-catalog-category','data-catalog-expand','categoryPrefs(p.expanded)','data-association-form','collection-note:','data-entry-step','data-entry-layout','poketrack_entry_layout_v1','poketrack_viewer_shiny_v1','saveShinyPreference','data-detail-group','renderDexSections(content,active.sections)','data-entry-page="overview"','quickOwnership(mon.id,slots(mon.id)','entryLayout===\'sections\'?renderDexSections(content)'])assert.ok(app.includes(token),token);
 console.log('Entry redesign verified: bounded navigation, visibility/order, preserved quick ownership keys, independent shiny/Alpha tracking, persisted category preferences, full-width note row and dedicated subpage wiring.');
+
