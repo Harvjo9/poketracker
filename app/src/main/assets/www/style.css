@@ -59,3 +59,5 @@
 .distribution-filters{margin-top:.5rem;}
 
 .distribution-entry{display:block;min-width:0}.distribution-detail{padding:.75rem 1rem;background:var(--theme-surface,#fff);border-bottom:1px solid var(--theme-line,#ddd);overflow-wrap:anywhere}.distribution-detail h3{font-size:1rem;margin:0 0 .5rem}.distribution-detail .record-meta{display:block;margin:.3rem 0}.distribution-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}.distribution-actions a{text-decoration:none;}
+
+.event-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.event-fields div{min-width:0;border:1px solid var(--theme-line,#ccc);padding:7px;border-radius:6px}.event-fields dt{font-size:.74rem;color:var(--theme-muted);font-weight:600}.event-fields dd{margin:3px 0 0;font-size:.86rem;overflow-wrap:anywhere}.event-detail-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.event-detail-actions .toggle-row{flex:1;min-width:100px}.trainer-trade-entry .trade-count{min-width:46px;padding:5px}.distribution-filters button[aria-pressed=true]{border-color:var(--theme-secondary);font-weight:bold}
