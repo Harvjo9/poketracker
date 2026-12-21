@@ -139,3 +139,7 @@
 @media(max-width:360px){.entry-device-sheet.dex-style-scope{padding-inline:7px}.entry-device-sheet .entry-compact-main .viewer-stage{height:178px}.entry-device-sheet .entry-compact-main .viewer-stage.viewer-with-type-corner{height:210px}.entry-device-sheet .device-ownership-row{gap:3px}.measurement-values strong{font-size:12px!important}.measurement-values span{font-size:10px}}
 
 .entry-device-sheet .entry-compact-main [data-base-title] h3{display:none}
+
+/* A compact native picker works with both device palettes and Android accessibility. */
+.device-ability-select{display:block;width:100%;min-width:0;min-height:36px;border:1px solid var(--theme-line);border-radius:5px;padding:4px 3px;color:var(--theme-ink);background:var(--theme-surface);font-size:12px;font-weight:700;line-height:1.2}
+.device-ability-select:focus-visible{outline:2px solid var(--theme-secondary);outline-offset:2px}
