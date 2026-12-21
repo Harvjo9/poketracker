@@ -567,7 +567,7 @@ root.addEventListener('error',event=>{
  picture.dataset.artFallback=next.remaining;
  if(next.next){picture.src=next.next;return;}
  picture.dataset.artFailed='1';picture.style.display='none';
- const fallback=picture.nextElementSibling;if(fallback)fallback.style.display='grid';
+ const fallback=picture.nextElementSibling;if(fallback){fallback.hidden=false;fallback.style.display='grid';}
 },true);
 // Recovery is limited to failed images: do not rebuild a page and lose in-progress input.
 window.addEventListener('online',()=>{
