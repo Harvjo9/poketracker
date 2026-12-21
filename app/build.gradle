@@ -15,8 +15,8 @@ android {
         applicationId 'app.poketrack.livingdex'
         minSdk 26
         targetSdk 34
-        versionCode 51
-        versionName '0.17.1-dev'
+        versionCode 52
+        versionName '0.18.0-dev'
     }
     signingConfigs {
         if (hasReleaseSigning) {
