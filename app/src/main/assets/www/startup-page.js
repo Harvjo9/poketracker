@@ -2,7 +2,7 @@
 export const STARTUP_KEY='poketrack_startup_page_v1';
 export const LAST_PAGE_KEY='poketrack_last_main_page_v1';
 export const STARTUP_OPTIONS=[
- ['home','Home (default)'],['dex','Pokédex'],['passport','Trainer Passport'],['collections','Collections'],['last','Last visited page']
+ ['home','Home (default)'],['dex','Pokédex'],['passport','Trainer Passport'],['collections','Collections'],['resources','Trainer Resources'],['last','Last visited page']
 ];
 const MAIN_PAGES=new Set(['home','dex','passport','collections','resources']);
 const getStorage=()=>{try{return globalThis.localStorage;}catch{return null;}};
@@ -23,8 +23,8 @@ export function startupTarget(choice,storage=getStorage()){
 // Resume the last safe main area rather than a stale edit dialog, Pokémon,
 // filter, or subpage. Settings must not replace the destination while editing it.
 export function mainPageFor(view,adventurePage){
- if(view==='settings')return null;
- if(view==='adventure')return ['hub','guide','league','profile','credits'].includes(adventurePage)?'resources':'passport';
+ if(['settings','about'].includes(view))return null;
+ if(view==='adventure')return ['hub','guide','league','profile','credits'].includes(adventurePage)||String(adventurePage).startsWith('cooking')||String(adventurePage).startsWith('item-')?'resources':'passport';
  if(view==='teams')return 'passport';
  if(view==='collection')return 'collections';
  if(['discovery','completion','favorites','team-builder','smart-search','randomizer'].includes(view))return 'resources';
