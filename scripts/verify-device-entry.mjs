@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {deviceAccordion,firstAbility,panelKey,panelOpen,orderedDevicePages} from '../app/src/main/assets/www/device-entry.js';
+import {deviceAccordion,abilityChoices,firstAbility,panelKey,panelOpen,orderedDevicePages} from '../app/src/main/assets/www/device-entry.js';
 import {entryPages} from '../app/src/main/assets/www/entry-pages.js';
 import {preset} from '../app/src/main/assets/www/dex-display.js';
 const groups=new Set(),pages=entryPages(preset('collector')),content={stats:'<p>Base stats</p>',evolution:'<p>Evolution reference</p>',moves:'<select>Moves reference</select>',overview:'<p>Ownership collection</p>',special:'<p>Specific collections</p>',matchups:'<p>Matchup details</p>',abilities:'<p>Ability description</p>'};
@@ -17,10 +17,18 @@ groups.delete(panelKey('moves'));assert.ok(!deviceAccordion(pages,content,groups
 assert.equal(deviceAccordion(entryPages(preset('classic')),content,groups,{},String),'');
 assert.deepEqual(firstAbility({abilities:[['chlorophyll',true],['overgrow',false]]},{overgrow:{1:'First',20:'Latest'}}),{name:'overgrow',hidden:false,description:'Latest'});
 assert.equal(firstAbility(null,{}),null);
+const multi={abilities:[['hidden-power',true],['standard-one',false],['standard-two',false]]};
+const descriptions={'hidden-power':{1:'Older',20:'Hidden description'},'standard-one':{20:'First standard'},'standard-two':{20:'Second standard'}};
+assert.deepEqual(abilityChoices(multi,descriptions).map(x=>x.name),['standard-one','standard-two','hidden-power']);
+assert.equal(firstAbility(multi,descriptions,'hidden-power').description,'Hidden description');
+assert.equal(firstAbility(multi,descriptions,'standard-two').hidden,false);
+assert.equal(firstAbility(multi,descriptions,'not-available').name,'standard-one');
+assert.deepEqual(abilityChoices(null,{}),[]);
+assert.equal(abilityChoices({abilities:[['only',false]]},{}).length,1);
 const www=new URL('../app/src/main/assets/www/',import.meta.url);
 const app=fs.readFileSync(new URL('app.js',www),'utf8'),css=fs.readFileSync(new URL('dex-styles.css',www),'utf8');
 const main=app.slice(app.indexOf('const main=`<div class="entry-main entry-compact-main"'),app.indexOf('const previous=adjacentSpecies'));
-for(const [a,b] of [["part('art')","part('flavor')"],["part('flavor')","part('shiny')"],["part('tracking')",'measurementPanel(selected)'],['measurementPanel(selected)','abilityPreview(ref)'],['abilityPreview(ref)','deviceAccordion(pages']])assert.ok(main.indexOf(a)<main.indexOf(b),a+' before '+b);
+for(const [a,b] of [["part('art')","part('flavor')"],["part('flavor')","part('shiny')"],["part('tracking')",'measurementPanel(selected)'],['measurementPanel(selected)','abilityPreview(ref,selected.id)'],['abilityPreview(ref,selected.id)','deviceAccordion(pages']])assert.ok(main.indexOf(a)<main.indexOf(b),a+' before '+b);
 assert.ok(app.includes('data-entry-step="-1"')&&app.includes('device-footer')&&app.includes('data-entry-step="1"'));
 assert.ok(app.includes('data-dex-style-choice="${dexStyle===\'scanner\'?\'retro\':\'scanner\'}"'));
 assert.ok(app.includes('panelOpen(state.detailGroups,\'moves\')')&&app.includes('panelOpen(state.detailGroups,\'collections\')'));
