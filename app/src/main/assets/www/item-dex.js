@@ -24,8 +24,15 @@ export function itemCategory(i){
  return 'other';
 }
 const supplements=DONUT_BERRIES.filter(b=>b.hyper).map(b=>({id:itemSlug(b.name),name:b.name,category:'berry',categoryName:'Hyperspace Berries',texts:{'mega-dimension':'Hyperspace berry used in Ansha’s donuts. Flavor values: '+DONUT_FLAVORS.map((f,i)=>f+' '+b.flavors[i]).join(', ')+'.'},effect:'Base level boost +'+b.level+'; '+b.calories+' calories per berry.',locations:{},generations:[9],machines:{},art:false,berry:true}));
-export function itemCatalog(data){if(!data?.items)return [];const catalog=new Map(data.items.map(r=>[r.id,r]));for(const b of supplements)if(!catalog.has(b.id))catalog.set(b.id,b);return [...catalog.values()].sort((a,b)=>a.name.localeCompare(b.name));}
-export function findItem(data,value){const key=itemSlug(value);return itemCatalog(data).find(i=>i.id===key||itemSlug(i.name)===key);}
+// Hisui crafting ingredients omitted by the upstream item catalog. Derived from the existing recipe reference.
+for(const part of new Map(COOKING_RECIPES.filter(r=>r.group==='cake').flatMap(ingredientParts).map(x=>[x.itemKey,x])).values()){
+ supplements.push({id:part.itemKey,name:part.name,category:'crafting',categoryName:'Hisui crafting ingredients',texts:{'legends-arceus':'Crafting ingredient used in Hisui food recipes.'},locations:{},generations:[8],machines:{},effect:'Used for lure cake crafting.',art:false,cookingArt:'./assets/cooking/ingredient-'+part.key+'.png'});
+}
+// The bundled reference catalog is immutable for the lifetime of the loaded dataset.
+const catalogCache=new WeakMap();
+function indexedCatalog(data){if(!data?.items)return {rows:[],byKey:new Map()};if(catalogCache.has(data))return catalogCache.get(data);const catalog=new Map(data.items.map(r=>[r.id,r]));for(const b of supplements)if(!catalog.has(b.id))catalog.set(b.id,b);const rows=[...catalog.values()].sort((a,b)=>a.name.localeCompare(b.name)),byKey=new Map();for(const i of rows){for(const key of [i.id,itemSlug(i.name)])if(!byKey.has(key))byKey.set(key,i);}const indexed={rows,byKey};catalogCache.set(data,indexed);return indexed;}
+export function itemCatalog(data){return indexedCatalog(data).rows.slice();}
+export function findItem(data,value){return indexedCatalog(data).byKey.get(itemSlug(value));}
 const itemGames=i=>[...new Set([...Object.keys(i.texts||{}),...Object.keys(i.locations||{}),...Object.keys(i.machines||{})])];
 export const itemRecord=id=>get('itemdex:'+id,{favorite:false,owned:{}});
 const save=(id,r)=>set('itemdex:'+id,r);
@@ -35,7 +42,7 @@ const btn=(a,t,v='')=>'<button type="button" class="outline-btn" data-adv-action
 const option=(v,l,c)=>'<option value="'+h(v)+'" '+(v===c?'selected':'')+'>'+h(l)+'</option>';
 const label=(data,g)=>data?.games?.[g]||human(g);
 const catLabel=c=>categories.find(x=>x[0]===c)?.[1]||'Other items';
-function art(i){const berry=DONUT_BERRIES.some(b=>itemSlug(b.name)===i.id);const local=i.art?'./assets/item-dex/'+i.id+'.png':berry?'./assets/cooking/ingredient-donut-'+ingredientKey(i.name)+'.png':'./assets/item-dex/'+i.id+'.png';return '<span class="item-dex-art"><img src="'+h(local)+'" alt="" data-adv-art loading="lazy" data-adv-art-alt="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/'+h(i.id)+'.png"><span hidden aria-label="Artwork unavailable">'+(categories.find(x=>x[0]===itemCategory(i))?.[2]||'◇')+'</span></span>';}
+function art(i){const berry=DONUT_BERRIES.some(b=>itemSlug(b.name)===i.id);const local=i.cookingArt|| (i.art?'./assets/item-dex/'+i.id+'.png':berry?'./assets/cooking/ingredient-donut-'+ingredientKey(i.name)+'.png':'./assets/item-dex/'+i.id+'.png');return '<span class="item-dex-art"><img src="'+h(local)+'" alt="" data-adv-art loading="lazy" data-adv-art-alt="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/'+h(i.id)+'.png"><span hidden aria-label="Artwork unavailable">'+(categories.find(x=>x[0]===itemCategory(i))?.[2]||'◇')+'</span></span>';}
 const recipesFor=i=>COOKING_RECIPES.filter(r=>ingredientParts(r).some(p=>itemSlug(p.name)===i.id||itemSlug(p.name)===itemSlug(i.name)));
 export function evolutionUses(i,ency){const results=[];const key=itemSlug(i.name);for(const [id,s] of Object.entries(ency?.species||{}))for(const e of s.evolution||[]){if((e.conditions||[]).some(c=>/^(use|hold) item:/i.test(c)&&[i.id,key].includes(itemSlug(c.split(':').slice(1).join(':').trim())))){results.push({id:Number(id),parent:s.parent,game:e.game,condition:e.conditions.join(' · '),method:e.method});}}return results;}
 function list(s,ctx){
