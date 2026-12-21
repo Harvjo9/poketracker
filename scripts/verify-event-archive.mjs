@@ -1,0 +1,58 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const www=process.cwd()+'/app/src/main/assets/www/';
+const {HISTORICAL_DISTRIBUTIONS}=await import(pathToFileURL(www+'historical-events.js'));
+const {EVENT_DISTRIBUTIONS,WORLDS_DISTRIBUTIONS,distributionTypeMatches}=await import(pathToFileURL(www+'distributions.js'));
+const {COLLECTIONS}=await import(pathToFileURL(www+'data.js'));
+const {recordMatches}=await import(pathToFileURL(www+'special-records.js'));
+const {collectionRecordKey}=await import(pathToFileURL(www+'collection-eligibility.js'));
+const all=[...EVENT_DISTRIBUTIONS,...WORLDS_DISTRIBUTIONS];
+assert.equal(HISTORICAL_DISTRIBUTIONS.length,2610);
+assert.equal(new Set(all.map(r=>r.id)).size,all.length);
+assert.deepEqual([...new Set(HISTORICAL_DISTRIBUTIONS.map(r=>r.generation))].sort(),[1,2,3,4,5,6,7,8,9]);
+for(const r of HISTORICAL_DISTRIBUTIONS){
+ assert.ok(Number.isInteger(r.speciesId)&&r.speciesId>=1&&r.speciesId<=1025);
+ assert.ok(r.sourceUrl.startsWith('https://github.com/projectpokemon/EventsGallery/blob/f1f3095183ee54dca63216164adb1f278714ec55/Released/'));
+ assert.ok(r.id.startsWith('archive-')&&r.archiveDerived);
+ assert.ok(!/\bItem\b|Color Statues|Clothing/i.test(r.name));
+}
+const event=COLLECTIONS.find(x=>x.id==='events'),worlds=COLLECTIONS.find(x=>x.id==='worlds');
+assert.equal(event.items.length,2608);assert.equal(worlds.items.length,17);
+for(const [id,coll] of [['2023-sv-mew',event],['worlds-2022-victini',worlds],['2024-sv-dot-quaxly',event],['worlds-2026-greninja',worlds]]){
+ assert.ok(coll.items.some(x=>x.id===id));assert.equal(collectionRecordKey(coll.id,id),'coll:'+coll.id+':'+id);
+}
+const item=event.items.find(x=>x.archiveDerived&&x.generation===1&&x.speciesId===151);
+assert.ok(recordMatches(item,'mew','All','1'));
+assert.ok(distributionTypeMatches(item,'Mythical'));assert.ok(!distributionTypeMatches(item,'World Championships'));
+assert.ok(HISTORICAL_DISTRIBUTIONS.some(x=>distributionTypeMatches(x,'Pokémon HOME')));
+assert.ok(HISTORICAL_DISTRIBUTIONS.some(x=>distributionTypeMatches(x,'World Championships')));
+const listeners=new Map(),mem=new Map(),scroll={scrollTop:310,scrollTo(x,y){this.scrollTop=y}},sheet={scrollTop:0,scrollTo(x,y){this.scrollTop=y}};
+const root={innerHTML:'',addEventListener:(type,fn)=>listeners.set(type,fn),querySelectorAll:()=>[],querySelector:s=>s==='.detail-sheet'?sheet:null};
+globalThis.window=globalThis;window.addEventListener=()=>{};globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+globalThis.document={getElementById:()=>root,documentElement:{dataset:{},style:{setProperty(){}}},body:{classList:{toggle(){}}},querySelector:s=>s==='.scroll-body'?scroll:null,addEventListener(){}};
+globalThis.fetch=async p=>{const raw=await fs.readFile(www+p.replace(/^\.\//,''),'utf8');return{ok:true,text:async()=>raw,json:async()=>JSON.parse(raw)}};
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.19.0-dev');i++)await new Promise(r=>setTimeout(r,30));
+assert.match(root.innerHTML,/v0\.19\.0-dev/);
+const target=(dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};return t;};
+const click=async dataset=>listeners.get('click')({target:target(dataset)});
+const change=async(dataset,value)=>listeners.get('change')({target:target(dataset,value)});
+await click({collection:'events'});assert.match(root.innerHTML,/Event Dex/);
+assert.match(root.innerHTML,/data-record-filter="year"/);
+assert.match(root.innerHTML,/data-record-filter="type"/);
+await change({recordFilter:'generation'},'1');
+await change({recordFilter:'type'},'Mythical');
+assert.ok(root.innerHTML.includes(item.id));
+await click({collectionEntry:item.id});
+assert.match(root.innerHTML,/Distribution details/);
+assert.match(root.innerHTML,/Source record/);
+assert.match(root.innerHTML,/Archive-derived metadata/);
+await click({check:'coll:events:'+item.id});
+const records=JSON.parse(mem.get('pldt_v01_entries'));
+assert.equal(records['check:coll:events:'+item.id].value,true);
+assert.ok(!records['check:main:151:First']);
+assert.ok(!records['check:coll:shiny:151']);
+await click({mon:'151'});window.PokeTrackBack();assert.ok(root.innerHTML.includes(item.id));
+assert.match(root.innerHTML,/Distribution details/);
+console.log('Historical event catalog and actual event filter/accordion/ownership/back tests passed.');
+process.exit(0);

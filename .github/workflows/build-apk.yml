@@ -2,7 +2,7 @@ name: Build Poké Track APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.18.2-device-overview]
+    branches: [main, dev/v0.19.0-event-dex]
 permissions:
   contents: read
   actions: read
@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in app/src/main/assets/www/{app,item-dex,donut-guide,cooking-effects,cooking-art,passport-availability,type-art,cooking,cooking-data,sandwich-recipes,sleep-recipes,passport-art,art-recovery,startup-page,data,store,sync,config,entry-art,distributions,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui,pokemon-reference,form-reference,form-art-index,form-viewer,dex-display,sync-pages,special-records,discovery,discovery-ui,collection-eligibility,collection-expansion,entry-pages,team-builder,team-ui,completion,completion-ui,linked-forms,adventure-rosters,go-medals,go-medal-art,adventure-data,adventure}.js; do
+          for file in app/src/main/assets/www/{app,item-dex,donut-guide,cooking-effects,cooking-art,passport-availability,type-art,cooking,cooking-data,sandwich-recipes,sleep-recipes,passport-art,art-recovery,startup-page,data,store,sync,config,entry-art,distributions,historical-events,forms-catalog,shiny-forms,shiny-art,home-game-dex,magic-link,terastal,game-pools,game-smart,smart-ui,pokemon-reference,form-reference,form-art-index,form-viewer,dex-display,sync-pages,special-records,discovery,discovery-ui,collection-eligibility,collection-expansion,entry-pages,team-builder,team-ui,completion,completion-ui,linked-forms,adventure-rosters,go-medals,go-medal-art,adventure-data,adventure}.js; do
             node --input-type=module --check < "$file"
           done
       - name: Verify Pokédex and form catalog requirements
@@ -113,6 +113,8 @@ jobs:
         run: |
           node scripts/verify-device-entry.mjs
           node scripts/verify-device-render.mjs
+      - name: Verify historical event catalog, filters and ownership
+        run: node scripts/verify-event-archive.mjs
       - name: Check stable signing setup
         id: signing
         shell: bash
@@ -183,13 +185,13 @@ jobs:
           print("Certificate continuity, application ID and version upgrade verified.")
           PY
       - name: Prepare clearly named signed APK
-        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.18.2-dev-SIGNED.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.19.0-dev-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Poke-Track-v0.18.2-dev-SIGNED
-          path: Poke-Track-v0.18.2-dev-SIGNED.apk
+          name: Poke-Track-v0.19.0-dev-SIGNED
+          path: Poke-Track-v0.19.0-dev-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key

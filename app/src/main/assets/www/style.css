@@ -53,3 +53,9 @@
 @media(min-width:650px){.region-select{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 .about-sources{padding-inline-start:1.25rem;line-height:1.6}.about-sources li{margin-block:.65rem}.about-sources a{overflow-wrap:anywhere}
+
+/* Historical distribution sources: compact, separate from the checkbox. */
+.archive-source{font-size:.75rem;align-self:center;color:var(--accent,#477cbd);text-decoration:underline;max-width:5em;text-align:center;}
+.distribution-filters{margin-top:.5rem;}
+
+.distribution-entry{display:block;min-width:0}.distribution-detail{padding:.75rem 1rem;background:var(--theme-surface,#fff);border-bottom:1px solid var(--theme-line,#ddd);overflow-wrap:anywhere}.distribution-detail h3{font-size:1rem;margin:0 0 .5rem}.distribution-detail .record-meta{display:block;margin:.3rem 0}.distribution-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}.distribution-actions a{text-decoration:none;}
