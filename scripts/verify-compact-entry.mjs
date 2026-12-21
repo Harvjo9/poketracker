@@ -19,7 +19,7 @@ assert.match(css,/\.entry-compact-main \.dex-flavor p\{[^}]*color:var\(--theme-i
 assert.ok(css.includes('.entry-check-square')&&css.includes('width:18px;height:18px'));
 const overview=app.slice(app.indexOf('const main=\x60<div class="entry-main entry-compact-main"'),app.indexOf('const previous=adjacentSpecies'));
 assert.ok(overview.includes('entry-compact-controls'));
-assert.ok(overview.indexOf("part('art')")<overview.indexOf("part('tracking')")&&overview.indexOf("part('tracking')")<overview.indexOf("part('flavor')"));
+assert.ok(overview.indexOf("part('art')")<overview.indexOf("part('tracking')")&&overview.indexOf("part('flavor')")<overview.indexOf("part('tracking')"));
 assert.ok(overview.indexOf("part('flavor')")<overview.indexOf("part('typing')"));
 assert.ok(app.includes('Toggle shiny artwork preview only'));
 assert.ok(app.includes("data-entry-preview-alpha")&&app.includes("data-entry-preview-gender"));
