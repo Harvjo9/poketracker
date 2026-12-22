@@ -3,6 +3,8 @@
 const SV='https://bulbapedia.bulbagarden.net/wiki/List_of_event_Pok%C3%A9mon_distributions_(Scarlet_and_Violet)';
 const SWSH='https://bulbapedia.bulbagarden.net/wiki/List_of_event_Pok%C3%A9mon_distributions_(Sword_and_Shield)';
 const reviewed={
+ 'archive-b776f89da94b83b17937':{ot:'Roy (varies by language)',trainerId:'230512',level:5,region:'Worldwide',startDate:'2024-07-24',endDate:'2025-01-31',method:'Password Mystery Gift',ability:'Blaze',moves:['Tackle','Ember'],ribbons:['Classic Ribbon','Partner Ribbon'],metadataSource:SV},
+
  'worlds-2022-victini':{ball:'Cherish Ball',specimenSource:'https://projectpokemon.org/home/files/file/4805-world-championships-2022-victory-victini/',ot:'Victory (varies by language)',trainerId:'220818',level:50,startDate:'2022-08-18',endDate:'2022-08-22',region:'Worldwide',heldItem:'Starf Berry',ability:'Victory Star',metadataSource:SWSH},
  'worlds-2022-sinistea':{ball:'Cherish Ball',specimenSource:'https://projectpokemon.org/home/files/file/4807-world-championships-2022-wcs22-sinistea/',ot:'WCS22',trainerId:'220818',level:50,form:'Antique',region:'United Kingdom',startDate:'2022-08-18',endDate:'2022-08-21',method:'Local communication',heldItem:'Moomoo Milk',ability:'Cursed Body',moves:['Memento','Metronome','Aromatherapy','Celebrate'],ribbons:['Event Ribbon'],metadataSource:SWSH},
  'worlds-2023-gastrodon':{ball:'Cherish Ball',specimenSource:'https://projectpokemon.org/home/files/file/5193-wc-0506-eduardo-gastrodon-east-sea/',ot:'Eduardo',trainerId:'230811',level:50,form:'East Sea',region:'Worldwide',shiny:false,startDate:'2023-08-10',endDate:'2023-08-14',heldItem:'Leftovers',ability:'Storm Drain',moves:['Earth Power','Icy Wind','Yawn','Protect'],ribbons:['Battle Champion Ribbon'],metadataSource:SV},
@@ -48,7 +50,7 @@ export function eventFields(item){
 export function groupTrainerTrades(rows){
  const groups=new Map();
  for(const row of rows){
-  const known=row.speciesId&&row.nickname&&row.requested&&row.location&&row.generation;
+  const known=row.speciesId&&(row.nickname||row.ot)&&row.requested&&row.location&&row.generation;
   const signature=known?JSON.stringify(Object.entries(row).filter(([k])=>!['id','game','sourceUrl'].includes(k)).sort(([a],[b])=>a.localeCompare(b))):row.id;
   if(!groups.has(signature))groups.set(signature,{...row,tradeVersions:[]});
   groups.get(signature).tradeVersions.push(row);
