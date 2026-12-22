@@ -6,7 +6,7 @@ const css=await readFile(new URL('theme.css',root),'utf8');
 const layoutCss=await readFile(new URL('adventure.css',root),'utf8');
 const source=app.slice(app.indexOf('function home(){'),app.indexOf('function dex(){'));
 let progress={done:0,total:1025,slotsOwned:0,pct:0};
-const records={'adventure:run:one':{value:{earned:['one','two'],certificate:{}}}};
+const records={'adventure:run:one':{value:{earned:['one','two','three'],certificate:{}}},'adventure:lifetime:Kanto|Red':{value:{earned:['one','two'],certificate:{}}},'adventure:lifetime-migrated-v1':{value:true}};
 const storage=new Map();globalThis.localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v))};
 const {home,resourcesPage,rememberResourceGroups}=new Function('dexProgress','fmt','MAX_DEX','getRecords',source+'\nreturn {home,resourcesPage,rememberResourceGroups};')(()=>progress,n=>Number(n).toLocaleString('en-US'),1025,()=>records);
 for(const [done,pct] of [[0,0],[205,20],[1025,100]]){
@@ -15,7 +15,7 @@ for(const [done,pct] of [[0,0],[205,20],[1025,100]]){
  assert.ok(html.includes('featured-dex-art'));assert.ok(html.includes('<svg'));
  assert.ok(html.includes(done.toLocaleString('en-US')+' / 1,025 complete'));
  assert.ok(html.includes('aria-valuenow="'+pct+'"'));assert.ok(html.includes('width:'+pct+'%'));
- assert.ok(html.includes('2 milestones · 1 adventures · 1 championships'));
+ assert.ok(html.includes('2 lifetime milestones · 1 adventures · 1 championships'));
 }
 const resources=resourcesPage();
 for(const id of ['collections','completion','guide','league','discovery','team-builder','randomizer','smart-search','favorites','cooking'])assert.ok(resources.includes('data-go="'+id+'"'),id);
