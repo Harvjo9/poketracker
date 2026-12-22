@@ -94,8 +94,8 @@ console.log('Adventure guide passed: '+count+' region/game contexts; version-spe
 
 // Deleting a named playthrough is isolated and requires confirmation; backups and sync preserve deletion.
 s.region='Kanto';s.game='FireRed';s.page='passport';s.runId='first';
-assert.ok(a.renderAdventure(s,ctx).includes('data-adv-action="delete-run" data-value="first"'));
-s.page='badges';assert.ok(a.renderAdventure(s,ctx).includes('Delete playthrough'));
+assert.ok(a.renderAdventure(s,ctx).includes('My Playthroughs'));assert.ok(!a.renderAdventure(s,ctx).includes('data-adv-action="delete-run"'));a.adventureAction(s,'playthroughs','',ctx);assert.ok(a.renderAdventure(s,ctx).includes('First victory'));a.adventureAction(s,'run-options','first',ctx);assert.ok(a.renderAdventure(s,ctx).includes('data-adv-action="delete-run" data-value="first"'));
+s.page='badges';assert.ok(a.renderAdventure(s,ctx).includes('data-adv-action="run-options"'));assert.ok(!a.renderAdventure(s,ctx).includes('Delete playthrough'));
 let confirmation='';globalThis.confirm=message=>{confirmation=message;return false;};
 const beforeDelete=store.exportBackup();
 a.adventureAction(s,'delete-run','first',ctx);assert.equal(a.runs().length,2);assert.ok(confirmation.includes('First victory')&&confirmation.includes('championship certificate'));
@@ -106,6 +106,19 @@ assert.ok(store.checked('main:6:Male')&&store.checked('coll:shiny:6'));assert.eq
 s.page='hall';assert.ok(!a.renderAdventure(s,ctx).includes('First victory'));
 assert.equal(store.mergeRecords(beforeDelete.records),false);assert.equal(a.runs().length,1);
 const afterDelete=store.exportBackup();store.importBackup(afterDelete);assert.equal(a.runs().length,1);
-s.page='badges';a.adventureAction(s,'delete-run','second',ctx);assert.equal(a.runs().length,0);assert.equal(s.runId,'');assert.ok(a.renderAdventure(s,ctx).includes('No saved playthrough yet.'));assert.ok(!a.renderAdventure(s,ctx).includes('Delete playthrough'));
+s.page='badges';a.adventureAction(s,'delete-run','second',ctx);assert.equal(a.runs().length,0);assert.equal(s.runId,'');assert.ok(a.renderAdventure(s,ctx).includes('No playthroughs match.'));assert.ok(!a.renderAdventure(s,ctx).includes('Delete playthrough'));
 assert.equal(a.deleteRun('nonexistent'),false);
 console.log('Playthrough cancellation, deletion, selection fallback, Hall of Fame, backup/sync tombstone and unrelated data verified.');
+const many=Array.from({length:45},(_,i)=>({...a.newRun('Kanto','FireRed','Run '+i,'test-'+i),...(i===3?{archived:true}:{}),...(i===7?{completedAt:'2026-12-20'}:{})}));
+for(const r of many)a.saveRun(r);
+s.page='playthroughs';s.runStatus='All';s.runShown=30;
+let history=a.renderAdventure(s,ctx);assert.equal((history.match(/class="adv-run-card run-history-card"/g)||[]).length,30);assert.ok(!history.includes('data-adv-action="delete-run"'));
+a.adventureAction(s,'run-more','',ctx);assert.equal((a.renderAdventure(s,ctx).match(/class="adv-run-card run-history-card"/g)||[]).length,44);
+s.runQuery='Run 7';assert.match(a.renderAdventure(s,ctx),/Run 7/);s.runQuery='';
+a.adventureAction(s,'run-status','Archived',ctx);assert.match(a.renderAdventure(s,ctx),/Run 3/);
+a.adventureAction(s,'run-options','test-3',ctx);assert.match(a.renderAdventure(s,ctx),/Restore from archive/);
+a.adventureAction(s,'run-archive','test-3',ctx);assert.equal(a.runStatus(a.runs().find(r=>r.id==='test-3')),'Active');
+a.adventureAction(s,'run-archive','test-3',ctx);assert.equal(a.runStatus(a.runs().find(r=>r.id==='test-3')),'Archived');
+const owned=store.exportBackup();store.importBackup(owned);assert.equal(a.runStatus(a.runs().find(r=>r.id==='test-3')),'Archived');
+assert.ok(store.checked('main:6:Male')&&store.checked('coll:shiny:6'));
+console.log('45-run history pagination, search, filter, options, archive/restore and backup preservation verified.');
