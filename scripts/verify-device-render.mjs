@@ -5,8 +5,8 @@ const root={innerHTML:'',addEventListener:(type,fn)=>listeners.set(type,fn),quer
 globalThis.window=globalThis;window.addEventListener=()=>{};globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
 globalThis.document={getElementById:()=>root,documentElement:{dataset:{},style:{setProperty(){}}},body:{classList:{toggle(){}}},querySelector:s=>s==='.scroll-body'?scroll:null,addEventListener(){}};
 globalThis.fetch=async p=>{const raw=await fs.readFile(www+p.replace(/^\.\//,''),'utf8');return {ok:true,text:async()=>raw,json:async()=>JSON.parse(raw)}};
-await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.21.0-dev');i++)await new Promise(r=>setTimeout(r,30));
-assert.match(root.innerHTML,/v0\.21\.0-dev/);
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.21.1-dev');i++)await new Promise(r=>setTimeout(r,30));
+assert.match(root.innerHTML,/v0\.21\.1-dev/);
 const click=async dataset=>{const t={dataset,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};await listeners.get('click')({target:t});};
 await click({mon:'25'});assert.match(root.innerHTML,/entry-device-sheet/);assert.match(root.innerHTML,/Pikachu/);assert.match(root.innerHTML,/0\.4 m/);assert.match(root.innerHTML,/6 kg/);assert.match(root.innerHTML,/Static/);assert.match(root.innerHTML,/device-accordion-head/);
 const change=async (dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k)};await listeners.get('change')({target:t});};
@@ -41,6 +41,13 @@ await click({catalogHide:'shiny-forms'});assert.doesNotMatch(root.innerHTML,/dat
 const toggle={dataset:{catalogShowHidden:''},checked:true,hasAttribute:k=>k==='data-catalog-show-hidden'};
 await listeners.get('change')({target:toggle});assert.match(root.innerHTML,/data-collection="shiny-forms"/);
 await click({catalogHide:'shiny-forms'});
+await click({discAction:'tab',value:'families'});for(let i=0;i<100&&!root.innerHTML.includes('Evolution families');i++)await new Promise(r=>setTimeout(r,30));assert.match(root.innerHTML,/Evolution families/);assert.match(root.innerHTML,/wide-branches/);
+assert.equal((root.innerHTML.match(/class="disc-evo-method"/g)||[]).length,8);
+assert.equal((root.innerHTML.match(/class="disc-evo-node /g)||[]).length,9);
+assert.doesNotMatch(root.innerHTML,/<details class="disc-evo-method" open/);
+await click({discAction:'open-form',value:'470'});assert.match(root.innerHTML,/entry-device-sheet/);
+window.PokeTrackBack();assert.match(root.innerHTML,/wide-branches/);
+await click({discAction:'pick-form',picker:'family',value:'13'});assert.equal((root.innerHTML.match(/class="disc-evo-node /g)||[]).length,3);
 console.log('Actual app render and click handlers passed: reference measurements, ability, accordion expand/collapse, collections, style switch, independent shiny checkbox/preview, next and back.');
 process.exit(0)
 
