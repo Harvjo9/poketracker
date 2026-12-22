@@ -9,7 +9,7 @@ export const TEMPLATE_PREFIX='team-template:';
 export const STAT_KEYS=['HP','Atk','Def','SpA','SpD','Spe'];
 export const NATURES=['Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax','Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash','Calm','Gentle','Sassy','Careful','Quirky'];
 export const PURPOSES=['Story','Champion','Singles','Doubles','Nuzlocke','Monotype','Shiny only','Alpha only','Dream team','Custom'];
-export const ROLES=['','Lead','Physical attacker','Special attacker','Mixed attacker','Tank','Support','Sweeper','Wall','Revenge killer'];
+export const ROLES=['','Lead','Physical attacker','Special attacker','Mixed attacker','Tank','Support','Sweeper','Wall','Revenge killer','Physical Sweeper','Special Sweeper','Physical Wall','Special Wall','Hazard Setter','Hazard Removal','Pivot','Setup Sweeper','Trick Room Setter','Weather Setter','Disruptor','Doubles Support'];
 export const STATUS=['Planning','Playing','Completed','Archived'];
 export const TRAINING=['Level','Moves','Ability','Held item','Stat training'];
 export const GAMES=[{id:'national',label:'National Dex · unrestricted planning',generation:9,ids:Array.from({length:1025},(_,i)=>i+1)},...GAME_OPTIONS.filter(g=>g.kind!=='home').map(g=>{const home=GAME_OPTIONS.find(x=>x.id==='home:hisui');return {...g,ids:g.id==='game:legends-arceus'&&home?home.ids:g.id.includes('lets-go')?[...Array.from({length:151},(_,i)=>i+1),808,809]:/brilliant-diamond|shining-pearl/.test(g.id)?Array.from({length:493},(_,i)=>i+1):g.ids};})];
