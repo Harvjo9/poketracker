@@ -49,7 +49,7 @@ export function entryArtSources(collection,item){
   }
   return [];
  }
- const primary=EXACT_FORM_IMAGES[coll+'|'+id];
+ const primary=EXACT_FORM_IMAGES[coll+'|'+id]||EXACT_FORM_IMAGES['regional|'+item.artForm]||(item.artId?item.artId+'.png':null);
  const candidates=[];
  if(coll==='alcremie'){
   const part=id.endsWith('-sweet')?id:id+'-sweet';
@@ -60,7 +60,7 @@ export function entryArtSources(collection,item){
   const suffix=id==='natural-form'?'natural':id.replace(/-trim$/,'');
   candidates.push(HOME+'676-'+suffix+'.png');
  }else if(coll==='shiny')candidates.push(HOME+'shiny/'+sid+'.png');
- if(item.shiny&&coll==='events')candidates.push(HOME+'shiny/'+sid+'.png');
+ if(item.shiny&&['events','worlds','gifts','special-encounters'].includes(coll))candidates.push(HOME+'shiny/'+sid+'.png');
  if(primary)candidates.push(HOME+primary);
  candidates.push(HOME+sid+'.png',OFFICIAL+sid+'.png',NORMAL+sid+'.png');
  return [...new Set(candidates)];
