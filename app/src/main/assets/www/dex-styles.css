@@ -180,3 +180,22 @@
 .evo-requirements p{margin:5px 0}
 .evo-requirements .outline-btn{font-size:10px;min-width:0;white-space:normal;padding:4px}
 @media(max-width:365px){.evo-wide-branches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Trainer Resources > Evolution families. Requirements below cards, collapsed by default. */
+.disc-evo-tree .disc-evo-node{gap:5px;align-items:stretch}
+.disc-evo-tree .disc-evo-node>.disc-result{width:100%;max-width:180px;align-self:center}
+.disc-evo-tree .disc-evo-root>.disc-result{max-width:145px}
+.disc-evo-tree .disc-evo-method{border:1px solid var(--theme-line);border-radius:8px;padding:6px 4px;font-size:11px;color:var(--theme-muted);width:100%;box-sizing:border-box;text-align:center;overflow-wrap:anywhere}
+.disc-evo-method summary{cursor:pointer;font-weight:600;line-height:1.3}
+.disc-evo-method .disc-evo-condition{padding:5px 0 0;text-align:left}
+.disc-evo-method .disc-evo-condition:before{content:none}
+.disc-evo-tree .disc-evo-children.branched{align-items:start;gap:7px}
+.disc-evo-tree .disc-evo-children.wide-branches{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.disc-evo-tree .wide-branches .disc-result{padding:6px 3px;gap:3px;min-width:0}
+.disc-evo-tree .wide-branches .disc-art{width:58px;height:58px;max-width:100%}
+.disc-evo-tree .wide-branches .disc-name{font-size:11px;line-height:1.15}
+.disc-evo-tree .wide-branches .disc-number,.disc-evo-tree .wide-branches .disc-family-status{font-size:9px}
+.disc-evo-tree .wide-branches .disc-type-row{gap:2px}
+.disc-evo-tree .wide-branches .dex-type{max-width:100%;padding:2px 3px;font-size:9px}
+.disc-evo-tree .wide-branches .dex-type img{max-width:100%;object-fit:contain}
+.disc-evo-tree .wide-branches .disc-evo-method{font-size:10px}
+@media(max-width:365px){.disc-evo-tree .disc-evo-children.wide-branches{grid-template-columns:repeat(2,minmax(0,1fr))}}
