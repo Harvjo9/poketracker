@@ -95,19 +95,34 @@ console.log('Adventure guide passed: '+count+' region/game contexts; version-spe
 // Deleting a named playthrough is isolated and requires confirmation; backups and sync preserve deletion.
 s.region='Kanto';s.game='FireRed';s.page='passport';s.runId='first';
 assert.ok(a.renderAdventure(s,ctx).includes('My Playthroughs'));assert.ok(!a.renderAdventure(s,ctx).includes('data-adv-action="delete-run"'));a.adventureAction(s,'playthroughs','',ctx);assert.ok(a.renderAdventure(s,ctx).includes('First victory'));a.adventureAction(s,'run-options','first',ctx);assert.ok(a.renderAdventure(s,ctx).includes('data-adv-action="delete-run" data-value="first"'));
-s.page='badges';assert.ok(a.renderAdventure(s,ctx).includes('data-adv-action="run-options"'));assert.ok(!a.renderAdventure(s,ctx).includes('Delete playthrough'));
+a.adventureAction(s,'open-run','first',ctx);assert.ok(a.renderAdventure(s,ctx).includes('data-adv-action="run-options"'));assert.ok(!a.renderAdventure(s,ctx).includes('Delete playthrough'));
+// The first original victory was copied, not moved, into independent lifetime storage.
+assert.equal(a.lifetimeRecord('Kanto','FireRed').certificate.completedAt,'2026-12-15');
+assert.equal(a.lifetimeRecord('Kanto','FireRed').earned.length,8);
+a.adventureAction(s,'open-run','second',ctx);assert.equal(s.badgeMode,'run');
+a.adventureAction(s,'toggle',p.targets[0].id,ctx);assert.equal(a.runs().find(r=>r.id==='second').earned.length,1);
+assert.equal(a.lifetimeRecord('Kanto','FireRed').earned.length,8);
+a.adventureAction(s,'lifetime-case','',ctx);assert.equal(s.badgeMode,'lifetime');
+assert.ok(a.renderAdventure(s,ctx).indexOf('Lifetime achievements')<a.renderAdventure(s,ctx).indexOf('View playthroughs'));
+const nativeFormData=globalThis.FormData;globalThis.FormData=class {constructor(form){this.form=form;}get(k){return this.form[k]??null;}has(k){return Object.hasOwn(this.form,k);}};
+a.adventureAction(s,'certificate','',ctx);assert.match(a.renderAdventure(s,ctx),/data-adv-form="certificate-date"/);
+a.adventureSubmit(s,'certificate-date',{date:'2010-06-15'},ctx);assert.equal(a.lifetimeRecord('Kanto','FireRed').certificate.completedAt,'2010-06-15');
+assert.equal(a.runs().find(r=>r.id==='first').certificate.completedAt,'2026-12-15');
+a.adventureAction(s,'open-win','first',ctx);a.adventureSubmit(s,'certificate-date',{date:'2020-06-10'},ctx);
+assert.equal(a.runs().find(r=>r.id==='first').certificate.completedAt,'2020-06-10');
+assert.equal(a.lifetimeRecord('Kanto','FireRed').certificate.completedAt,'2010-06-15');globalThis.FormData=nativeFormData;
 let confirmation='';globalThis.confirm=message=>{confirmation=message;return false;};
 const beforeDelete=store.exportBackup();
 a.adventureAction(s,'delete-run','first',ctx);assert.equal(a.runs().length,2);assert.ok(confirmation.includes('First victory')&&confirmation.includes('championship certificate'));
 globalThis.confirm=()=>true;
-a.adventureAction(s,'delete-run','first',ctx);assert.equal(a.runs().length,1);assert.equal(a.runs()[0].id,'second');assert.equal(s.runId,'second');
+a.adventureAction(s,'delete-run','first',ctx);assert.equal(a.runs().length,1);assert.equal(a.runs()[0].id,'second');assert.equal(s.runId,'second');assert.equal(a.lifetimeRecord('Kanto','FireRed').certificate.completedAt,'2010-06-15');assert.equal(a.lifetimeRecord('Kanto','FireRed').earned.length,8);
 assert.equal(store.getRecords()['adventure:run:first'].value,null);assert.ok(store.getRecords()['adventure:run:second'].value);
 assert.ok(store.checked('main:6:Male')&&store.checked('coll:shiny:6'));assert.equal(store.get('team:FireRed').notes,'old');assert.equal(a.goTier(GO_MEDALS.find(m=>m.id==='collector')),3);
 s.page='hall';assert.ok(!a.renderAdventure(s,ctx).includes('First victory'));
 assert.equal(store.mergeRecords(beforeDelete.records),false);assert.equal(a.runs().length,1);
 const afterDelete=store.exportBackup();store.importBackup(afterDelete);assert.equal(a.runs().length,1);
 s.page='badges';a.adventureAction(s,'delete-run','second',ctx);assert.equal(a.runs().length,0);assert.equal(s.runId,'');assert.ok(a.renderAdventure(s,ctx).includes('No playthroughs match.'));assert.ok(!a.renderAdventure(s,ctx).includes('Delete playthrough'));
-assert.equal(a.deleteRun('nonexistent'),false);
+assert.equal(a.deleteRun('nonexistent'),false);assert.equal(a.lifetimeRecord('Kanto','FireRed').certificate.team[0],'Charizard');assert.equal(a.lifetimeRecord('Kanto','FireRed').earned.length,8);
 console.log('Playthrough cancellation, deletion, selection fallback, Hall of Fame, backup/sync tombstone and unrelated data verified.');
 const many=Array.from({length:45},(_,i)=>({...a.newRun('Kanto','FireRed','Run '+i,'test-'+i),...(i===3?{archived:true}:{}),...(i===7?{completedAt:'2026-12-20'}:{})}));
 for(const r of many)a.saveRun(r);
