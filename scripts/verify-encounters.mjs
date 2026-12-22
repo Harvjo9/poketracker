@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {guideGames,referenceRows,renderEncounterGuide,matchingRecords} from '../app/src/main/assets/www/encounter-guide.js';
+import {GAME_OPTIONS} from '../app/src/main/assets/www/game-smart.js';
+const path='app/src/main/assets/www/assets/encounters.json';
+const games=guideGames(GAME_OPTIONS);
+assert(games.some(x=>x.id==='game:the-indigo-disk-violet'));
+assert(!games.some(x=>x.id.startsWith('home:')));
+const live=fs.existsSync(path);
+const data=live?JSON.parse(fs.readFileSync(path)): {coverage:{red:1},forms:{25:{red:[['Viridian Forest','Walking',3,5,5,[]]]}}};
+if(live){assert(Object.keys(data.forms).length>300);assert(data.coverage.red>100);assert(Object.keys(data.coverage).length>=15);}
+const red=games.find(x=>x.id==='game:red');
+assert(referenceRows(data,25,red).some(x=>x[0].includes('Viridian')));
+assert.equal(referenceRows(data,99999,red).length,0);
+const ctx={data,formId:25,sid:25,name:'Pikachu',games,chosen:'game:red',groups:[],ency:{species:{25:{default:25}}},escape:s=>String(s)};
+assert.match(renderEncounterGuide(ctx),/Viridian/);
+assert.match(renderEncounterGuide({...ctx,formId:99999,sid:99999}),/does not establish/);
+assert.match(renderEncounterGuide({...ctx,chosen:'game:scarlet'}),/South Province/);
+assert.match(renderEncounterGuide({...ctx,sid:4,formId:4,chosen:'game:the-indigo-disk-violet'}),/Savanna Biome/);
+assert.match(renderEncounterGuide({...ctx,sid:1007,formId:1007,chosen:'game:violet'}),/Trade from Scarlet/);
+assert.match(renderEncounterGuide({...ctx,sid:1007,formId:1007,chosen:'game:scarlet'}),/shiny locked/);
+assert.equal(matchingRecords([{c:{id:'trainer'},entries:[{game:'Red / Blue',name:'Example',location:'Route 2',requested:'Abra'}]}],red).length,1);
+console.log('Encounter guide checks passed'+(live?' with generated index':' with fixture'));
