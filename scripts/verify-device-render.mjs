@@ -5,8 +5,8 @@ const root={innerHTML:'',addEventListener:(type,fn)=>listeners.set(type,fn),quer
 globalThis.window=globalThis;window.addEventListener=()=>{};globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
 globalThis.document={getElementById:()=>root,documentElement:{dataset:{},style:{setProperty(){}}},body:{classList:{toggle(){}}},querySelector:s=>s==='.scroll-body'?scroll:null,addEventListener(){}};
 globalThis.fetch=async p=>{const raw=await fs.readFile(www+p.replace(/^\.\//,''),'utf8');return {ok:true,text:async()=>raw,json:async()=>JSON.parse(raw)}};
-await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.21.1-dev');i++)await new Promise(r=>setTimeout(r,30));
-assert.match(root.innerHTML,/v0\.21\.1-dev/);
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.22.0-dev');i++)await new Promise(r=>setTimeout(r,30));
+assert.match(root.innerHTML,/v0\.22\.0-dev/);
 const click=async dataset=>{const t={dataset,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};await listeners.get('click')({target:t});};
 await click({mon:'25'});assert.match(root.innerHTML,/entry-device-sheet/);assert.match(root.innerHTML,/Pikachu/);assert.match(root.innerHTML,/0\.4 m/);assert.match(root.innerHTML,/6 kg/);assert.match(root.innerHTML,/Static/);assert.match(root.innerHTML,/device-accordion-head/);
 const change=async (dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k)};await listeners.get('change')({target:t});};
@@ -18,6 +18,7 @@ await change({entryAbility:abilityForm},'lightning-rod');
 assert.match(abilityBox(),/Hidden ability/);assert.match(abilityBox(),/value="lightning-rod" selected/);assert.notEqual(abilityBox().split('<p>')[1],before.split('<p>')[1]);
 await click({dexStyleChoice:'retro'});assert.match(abilityBox(),/value="lightning-rod" selected/);
 await change({entryAbility:abilityForm},'static');assert.match(abilityBox(),/value="static" selected/);
+assert.doesNotMatch(root.innerHTML,/data-encounter-game/);await click({entryAccordion:'games'});assert.match(root.innerHTML,/data-encounter-game/);await change({encounterGame:''},'game:scarlet');assert.match(root.innerHTML,/South Province/);await click({entryAccordion:'games'});assert.doesNotMatch(root.innerHTML,/data-encounter-game/);
 await click({entryAccordion:'stats'});assert.match(root.innerHTML,/dex-stat-list/);
 await click({entryAccordion:'stats'});assert.doesNotMatch(root.innerHTML,/class="dex-stat-list"/);
 await click({entryAccordion:'collections'});assert.match(root.innerHTML,/National Living Dex/);
