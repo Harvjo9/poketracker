@@ -143,3 +143,40 @@
 /* A compact native picker works with both device palettes and Android accessibility. */
 .device-ability-select{display:block;width:100%;min-width:0;min-height:36px;border:1px solid var(--theme-line);border-radius:5px;padding:4px 3px;color:var(--theme-ink);background:var(--theme-surface);font-size:12px;font-weight:700;line-height:1.2}
 .device-ability-select:focus-visible{outline:2px solid var(--theme-secondary);outline-offset:2px}
+/* Collection organization and compact branching-family cards. */
+.catalog-toolbar{display:flex;justify-content:flex-end;margin:8px 0}
+.catalog-filter-menu,.catalog-card-menu{position:relative}
+.catalog-filter-menu>summary,.catalog-card-menu>summary{list-style:none;cursor:pointer;border:1px solid var(--theme-line);border-radius:9px;background:var(--theme-surface);color:var(--theme-ink);padding:8px 12px;font-weight:600}
+.catalog-filter-menu>summary::-webkit-details-marker,.catalog-card-menu>summary::-webkit-details-marker{display:none}
+.catalog-filter-panel{padding:12px;display:grid;gap:12px;min-width:210px;border:1px solid var(--theme-line);background:var(--theme-surface);border-radius:10px;margin-top:5px}
+.catalog-visibility{display:flex;align-items:center;gap:8px}
+.catalog-card-wrap{position:relative}
+.catalog-card-wrap .collection-card{padding-right:32px}
+.catalog-card-menu{position:absolute;right:5px;top:5px;z-index:2}
+.catalog-card-menu[open]{z-index:5}
+.catalog-card-menu>summary{font-size:20px;line-height:1;padding:2px 7px;background:transparent;border:0}
+.catalog-card-menu>button{position:absolute;right:0;top:30px;white-space:nowrap;box-shadow:0 3px 12px #0005;background:var(--theme-surface)}
+.catalog-subgroup,.trade-game{margin:8px 0 8px 10px;padding-left:8px;border-left:1px solid var(--theme-line)}
+.trade-generation{margin:10px 0}
+.trade-game .check-list{margin-top:6px}
+.evo-family,.evo-node{display:grid;min-width:0;gap:6px;width:100%;justify-items:stretch}
+.evo-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%;padding:7px 3px;border:1px solid var(--theme-line);border-radius:10px;background:var(--theme-surface);color:var(--theme-ink)}
+.evo-card.current{border:2px solid var(--theme-secondary)}
+.evo-card img.mon-art{width:64px;height:64px;max-width:100%;object-fit:contain}
+.evo-card strong{font-size:12px;overflow-wrap:anywhere;text-align:center;line-height:1.2}
+.evo-card small{font-size:10px;color:var(--theme-muted)}
+.evo-root>.evo-card{max-width:150px;justify-self:center}
+.evo-root>.evo-card img.mon-art{width:92px;height:92px}
+.evo-children{display:grid;gap:7px;position:relative;padding-top:14px;min-width:0}
+.evo-children:before{content:"";position:absolute;left:50%;height:12px;top:0;border-left:1px solid var(--theme-secondary)}
+.evo-linear{max-width:260px;width:100%;justify-self:center}
+.evo-branches{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;border-top:1px solid var(--theme-line);margin-top:4px}
+.evo-wide-branches{grid-template-columns:repeat(4,minmax(0,1fr))}
+.evo-wide-branches .evo-card strong{font-size:11px}
+.evo-types{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.evo-type{font-size:10px;padding:2px 4px;border-radius:5px;border:1px solid var(--theme-line);color:var(--theme-ink)}
+.evo-requirements{border:1px solid var(--theme-line);border-radius:7px;padding:5px;color:var(--theme-muted);font-size:11px;overflow-wrap:anywhere;min-width:0}
+.evo-requirements>summary{cursor:pointer;font-weight:600}
+.evo-requirements p{margin:5px 0}
+.evo-requirements .outline-btn{font-size:10px;min-width:0;white-space:normal;padding:4px}
+@media(max-width:365px){.evo-wide-branches{grid-template-columns:repeat(2,minmax(0,1fr))}}
