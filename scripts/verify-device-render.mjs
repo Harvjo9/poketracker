@@ -5,8 +5,8 @@ const root={innerHTML:'',addEventListener:(type,fn)=>listeners.set(type,fn),quer
 globalThis.window=globalThis;window.addEventListener=()=>{};globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
 globalThis.document={getElementById:()=>root,documentElement:{dataset:{},style:{setProperty(){}}},body:{classList:{toggle(){}}},querySelector:s=>s==='.scroll-body'?scroll:null,addEventListener(){}};
 globalThis.fetch=async p=>{const raw=await fs.readFile(www+p.replace(/^\.\//,''),'utf8');return {ok:true,text:async()=>raw,json:async()=>JSON.parse(raw)}};
-await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.20.0-dev');i++)await new Promise(r=>setTimeout(r,30));
-assert.match(root.innerHTML,/v0\.20\.0-dev/);
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.21.0-dev');i++)await new Promise(r=>setTimeout(r,30));
+assert.match(root.innerHTML,/v0\.21\.0-dev/);
 const click=async dataset=>{const t={dataset,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};await listeners.get('click')({target:t});};
 await click({mon:'25'});assert.match(root.innerHTML,/entry-device-sheet/);assert.match(root.innerHTML,/Pikachu/);assert.match(root.innerHTML,/0\.4 m/);assert.match(root.innerHTML,/6 kg/);assert.match(root.innerHTML,/Static/);assert.match(root.innerHTML,/device-accordion-head/);
 const change=async (dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k)};await listeners.get('change')({target:t});};
@@ -26,13 +26,21 @@ await click({check:'coll:shiny:25'});assert.equal(mem.get('poketrack_viewer_shin
 await click({viewerColor:'shiny'});assert.equal(mem.get('poketrack_viewer_shiny_v1'),'true');
 await click({entryStep:'1'});assert.match(root.innerHTML,/Raichu/);assert.doesNotMatch(root.innerHTML,/device-accordion-head" data-entry-accordion="collections" aria-expanded="true"/);
 window.PokeTrackBack();assert.doesNotMatch(root.innerHTML,/entry-device-sheet/);
-await click({mon:'133'});assert.match(abilityBox(),/Run Away/);assert.match(abilityBox(),/Adaptability/);assert.match(abilityBox(),/Anticipation \(Hidden\)/);
+await click({mon:'133'});await click({entryAccordion:'evolution'});assert.match(root.innerHTML,/evo-wide-branches/);for(const name of ['Vaporeon','Jolteon','Flareon','Espeon','Umbreon','Leafeon','Glaceon','Sylveon'])assert.match(root.innerHTML,new RegExp('<strong>'+name+'</strong>'));assert.equal((root.innerHTML.match(/class="evo-card /g)||[]).length,9);await click({entryAccordion:'evolution'});assert.match(abilityBox(),/Run Away/);assert.match(abilityBox(),/Adaptability/);assert.match(abilityBox(),/Anticipation \(Hidden\)/);
 await change({entryAbility:abilityBox().match(/data-entry-ability="([^"]+)"/)[1]},'adaptability');assert.match(abilityBox(),/value="adaptability" selected/);
 await click({mon:'92'});assert.match(abilityBox(),/Levitate/);assert.doesNotMatch(abilityBox(),/data-entry-ability/);
 await click({mon:'37'});assert.match(abilityBox(),/Flash Fire/);
 await change({viewerForm:'regional|alolan-vulpix'},'regional|alolan-vulpix');
 assert.match(abilityBox(),/Snow Cloak/);assert.match(abilityBox(),/Snow Warning \(Hidden\)/);assert.doesNotMatch(abilityBox(),/Flash Fire/);
 
+window.PokeTrackBack();await click({go:'collections'});assert.match(root.innerHTML,/catalog-filter-menu/);assert.doesNotMatch(root.innerHTML,/Hide hidden collections/);
+await click({catalogCategory:'special'});assert.match(root.innerHTML,/Alpha Collections/);assert.match(root.innerHTML,/Shiny Collections/);assert.doesNotMatch(root.innerHTML,/data-collection="alpha-za"/);
+await click({catalogSubgroup:'alpha'});assert.match(root.innerHTML,/data-collection="alpha-za"/);assert.doesNotMatch(root.innerHTML,/data-collection="shiny-alpha-za"/);
+await click({catalogSubgroup:'shiny'});assert.match(root.innerHTML,/data-collection="shiny-alpha-za"/);assert.match(root.innerHTML,/data-collection="shiny-forms"/);
+await click({catalogHide:'shiny-forms'});assert.doesNotMatch(root.innerHTML,/data-collection="shiny-forms"/);
+const toggle={dataset:{catalogShowHidden:''},checked:true,hasAttribute:k=>k==='data-catalog-show-hidden'};
+await listeners.get('change')({target:toggle});assert.match(root.innerHTML,/data-collection="shiny-forms"/);
+await click({catalogHide:'shiny-forms'});
 console.log('Actual app render and click handlers passed: reference measurements, ability, accordion expand/collapse, collections, style switch, independent shiny checkbox/preview, next and back.');
 process.exit(0)
 
