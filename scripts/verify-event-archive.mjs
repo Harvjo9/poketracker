@@ -32,8 +32,8 @@ const root={innerHTML:'',addEventListener:(type,fn)=>listeners.set(type,fn),quer
 globalThis.window=globalThis;window.addEventListener=()=>{};globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
 globalThis.document={getElementById:()=>root,documentElement:{dataset:{},style:{setProperty(){}}},body:{classList:{toggle(){}}},querySelector:s=>s==='.scroll-body'?scroll:null,addEventListener(){}};
 globalThis.fetch=async p=>{const raw=await fs.readFile(www+p.replace(/^\.\//,''),'utf8');return{ok:true,text:async()=>raw,json:async()=>JSON.parse(raw)}};
-await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.19.2-dev');i++)await new Promise(r=>setTimeout(r,30));
-assert.match(root.innerHTML,/v0\.19\.2-dev/);
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.20.0-dev');i++)await new Promise(r=>setTimeout(r,30));
+assert.match(root.innerHTML,/v0\.20\.0-dev/);
 const target=(dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};return t;};
 const click=async dataset=>listeners.get('click')({target:target(dataset)});
 const change=async(dataset,value)=>listeners.get('change')({target:target(dataset,value)});
@@ -56,7 +56,7 @@ await click({mon:'151'});window.PokeTrackBack();assert.ok(root.innerHTML.include
 assert.match(root.innerHTML,/Distribution details/);
 const {enrichEvent,groupTrainerTrades,eventFields,shinyStatus,eventFavoriteKey}=await import(pathToFileURL(www+'event-records.js'));
 const trades=COLLECTIONS.find(x=>x.id==='trainer').items;const unique=groupTrainerTrades(trades);
-assert.equal(trades.length,41);assert.equal(unique.length,22);assert.equal(unique.flatMap(x=>x.tradeVersions).length,41);
+assert.equal(trades.length,330);assert.equal(unique.length,201);assert.equal(unique.flatMap(x=>x.tradeVersions).length,330);
 assert.equal(unique.find(x=>x.id==='red-122').tradeVersions.length,2);
 assert.equal(groupTrainerTrades([{...trades[0]},{...trades[1],requested:'Pikachu'}]).length,2);
 assert.equal(enrichEvent(worlds.items.find(r=>r.id==='worlds-2025-toedscool')).trainerId,'250815');
@@ -68,7 +68,7 @@ await click({eventFavorites:''});assert.match(root.innerHTML,/Favorites only/);a
 await click({eventFavorites:''});await change({recordFilter:'region'},'Unknown');assert.ok(root.innerHTML.includes(item.id));
 await click({collection:'worlds'});await change({recordFilter:'game'},'Sword');await click({collectionEntry:'worlds-2022-sinistea'});
 assert.match(root.innerHTML,/220818/);assert.match(root.innerHTML,/Celebrate/);assert.match(root.innerHTML,/Event Ribbon/);
-await click({collection:'trainer'});assert.match(root.innerHTML,/22 unique trades/);
+await click({collection:'trainer'});assert.match(root.innerHTML,/201 unique trades/);
 assert.equal((root.innerHTML.match(/MARCEL · Mr. Mime/g)||[]).length,1);
 await click({collectionEntry:'red-122'});assert.match(root.innerHTML,/Owned by game/);
 assert.match(root.innerHTML,/coll:trainer:red-122/);assert.match(root.innerHTML,/coll:trainer:blue-122/);
