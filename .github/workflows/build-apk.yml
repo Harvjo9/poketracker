@@ -174,7 +174,7 @@ jobs:
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          old="$(find prior-release -name Poke-Track-v0.22.0-dev-SIGNED.apk -type f -print -quit)"
+          old="$(find prior-release -name Poke-Track-v0.23.0-dev-SIGNED.apk -type f -print -quit)"
           new="app/build/outputs/apk/release/app-release.apk"
           test -f "$old"
           for apk in "$old" "$new"; do
