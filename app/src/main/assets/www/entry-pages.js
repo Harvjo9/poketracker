@@ -5,7 +5,7 @@ export const ENTRY_PAGES=[
  {id:'evolution',title:'Evolution',icon:'🌿',sections:['evolution']},
  {id:'moves',title:'Moves & learnsets',icon:'⚔️',sections:['moves']},
  {id:'abilities',title:'Abilities & typing',icon:'🛡️',sections:['typing','abilities','matchups']},
- {id:'games',title:'Game information',icon:'🎮',sections:['games']},
+ {id:'games',title:'Where to find',icon:'📍',sections:['games']},
  {id:'collections',title:'All collections',icon:'🧩',sections:['markers','living','favorites','overview','special','tera']},
  {id:'biology',title:'Breeding & biology',icon:'🥚',sections:['bio','breeding']},
  {id:'records',title:'Special encounters',icon:'🎁',sections:['records']},
