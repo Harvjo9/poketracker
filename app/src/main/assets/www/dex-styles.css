@@ -199,3 +199,13 @@
 .disc-evo-tree .wide-branches .dex-type img{max-width:100%;object-fit:contain}
 .disc-evo-tree .wide-branches .disc-evo-method{font-size:10px}
 @media(max-width:365px){.disc-evo-tree .disc-evo-children.wide-branches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Location reference: compact, independently expandable rows in both device styles. */
+.encounter-guide{display:grid;gap:.6rem;min-width:0}
+.encounter-guide .viewer-select{display:grid;gap:.3rem}
+.encounter-guide select{width:100%;min-width:0}
+.encounter-group{border:1px solid currentColor;border-radius:9px;padding:.55rem .65rem;min-width:0}
+.encounter-group>summary{cursor:pointer;font-weight:700;overflow-wrap:anywhere}
+.encounter-row{display:grid;gap:.25rem;padding:.55rem 0;border-bottom:1px solid rgba(128,128,128,.3);overflow-wrap:anywhere}
+.encounter-row:last-child{border-bottom:0}
+.encounter-row small,.encounter-row a{font-size:.78rem;line-height:1.4}
+.encounter-guide p{margin:.25rem 0}
