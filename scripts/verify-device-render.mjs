@@ -5,8 +5,8 @@ const root={innerHTML:'',addEventListener:(type,fn)=>listeners.set(type,fn),quer
 globalThis.window=globalThis;window.addEventListener=()=>{};globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
 globalThis.document={getElementById:()=>root,documentElement:{dataset:{},style:{setProperty(){}}},body:{classList:{toggle(){}}},querySelector:s=>s==='.scroll-body'?scroll:null,addEventListener(){}};
 globalThis.fetch=async p=>{const raw=await fs.readFile(www+p.replace(/^\.\//,''),'utf8');return {ok:true,text:async()=>raw,json:async()=>JSON.parse(raw)}};
-await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.22.0-dev');i++)await new Promise(r=>setTimeout(r,30));
-assert.match(root.innerHTML,/v0\.22\.0-dev/);
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.23.0-dev');i++)await new Promise(r=>setTimeout(r,30));
+assert.match(root.innerHTML,/v0\.23\.0-dev/);
 const click=async dataset=>{const t={dataset,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};await listeners.get('click')({target:t});};
 await click({mon:'25'});assert.match(root.innerHTML,/entry-device-sheet/);assert.match(root.innerHTML,/Pikachu/);assert.match(root.innerHTML,/0\.4 m/);assert.match(root.innerHTML,/6 kg/);assert.match(root.innerHTML,/Static/);assert.match(root.innerHTML,/device-accordion-head/);
 const change=async (dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k)};await listeners.get('change')({target:t});};
@@ -49,6 +49,16 @@ assert.doesNotMatch(root.innerHTML,/<details class="disc-evo-method" open/);
 await click({discAction:'open-form',value:'470'});assert.match(root.innerHTML,/entry-device-sheet/);
 window.PokeTrackBack();assert.match(root.innerHTML,/wide-branches/);
 await click({discAction:'pick-form',picker:'family',value:'13'});assert.equal((root.innerHTML.match(/class="disc-evo-node /g)||[]).length,3);
+await click({go:'passport'});assert.match(root.innerHTML,/Other Adventures/);
+await click({advAction:'side-hub'});assert.match(root.innerHTML,/All Games/);
+await click({advAction:'side-category',value:'Photography'});assert.match(root.innerHTML,/New Pokémon Snap/);
+await click({advAction:'side-open',value:'new-snap'});assert.match(root.innerHTML,/0\/234 photographed/);
+await click({advAction:'side-pin'});assert.match(root.innerHTML,/★ My Games/);
+await click({advAction:'side-catalog',value:'island0'});assert.match(root.innerHTML,/Vivillon/);
+await click({advAction:'side-entry',value:'666'});assert.match(root.innerHTML,/Diamond/);
+window.PokeTrackBack();assert.match(root.innerHTML,/Florio/);
+window.PokeTrackBack();assert.match(root.innerHTML,/Checklists/);
+window.PokeTrackBack();assert.match(root.innerHTML,/Photography/);
 console.log('Actual app render and click handlers passed: reference measurements, ability, accordion expand/collapse, collections, style switch, independent shiny checkbox/preview, next and back.');
 process.exit(0)
 
