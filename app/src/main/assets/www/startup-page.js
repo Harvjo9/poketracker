@@ -24,10 +24,10 @@ export function startupTarget(choice,storage=getStorage()){
 // filter, or subpage. Settings must not replace the destination while editing it.
 export function mainPageFor(view,adventurePage){
  if(['settings','about'].includes(view))return null;
- if(view==='adventure')return ['hub','guide','league','profile','credits'].includes(adventurePage)||String(adventurePage).startsWith('cooking')||String(adventurePage).startsWith('item-')?'resources':'passport';
+ if(view==='adventure')return ['hub','guide','league','profile','credits','game-completion'].includes(adventurePage)||String(adventurePage).startsWith('cooking')||String(adventurePage).startsWith('item-')?'resources':'passport';
  if(view==='teams')return 'passport';
  if(view==='collection')return 'collections';
- if(['discovery','completion','favorites','team-builder','smart-search','randomizer'].includes(view))return 'resources';
+ if(['discovery','completion','favorites','team-builder','smart-search','randomizer','arcade'].includes(view))return 'resources';
  return MAIN_PAGES.has(view)?view:null;
 }
 export function rememberMainPage(view,adventurePage,storage=getStorage()){
