@@ -21,16 +21,16 @@ export const get=(key,fallback=false)=>records[key]?.value??fallback;
 export const record=(key)=>records[key];
 export const getRecords=()=>({...records});
 export const subscribe=(handler)=>{listeners.add(handler);return()=>listeners.delete(handler)};
-function persist(next){
+function persist(next,changed=null){
  // Write first. If device storage fails, never pretend the new data was saved.
  localStorage.setItem(LOCAL_KEY,JSON.stringify(next));
  records=next;
- listeners.forEach(handler=>handler());
+ listeners.forEach(handler=>handler(changed));
 }
 export function set(key,value){
  if(typeof key!=='string'||!key||key.length>256)throw new Error('Invalid checklist entry key.');
  if(key.startsWith('check:'))key='check:'+canonicalFormKey(key.slice(6));
- persist({...records,[key]:{value,updated_at:stamp()}});
+ persist({...records,[key]:{value,updated_at:stamp()}},[key]);
 }
 export const checked=(key)=>linkedOwned(records,key);
 export function toggleCheck(key){set(`check:${key}`,!checked(key));}
