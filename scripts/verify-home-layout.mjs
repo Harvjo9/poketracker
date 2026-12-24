@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {renderHomeTiles,readHomeLayout,resourcePin} from '../app/src/main/assets/www/home-layout.js';
 const root=new URL('../app/src/main/assets/www/',import.meta.url);
 const app=await readFile(new URL('app.js',root),'utf8');
 const css=await readFile(new URL('theme.css',root),'utf8');
@@ -8,7 +9,7 @@ const source=app.slice(app.indexOf('function home(){'),app.indexOf('function dex
 let progress={done:0,total:1025,slotsOwned:0,pct:0};
 const records={'adventure:run:one':{value:{earned:['one','two','three'],certificate:{}}},'adventure:lifetime:Kanto|Red':{value:{earned:['one','two'],certificate:{}}},'adventure:lifetime-migrated-v1':{value:true}};
 const storage=new Map();globalThis.localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v))};
-const {home,resourcesPage,rememberResourceGroups}=new Function('dexProgress','fmt','MAX_DEX','getRecords',source+'\nreturn {home,resourcesPage,rememberResourceGroups};')(()=>progress,n=>Number(n).toLocaleString('en-US'),1025,()=>records);
+const {home,resourcesPage,rememberResourceGroups}=new Function('dexProgress','fmt','MAX_DEX','getRecords','renderHomeTiles','readHomeLayout','resourcePin',source+'\nreturn {home,resourcesPage,rememberResourceGroups};')(()=>progress,n=>Number(n).toLocaleString('en-US'),1025,()=>records,renderHomeTiles,readHomeLayout,resourcePin);
 for(const [done,pct] of [[0,0],[205,20],[1025,100]]){
  progress={done,total:1025,slotsOwned:done*2,pct};const html=home();
  assert.deepEqual([...html.matchAll(/data-go="([^"]+)"/g)].map(x=>x[1]),['dex','passport','resources']);
@@ -27,7 +28,7 @@ let reopened=resourcesPage();
 assert.ok(reopened.includes('data-resource-group="guides-references" open>'));
 assert.ok(!reopened.includes('data-resource-group="collections-completion" open>'));
 assert.ok(!reopened.includes('data-resource-group="team-tools" open>'));
-const restarted=new Function('dexProgress','fmt','MAX_DEX','getRecords',source+'\nreturn resourcesPage;')(()=>progress,n=>String(n),1025,()=>records);
+const restarted=new Function('dexProgress','fmt','MAX_DEX','getRecords','renderHomeTiles','readHomeLayout','resourcePin',source+'\nreturn resourcesPage;')(()=>progress,n=>String(n),1025,()=>records,renderHomeTiles,readHomeLayout,resourcePin);
 assert.ok(restarted().includes('data-resource-group="guides-references" open>'),'Expansion preference survives reload');
 rememberResourceGroups({querySelectorAll:()=>[]});assert.ok(resourcesPage().includes('data-resource-group="guides-references" open>'),'Navigation away must not reset preference');
 rememberResourceGroups({querySelectorAll:()=>[{open:false,dataset:{resourceGroup:'guides-references'}}]});assert.ok(!/<details[^>]*\sopen(?:\s|>)/.test(resourcesPage()),'Collapsed preference persisted');
