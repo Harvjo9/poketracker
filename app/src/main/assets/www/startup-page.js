@@ -23,7 +23,7 @@ export function startupTarget(choice,storage=getStorage()){
 // Resume the last safe main area rather than a stale edit dialog, Pokémon,
 // filter, or subpage. Settings must not replace the destination while editing it.
 export function mainPageFor(view,adventurePage){
- if(['settings','about'].includes(view))return null;
+ if(['settings','about','home-layout'].includes(view))return null;
  if(view==='adventure')return ['hub','guide','league','profile','credits','game-completion'].includes(adventurePage)||String(adventurePage).startsWith('cooking')||String(adventurePage).startsWith('item-')?'resources':'passport';
  if(view==='teams')return 'passport';
  if(view==='collection')return 'collections';
