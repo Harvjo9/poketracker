@@ -1,3 +1,4 @@
+import {readHomeLayout,resourcePin} from '../app/src/main/assets/www/home-layout.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {advancedSearch,DEFAULT_FILTERS,learnRows,matchingLearners,defensive,offensive,typeFactor,formForViewer,newTargetKey,listProgress,normalizeFilters} from '../app/src/main/assets/www/discovery.js';
@@ -42,4 +43,4 @@ const app=await read('app.js'),ui=await read('discovery-ui.js');for(const x of [
 console.log('Discovery verified: exact form/game filters, type chart, learnsets, all UI screens, personal list and saved search backup isolation.');
 
 const resourceSource=app.slice(app.indexOf('function resourcesPage()'),app.indexOf('function dex()'));
-assert.match(new Function('resourceGroupsOpen',resourceSource+'\nreturn resourcesPage();')(()=>[]),/data-go="discovery"/);
+assert.match(new Function('resourceGroupsOpen','readHomeLayout','resourcePin',resourceSource+'\nreturn resourcesPage();')(()=>[],readHomeLayout,resourcePin),/data-go="discovery"/);
