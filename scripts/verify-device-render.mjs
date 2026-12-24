@@ -5,8 +5,8 @@ const root={innerHTML:'',addEventListener:(type,fn)=>listeners.set(type,fn),quer
 globalThis.window=globalThis;window.addEventListener=()=>{};globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
 globalThis.document={getElementById:()=>root,documentElement:{dataset:{},style:{setProperty(){}}},body:{classList:{toggle(){}}},querySelector:s=>s==='.scroll-body'?scroll:null,addEventListener(){}};
 globalThis.fetch=async p=>{const raw=await fs.readFile(www+p.replace(/^\.\//,''),'utf8');return {ok:true,text:async()=>raw,json:async()=>JSON.parse(raw)}};
-await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.27.0-dev');i++)await new Promise(r=>setTimeout(r,30));
-assert.match(root.innerHTML,/v0\.27\.0-dev/);
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.28.0-dev');i++)await new Promise(r=>setTimeout(r,30));
+assert.match(root.innerHTML,/v0\.28\.0-dev/);
 const click=async dataset=>{const t={dataset,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};await listeners.get('click')({target:t});};
 await click({mon:'25'});assert.match(root.innerHTML,/entry-device-sheet/);assert.match(root.innerHTML,/Pikachu/);assert.match(root.innerHTML,/0\.4 m/);assert.match(root.innerHTML,/6 kg/);assert.match(root.innerHTML,/Static/);assert.match(root.innerHTML,/device-accordion-head/);
 const change=async (dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k)};await listeners.get('change')({target:t});};
@@ -65,6 +65,14 @@ await click({tbAction:'battle-advisor'});assert.match(root.innerHTML,/Find Poké
 await click({tbAction:'battle-leagues'});assert.match(root.innerHTML,/Custom League Builder/);
 await click({tbAction:'battle-new-league'});assert.match(root.innerHTML,/Standalone Gym/);
 window.PokeTrackBack();assert.match(root.innerHTML,/Custom League Builder/);
+await click({go:'box-planner'});assert.match(root.innerHTML,/Pokémon Box Planner/);
+await click({boxAction:'new'});assert.match(root.innerHTML,/Create box/);window.PokeTrackBack();
+const bs=await import(pathToFileURL(www+'box-planner.js'));const st=await import(pathToFileURL(www+'store.js'));
+const b=bs.createBox({name:'Device smoke box',storage:'HOME',category:'national',capacity:30},'smoke');st.set(bs.PREFIX+b.id,b);
+await click({boxAction:'open',value:'smoke'});assert.equal((root.innerHTML.match(/class="box-cell(?: |")/g)||[]).length,30);
+await click({boxAction:'suggest'});assert.match(root.innerHTML,/Fill 30 empty slots/);
+await click({boxAction:'apply'});assert.match(root.innerHTML,/30\/30/);assert.match(root.innerHTML,/Bulbasaur/);
+await click({boxAction:'slot',value:'0'});assert.match(root.innerHTML,/Slot 1/);
 console.log('Actual app render and click handlers passed: reference measurements, ability, accordion expand/collapse, collections, style switch, independent shiny checkbox/preview, next and back.');
 process.exit(0)
 
