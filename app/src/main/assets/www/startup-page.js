@@ -27,7 +27,7 @@ export function mainPageFor(view,adventurePage){
  if(view==='adventure')return ['hub','guide','league','profile','credits','game-completion'].includes(adventurePage)||String(adventurePage).startsWith('cooking')||String(adventurePage).startsWith('item-')?'resources':'passport';
  if(view==='teams')return 'passport';
  if(view==='collection')return 'collections';
- if(['discovery','completion','favorites','team-builder','smart-search','randomizer','arcade','shiny-hunt','box-planner'].includes(view))return 'resources';
+ if(['discovery','completion','favorites','team-builder','smart-search','randomizer','arcade','shiny-hunt','box-planner','trainer-achievements'].includes(view))return 'resources';
  return MAIN_PAGES.has(view)?view:null;
 }
 export function rememberMainPage(view,adventurePage,storage=getStorage()){
