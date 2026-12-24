@@ -1,5 +1,5 @@
 import {mergeRecords,newerLocalThan,owner,setOwner,subscribe,getRecords} from './store.js';
-import {readAllEntries,pageQuery} from './sync-pages.js';
+import {readAllEntries,rpcPage} from './sync-pages.js';
 import {parsePokeTrackMagicLink} from './magic-link.js';
 const conf=window.POKE_SYNC_CONFIG||{};
 const SETUP_URL='pldt_v01_supabase_url';
@@ -44,7 +44,7 @@ export async function syncNow(){
   const token=await validToken();if(!token)return {ok:false,reason:'Sign in again'};
   const id=session.user.id;
   const ensureAccount=()=>{if(session?.user?.id!==id)throw new Error('Account changed during sync. Retry after signing in.');};
-  const read=()=>readAllEntries((cursor,limit)=>{ensureAccount();return request(pageQuery(id,cursor,limit),'GET',null,token);});
+  const read=()=>readAllEntries(async(cursor,limit)=>{ensureAccount();try{return await request('/rest/v1/rpc/read_user_entries_page','POST',rpcPage(cursor,limit),token);}catch(err){if(err.httpStatus===404||/PGRST202|schema cache|function.*not found/i.test(err.message))throw new Error('Cloud setup needs the safe pagination SQL upgrade. All local progress remains saved.');throw err;}});
   // Read the current cloud state before proposing any writes.
   const remote=await read();ensureAccount();
   const updates=newerLocalThan(remote);
