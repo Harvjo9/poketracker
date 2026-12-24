@@ -15,8 +15,5 @@ export async function readAllEntries(read, pageSize=250){
  }
  throw new Error('Cloud pagination limit reached.');
 }
-export function pageQuery(userId,cursor,limit){
- const p=new URLSearchParams({user_id:'eq.'+userId,select:'entry_key,value,updated_at',order:'entry_key.asc',limit:String(limit)});
- if(cursor!==null)p.set('entry_key','gt."'+cursor.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"');
- return '/rest/v1/user_entries?'+p.toString();
-}
+// Pass the exact cursor as a JSON value, not a quoted PostgREST text filter.
+export function rpcPage(cursor,limit){return {p_after:cursor,p_limit:limit};}
