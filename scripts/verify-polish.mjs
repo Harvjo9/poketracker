@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {readAllEntries,pageQuery} from '../app/src/main/assets/www/sync-pages.js';
+import {readAllEntries,rpcPage} from '../app/src/main/assets/www/sync-pages.js';
 import {TRAINER_TRADES,GIFTS,HOME_REWARDS,SPECIAL_ENCOUNTERS,recordMatches} from '../app/src/main/assets/www/special-records.js';
 import {strictEntryArt} from '../app/src/main/assets/www/entry-art.js';
 import {viewerImage,ZA_VERIFIED_SHINY_ALPHA} from '../app/src/main/assets/www/form-viewer.js';
@@ -12,7 +12,7 @@ let calls=0;const all=await readAllEntries(async(cursor,limit)=>{calls++;return 
 assert.equal(Object.keys(all).length,1351);assert.ok(calls>13);assert.equal(all['key:00001'].value,false);assert.equal(all['key:01350'].updated_at,'2026-12-01T00:00:00.000Z');
 assert.rejects(()=>readAllEntries(async()=>[rows[0]]),/repeated/);
 await assert.rejects(()=>readAllEntries(async()=>null),/invalid record page/);
-const q=new URL(pageQuery('user','a:b',250),'https://example.test');assert.equal(q.searchParams.get('entry_key'),'gt."a:b"');assert.equal(q.searchParams.get('order'),'entry_key.asc');
+assert.deepEqual(rpcPage('a:b',250),{p_after:'a:b',p_limit:250});
 for(const records of [TRAINER_TRADES,GIFTS,HOME_REWARDS,SPECIAL_ENCOUNTERS]){assert.equal(new Set(records.map(x=>x.id)).size,records.length);assert.ok(records.every(x=>x.speciesId&&x.sourceUrl));}
 assert.equal(TRAINER_TRADES.length,21);assert.equal(GIFTS.length,8);assert.equal(HOME_REWARDS.length,6);
 assert.ok(recordMatches(TRAINER_TRADES.find(x=>x.nickname==='DUX'),'spearow','Red','1'));
