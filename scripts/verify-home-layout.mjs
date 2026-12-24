@@ -18,8 +18,8 @@ for(const [done,pct] of [[0,0],[205,20],[1025,100]]){
  assert.ok(html.includes('2 lifetime milestones · 1 adventures · 1 championships'));
 }
 const resources=resourcesPage();
-for(const id of ['collections','completion','guide','league','discovery','team-builder','randomizer','smart-search','favorites','cooking'])assert.ok(resources.includes('data-go="'+id+'"'),id);
-assert.equal((resources.match(/<details /g)||[]).length,5);
+for(const id of ['collections','completion','guide','league','discovery','team-builder','randomizer','smart-search','favorites','cooking','arcade'])assert.ok(resources.includes('data-go="'+id+'"'),id);
+assert.equal((resources.match(/<details /g)||[]).length,6);
 assert.ok(!/<details[^>]*\sopen(?:\s|>)/.test(resources),'All categories start collapsed');
 const fakeRoot={querySelectorAll:()=>[{open:false,dataset:{resourceGroup:'collections-completion'}},{open:true,dataset:{resourceGroup:'guides-references'}},{open:false,dataset:{resourceGroup:'team-tools'}}]};
 rememberResourceGroups(fakeRoot);
