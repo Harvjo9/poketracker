@@ -1,6 +1,6 @@
 import {ADDITIONAL_FORM_ART,preferredFormView,historicalArtSources,SHARED_STAMP_ART} from './linked-forms.js';
 import {HOME_ART_FILES} from './form-art-index.js';
-import {SHINY_EXACT_SPRITES,SHINY_BASE_SPECIES_IDS} from './shiny-art.js';
+import {SHINY_EXACT_SPRITES} from './shiny-art.js';
 // Exact Pokémon HOME sprite paths verified against PokeAPI/sprites Git tree (Nov 2026).
 // Images load from the maintained sprites repository; the APK does not redistribute all image files.
 // Generic species artwork is used only when no form-specific file is available.
@@ -14,27 +14,36 @@ const NORMAL = SPRITE_REPOSITORY+'pokemon/';
 const slug = value => String(value||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const url = (path) => SPRITE_REPOSITORY+path;
 
-const SHINY_BASE_IDS=new Set(SHINY_BASE_SPECIES_IDS);
 function shinyArtFile(item){
  const coll=item?.sourceCollection,origin=String(item?.originId||''),sid=Number(item?.speciesId);
- let file=SHINY_EXACT_SPRITES[coll+'|'+origin];
+ let file=SHINY_EXACT_SPRITES[coll+'|'+origin]||EXACT_FORM_IMAGES[coll+'|'+origin];
  if(coll==='alcremie')file='869-'+origin+'-sweet.png';
  if(coll==='vivillon')file=origin==='meadow'?'666.png':'666-'+(origin==='pok-ball'?'poke-ball':origin)+'.png';
  if(coll==='unown')file='201-'+origin+'.png';
  if(coll==='furfrou')file='676-'+(origin==='natural-form'?'natural':origin.replace(/-trim$/,''))+'.png';
- if(coll==='alpha'&&String(item?.name||'').startsWith('Shiny Alpha Hisuian ')){
-  file=SHINY_EXACT_SPRITES['regional|'+origin.replace(/^alpha-/,'')];
+ if(coll==='alpha'){
+  file=String(item?.name||'').includes('Hisuian')?(file||SHINY_EXACT_SPRITES['regional|'+origin.replace(/^alpha-/,'')]):(sid===550?'10247.png':sid+'.png');
  }
- return file||null;
+ if(coll==='variants'&&SHARED_STAMP_ART.has(origin))file=sid+'.png';
+ // Reuse the already indexed exact normal-form filename ONLY when the shiny
+ // equivalent also appears in the bundled HOME file inventory.
+ return file&&HOME_ART_FILES.has('shiny/'+file)?file:null;
 }
-export function shinyFormHasExactArtwork(item){return Boolean(shinyArtFile(item));}
+export function sharedArtworkReason(collection,item){
+ const coll=String(collection),id=String(item?.id||'');
+ if(coll==='alpha'||coll==='shiny-alpha-hisui'||coll==='shiny-forms'&&item?.sourceCollection==='alpha')return 'alpha';
+ if(coll==='variants'&&SHARED_STAMP_ART.has(id)||coll==='shiny-forms'&&item?.sourceCollection==='variants'&&SHARED_STAMP_ART.has(String(item.originId)))return 'stamp';
+ return null;
+}
+export const sharedArtworkLabel=reason=>reason==='alpha'?'Shared form illustration — Alpha size not depicted':reason==='stamp'?'Shared illustration — stamp not depicted':'';
+export function shinyFormHasExactArtwork(item){return Boolean(shinyArtFile(item))&&!sharedArtworkReason('shiny-forms',item);}
 
 export function entryArtSources(collection,item){
  const coll=String(collection||''),id=String(item?.id||''),sid=Number(item?.speciesId);
  if(coll==='shiny-forms'){
   const exact=shinyArtFile(item);
   if(exact)return [HOME+'shiny/'+exact];
-  return SHINY_BASE_IDS.has(sid)?[HOME+'shiny/'+sid+'.png']:[];
+  return [];
  }
  if(!Number.isInteger(sid)||sid<1||sid>1025){
   if(coll==='balls'){
@@ -67,11 +76,18 @@ export function entryArtSources(collection,item){
 }
 export function exactFormArtAvailable(collection,item){
  const coll=String(collection||''),id=String(item?.id||'');
+ if(sharedArtworkReason(coll,item))return false;
  if(coll==='shiny-forms')return shinyFormHasExactArtwork(item);
  if(id.startsWith('historical-'))return historicalArtSources(id).length>0;
  if(coll==='variants'&&item.sourceCollection==='regional')return exactFormArtAvailable('regional',{...item,id:item.originId});
  if(coll==='pikachu'||coll==='eevee'){const match=Object.keys(EXACT_FORM_IMAGES).find(k=>k==='variants|'+id||k==='variants|25:'+id.replace(/-pikachu$/,'')||k==='gmax|'+id);return Boolean(match)||id==='pikachu';}
  return ['alcremie','vivillon','unown','furfrou'].includes(coll)||Boolean(EXACT_FORM_IMAGES[coll+'|'+id]);
+}
+
+export function artworkMappingStatus(collection,item){
+ const reason=sharedArtworkReason(collection,item);
+ if(reason){const art=strictEntryArt(collection,item);return art.sources.length?'shared-'+reason:'unmapped';}
+ return exactFormArtAvailable(collection,item)?'mapped':'unmapped';
 }
 
 // Gallery art uses a verified exact file when available; a missing form shows
@@ -81,10 +97,11 @@ export function strictEntryArt(collection,item,style='home'){
  if(coll==='shiny-alpha-hisui')return strictEntryArt('shiny-forms',{...item,id:'alpha|'+id,sourceCollection:'alpha',originId:id},style);
  if(coll==='variants'&&item.sourceCollection==='regional')return strictEntryArt('regional',{...item,id:item.originId},style);
  if(id.startsWith('historical-')){const sources=historicalArtSources(id,style);return {sources,exact:sources.length>0};}
- if(coll==='variants'&&SHARED_STAMP_ART.has(id))return {...strictEntryArt('illustration',{speciesId:sid,id:String(sid)},style),exact:false,shared:true};
+ const reason=sharedArtworkReason(coll,item);
+ if(coll==='variants'&&reason==='stamp')return {...strictEntryArt('illustration',{speciesId:sid,id:String(sid)},style),exact:false,shared:true,sharedReason:reason,label:sharedArtworkLabel(reason)};
  const formCollections=['regional','variants','vivillon','alcremie','unown','furfrou','mega','gmax','shiny-forms','alpha'];
  let file=null,shiny=Boolean(item.shiny)||coll==='shiny'||coll==='shiny-forms';
- if(coll==='shiny-forms'){file=shinyArtFile(item);if(!file&&item.sourceCollection==='alpha'&&!String(item.name).includes('Hisuian'))file=sid===550?'10247.png':sid+'.png';}
+ if(coll==='shiny-forms'){file=shinyArtFile(item);}
  else if(item.artId)file=item.artId+'.png';
  else if(formCollections.includes(coll)){
   file=EXACT_FORM_IMAGES[coll+'|'+id]||null;
@@ -101,5 +118,6 @@ export function strictEntryArt(collection,item,style='home'){
  const path=(shiny?'shiny/':'')+file,home=HOME_ART_FILES.has(path)?HOME+path:null;
  const numeric=/^(female\/)?\d+\.png$/.test(file),official=numeric&&!file.startsWith('female/')?OFFICIAL+path:null,classic=numeric?NORMAL+path:null;
  const choices=style==='classic'?[classic,home,official]:style==='artwork'?[official,home,classic]:[home,official,classic];
- return {sources:[...new Set(choices.filter(Boolean))],exact:true};
+ const sources=[...new Set(choices.filter(Boolean))];
+ return {sources,exact:!!sources.length&&!reason,...(reason&&sources.length?{shared:true,sharedReason:reason,label:sharedArtworkLabel(reason)}:{})};
 }
