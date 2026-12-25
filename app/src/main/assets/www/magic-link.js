@@ -9,7 +9,7 @@ export function parsePokeTrackMagicLink(raw,projectUrl){
   try{link=new URL(raw.trim());project=new URL(projectUrl);}
   catch{throw new Error('Paste the full link address from the Supabase email, not just the button text.');}
   if(link.protocol!=='https:'||link.origin!==project.origin||link.pathname!=='/auth/v1/verify'||link.username||link.password||link.hash){
-    throw new Error('That link is not from the Poké Track sign-in email.');
+    throw new Error('That link is not from the PokéPanion sign-in email.');
   }
   const type=link.searchParams.get('type');
   const tokenHash=link.searchParams.get('token');
