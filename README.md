@@ -1,4 +1,6 @@
-# Poké Track Android v0.4.0
+# PokéPanion (formerly Poké Track)
+
+**Current development release: v0.32.0-dev.** PokéPanion is an independent, unofficial trainer companion. Existing installations retain the same package ID, signing certificate, storage keys and backup formats. Historical notes below retain the former name.
 
 Unofficial personal Living Dex tracker for Android. This repo contains the Android WebView project and offline HTML/CSS/JS data.
 
