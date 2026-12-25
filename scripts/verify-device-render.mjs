@@ -5,8 +5,8 @@ const root={innerHTML:'',addEventListener:(type,fn)=>listeners.set(type,fn),quer
 globalThis.window=globalThis;window.addEventListener=()=>{};globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
 globalThis.document={getElementById:()=>root,documentElement:{dataset:{},style:{setProperty(){}}},body:{classList:{toggle(){}}},querySelector:s=>s==='.scroll-body'?scroll:null,addEventListener(){}};
 globalThis.fetch=async p=>{const raw=await fs.readFile(www+p.replace(/^\.\//,''),'utf8');return {ok:true,text:async()=>raw,json:async()=>JSON.parse(raw)}};
-await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.32.0-dev');i++)await new Promise(r=>setTimeout(r,30));
-assert.match(root.innerHTML,/v0\.32\.0-dev/);assert.match(root.innerHTML,/Poké<em>Panion<\/em>/);assert.match(root.innerHTML,/pokepanion-mark\.svg/);
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v0.33.0-dev');i++)await new Promise(r=>setTimeout(r,30));
+assert.match(root.innerHTML,/v0\.33\.0-dev/);assert.match(root.innerHTML,/Poké<em>Panion<\/em>/);assert.match(root.innerHTML,/pokepanion-mark\.svg/);
 const click=async dataset=>{const t={dataset,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};await listeners.get('click')({target:t});};
 await click({mon:'25'});assert.match(root.innerHTML,/entry-device-sheet/);assert.match(root.innerHTML,/Pikachu/);assert.match(root.innerHTML,/0\.4 m/);assert.match(root.innerHTML,/6 kg/);assert.match(root.innerHTML,/Static/);assert.match(root.innerHTML,/device-accordion-head/);
 const change=async (dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k)};await listeners.get('change')({target:t});};
@@ -88,7 +88,7 @@ await click({homeAction:'toggle',value:'box-planner'});await click({go:'home'});
 await click({homeAction:'open-editor'});await click({homeAction:'confirm-reset'});await click({homeAction:'reset'});
 window.PokeTrackBack();assert.match(root.innerHTML,/featured-dex-art/);assert.doesNotMatch(root.innerHTML,/class="setting-card home-shortcut" data-go="arcade"/);
 await click({go:'settings'});assert.match(root.innerHTML,/Customize Home/);
-await click({go:'about'});assert.match(root.innerHTML,/Reference coverage & quality/);assert.match(root.innerHTML,/1,025/);assert.match(root.innerHTML,/Exact form artwork mappings to review/);assert.match(root.innerHTML,/248/);
+await click({go:'about'});assert.match(root.innerHTML,/Reference coverage & quality/);assert.match(root.innerHTML,/1,025/);assert.match(root.innerHTML,/Unmapped form artwork in audited collections/);assert.match(root.innerHTML,/Shared Alpha illustrations/);assert.match(root.innerHTML,/Shared stamp illustrations/);
 console.log('Actual app render and click handlers passed: reference measurements, ability, accordion expand/collapse, collections, style switch, independent shiny checkbox/preview, next and back.');
 process.exit(0)
 
