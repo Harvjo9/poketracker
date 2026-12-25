@@ -1,11 +1,11 @@
 import {canonicalFormKey,linkedOwned} from './linked-forms.js';
-// Poké Track local-first record store.
+// PokéPanion local-first record store.
 // The v0.1 keys and backup format are intentionally unchanged for upgrades.
 const LOCAL_KEY='pldt_v01_entries';
 const OWNER_KEY='pldt_v01_owner';
 const CONFIRMED_BACKUP_KEY='poketrack_backup_saved_at_v1';
 const MAX_BACKUP_RECORDS=50000;
-// These are object-prototype properties, never legitimate Poké Track entry IDs.
+// These are object-prototype properties, never legitimate PokéPanion entry IDs.
 export const validEntryKey=key=>typeof key==='string'&&key.length>0&&key.length<=256&&!['__proto__','constructor','prototype'].includes(key);
 const own=(obj,key)=>Object.hasOwn(obj,key);
 const validRow=row=>!!row&&typeof row==='object'&&!Array.isArray(row)&&own(row,'value')&&typeof row.updated_at==='string'&&Number.isFinite(Date.parse(row.updated_at));
@@ -70,7 +70,7 @@ export function exportBackup(){
 }
 export function inspectBackup(backup){
  if(backup?.format!=='pokelivingdex-backup'||backup?.version!==1||!backup.records||typeof backup.records!=='object'||Array.isArray(backup.records)){
-  throw new Error('Not a recognized Poké Track backup file.');
+  throw new Error('Not a recognized PokéPanion backup file.');
  }
  const entries=Object.entries(backup.records);
  if(entries.length>MAX_BACKUP_RECORDS)throw new Error('This backup contains more entries than expected.');
