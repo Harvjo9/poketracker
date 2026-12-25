@@ -5,8 +5,8 @@ const root={innerHTML:'',addEventListener:(type,fn)=>listeners.set(type,fn),quer
 globalThis.window=globalThis;window.addEventListener=()=>{};globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
 globalThis.document={getElementById:()=>root,documentElement:{dataset:{},style:{setProperty(){}}},body:{classList:{toggle(){}}},querySelector:s=>s==='.scroll-body'?scroll:null,addEventListener(){}};
 globalThis.fetch=async p=>{const raw=await fs.readFile(www+p.replace(/^\.\//,''),'utf8');return {ok:true,text:async()=>raw,json:async()=>JSON.parse(raw)}};
-await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v1.0.1');i++)await new Promise(r=>setTimeout(r,30));
-assert.match(root.innerHTML,/v1\.0\.1/);assert.match(root.innerHTML,/Poké<em>Panion<\/em>/);assert.match(root.innerHTML,/pokepanion-mark\.svg/);
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v1.0.2');i++)await new Promise(r=>setTimeout(r,30));
+assert.match(root.innerHTML,/v1\.0\.2/);assert.match(root.innerHTML,/Poké<em>Panion<\/em>/);assert.match(root.innerHTML,/pokepanion-mark\.svg/);
 const click=async dataset=>{const t={dataset,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};await listeners.get('click')({target:t});};
 await click({mon:'25'});assert.match(root.innerHTML,/entry-device-sheet/);assert.match(root.innerHTML,/Pikachu/);assert.match(root.innerHTML,/0\.4 m/);assert.match(root.innerHTML,/6 kg/);assert.match(root.innerHTML,/Static/);assert.match(root.innerHTML,/device-accordion-head/);
 const change=async (dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k)};await listeners.get('change')({target:t});};
@@ -89,6 +89,16 @@ await click({homeAction:'open-editor'});await click({homeAction:'confirm-reset'}
 window.PokeTrackBack();assert.match(root.innerHTML,/featured-dex-art/);assert.doesNotMatch(root.innerHTML,/class="setting-card home-shortcut" data-go="arcade"/);
 await click({go:'settings'});assert.match(root.innerHTML,/Customize Home/);
 await click({go:'about'});assert.match(root.innerHTML,/Reference coverage & quality/);assert.match(root.innerHTML,/1,025/);assert.match(root.innerHTML,/Unmapped form artwork in audited collections/);assert.match(root.innerHTML,/Shared Alpha illustrations/);assert.match(root.innerHTML,/Shared stamp illustrations/);
+// Reproduce reported progress with synthetic records, not the user's saves.
+const data=await import(pathToFileURL(www+'data.js'));const speciesForProgress=await data.loadSpecies();
+const synthetic=st.exportBackup();for(const k of Object.keys(synthetic.records))if(k.startsWith('check:main:'))delete synthetic.records[k];
+for(const mon of speciesForProgress.slice(0,980))for(const slot of data.slots(mon.id))synthetic.records['check:main:'+mon.id+':'+slot]={value:true,updated_at:'2026-12-24T00:00:00.000Z'};
+st.importBackup(synthetic);
+await click({go:'dex'});await click({dexStyleChoice:'scanner'});
+assert.match(root.innerHTML,/data-dex-chrome="scanner"/);assert.match(root.innerHTML,/980 \/ 1,025/);assert.match(root.innerHTML,/role="img" aria-label="96% complete"><span>96%<\/span>/);
+await click({dexStyleChoice:'retro'});assert.match(root.innerHTML,/data-dex-chrome="retro"/);assert.match(root.innerHTML,/role="img" aria-label="96% complete"><span>96%<\/span>/);
+await click({go:'settings'});assert.match(root.innerHTML,/data-dex-chrome="theme"/);
+console.log('Synthetic 980/1,025 progress: 96% in both independent Dex displays, theme chrome restored outside Dex.');
 console.log('Actual app render and click handlers passed: reference measurements, ability, accordion expand/collapse, collections, style switch, independent shiny checkbox/preview, next and back.');
 process.exit(0)
 
