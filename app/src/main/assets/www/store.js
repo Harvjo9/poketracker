@@ -5,6 +5,10 @@ const LOCAL_KEY='pldt_v01_entries';
 const OWNER_KEY='pldt_v01_owner';
 const CONFIRMED_BACKUP_KEY='poketrack_backup_saved_at_v1';
 const MAX_BACKUP_RECORDS=50000;
+// These are object-prototype properties, never legitimate Poké Track entry IDs.
+export const validEntryKey=key=>typeof key==='string'&&key.length>0&&key.length<=256&&!['__proto__','constructor','prototype'].includes(key);
+const own=(obj,key)=>Object.hasOwn(obj,key);
+const validRow=row=>!!row&&typeof row==='object'&&!Array.isArray(row)&&own(row,'value')&&typeof row.updated_at==='string'&&Number.isFinite(Date.parse(row.updated_at));
 const listeners=new Set();
 let records={};
 try{
@@ -28,7 +32,7 @@ function persist(next,changed=null){
  listeners.forEach(handler=>handler(changed));
 }
 export function set(key,value){
- if(typeof key!=='string'||!key||key.length>256)throw new Error('Invalid checklist entry key.');
+ if(!validEntryKey(key))throw new Error('Invalid checklist entry key.');
  if(key.startsWith('check:'))key='check:'+canonicalFormKey(key.slice(6));
  persist({...records,[key]:{value,updated_at:stamp()}},[key]);
 }
@@ -48,8 +52,9 @@ export function mergeRecords(remote){
  let modified=false;
  const next={...records};
  for(const [key,row] of Object.entries(remote||{})){
-  if(!row||typeof row.updated_at!=='string'||!Object.prototype.hasOwnProperty.call(row,'value'))continue;
-  if(!next[key]||row.updated_at>next[key].updated_at){next[key]=row;modified=true;}
+  if(!validEntryKey(key)||!validRow(row))throw new Error('Invalid cloud entry; local progress has not changed.');
+  const incoming=Date.parse(row.updated_at),previous=own(next,key)?Date.parse(next[key].updated_at):NaN;
+  if(!Number.isFinite(previous)||incoming>previous){next[key]={value:row.value,updated_at:new Date(incoming).toISOString()};modified=true;}
  }
  if(modified){
   persist(next);
@@ -58,7 +63,7 @@ export function mergeRecords(remote){
  return modified;
 }
 export function newerLocalThan(remote){
- return Object.entries(records).filter(([key,row])=>!remote[key]||row.updated_at>remote[key].updated_at).map(([key,row])=>({key,...row}));
+ return Object.entries(records).filter(([key,row])=>!own(remote,key)||Date.parse(row.updated_at)>Date.parse(remote[key].updated_at)).map(([key,row])=>({key,...row}));
 }
 export function exportBackup(){
  return {format:'pokelivingdex-backup',version:1,exported_at:new Date().toISOString(),records:getRecords()};
@@ -70,7 +75,7 @@ export function inspectBackup(backup){
  const entries=Object.entries(backup.records);
  if(entries.length>MAX_BACKUP_RECORDS)throw new Error('This backup contains more entries than expected.');
  for(const [key,row] of entries){
-  if(!key||key.length>256||!row||typeof row!=='object'||Array.isArray(row)||!Object.prototype.hasOwnProperty.call(row,'value')||typeof row.updated_at!=='string'||!Number.isFinite(Date.parse(row.updated_at))){
+  if(!validEntryKey(key)||!validRow(row)){
    throw new Error('Backup has an invalid saved entry. Your current progress has not changed.');
   }
  }
