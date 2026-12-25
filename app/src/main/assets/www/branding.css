@@ -1,0 +1,14 @@
+/* PokéPanion brand layer; app themes and layout remain unchanged. */
+.panion-mark{object-fit:contain;border-radius:12px;display:block;flex-shrink:0}
+.brand .brand-wordmark{min-width:0}
+.brand .brand-wordmark strong{letter-spacing:-.045em;white-space:nowrap}
+.brand .brand-wordmark small{font-size:8px;letter-spacing:.04em;white-space:normal;line-height:1.25}
+.panion-about-brand{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.panion-about-brand h2,.panion-about-brand p{margin:0}
+.panion-about-brand p{margin-top:4px}
+.panion-splash{min-height:100vh;min-height:100dvh;background:#101e32;color:#f7fbff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;box-sizing:border-box}
+.panion-splash img{border-radius:22px;margin-bottom:14px}
+.panion-splash h1{font-family:system-ui,sans-serif;color:#f7fbff;font-size:32px;letter-spacing:-.045em;margin:0}
+.panion-splash p{color:#a7d8d4;margin:8px 0 26px}
+.panion-loading{font-size:13px;color:#c7d9ea}
+@media(max-width:360px){.brand .brand-wordmark strong{font-size:15px}.brand .panion-mark{width:32px;height:32px}.brand .brand-wordmark small{font-size:7px}}
