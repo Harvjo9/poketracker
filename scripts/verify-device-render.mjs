@@ -5,8 +5,8 @@ const root={innerHTML:'',addEventListener:(type,fn)=>listeners.set(type,fn),quer
 globalThis.window=globalThis;window.addEventListener=()=>{};globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
 globalThis.document={getElementById:()=>root,documentElement:{dataset:{},style:{setProperty(){}}},body:{classList:{toggle(){}}},querySelector:s=>s==='.scroll-body'?scroll:null,addEventListener(){}};
 globalThis.fetch=async p=>{const raw=await fs.readFile(www+p.replace(/^\.\//,''),'utf8');return {ok:true,text:async()=>raw,json:async()=>JSON.parse(raw)}};
-await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v1.0.2');i++)await new Promise(r=>setTimeout(r,30));
-assert.match(root.innerHTML,/v1\.0\.2/);assert.match(root.innerHTML,/Poké<em>Panion<\/em>/);assert.match(root.innerHTML,/pokepanion-mark\.svg/);
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<50&&!root.innerHTML.includes('v1.1.0');i++)await new Promise(r=>setTimeout(r,30));
+assert.match(root.innerHTML,/v1\.1\.0/);assert.match(root.innerHTML,/Poké<em>Panion<\/em>/);assert.match(root.innerHTML,/pokepanion-mark\.svg/);
 const click=async dataset=>{const t={dataset,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};await listeners.get('click')({target:t});};
 await click({mon:'25'});assert.match(root.innerHTML,/entry-device-sheet/);assert.match(root.innerHTML,/Pikachu/);assert.match(root.innerHTML,/0\.4 m/);assert.match(root.innerHTML,/6 kg/);assert.match(root.innerHTML,/Static/);assert.match(root.innerHTML,/device-accordion-head/);
 const change=async (dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k)};await listeners.get('change')({target:t});};
@@ -74,6 +74,13 @@ await click({boxAction:'suggest'});assert.match(root.innerHTML,/Fill 30 empty sl
 await click({boxAction:'apply'});assert.match(root.innerHTML,/30\/30/);assert.match(root.innerHTML,/Bulbasaur/);
 await click({boxAction:'slot',value:'0'});assert.match(root.innerHTML,/Slot 1/);
 await click({go:'passport'});assert.match(root.innerHTML,/Trainer Achievements/);
+await click({advAction:'postgame'});assert.match(root.innerHTML,/0 \/ 153 titles/);assert.match(root.innerHTML,/Lass Rena/);
+await click({advAction:'postgame-toggle',value:'master-1'});assert.match(root.innerHTML,/1 \/ 153 titles/);
+await change({advPostGame:''},"Let's Go Eevee");assert.match(root.innerHTML,/0 \/ 153 titles/);
+await change({advPostFilter:''},'cp');assert.match(root.innerHTML,/8 matching titles/);assert.match(root.innerHTML,/9,000\+ CP/);
+await change({advPostGame:''},'Emerald');assert.match(root.innerHTML,/Pyramid/);assert.doesNotMatch(root.innerHTML,/153 titles/);
+await click({go:'passport'});
+
 await click({go:'trainer-achievements'});assert.match(root.innerHTML,/Trainer Level 1/);assert.match(root.innerHTML,/Something Sparkles/);
 await click({achievementAction:'claim-medal',value:'shiny-1'});assert.match(root.innerHTML,/30 XP/);assert.match(root.innerHTML,/✓ Earned/);
 await click({achievementAction:'tab',value:'challenges'});assert.match(root.innerHTML,/Start daily challenges/);
