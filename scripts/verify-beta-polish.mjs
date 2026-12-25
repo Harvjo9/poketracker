@@ -17,9 +17,9 @@ assert.ok(app.includes("window.addEventListener('online'")&&app.includes('img[da
 assert.ok(app.includes('const mirror=artworkMirror(current)'));
 const goSource=app.slice(app.indexOf('function go(view){'),app.indexOf('function openCollection('));
 const state={view:'adventure',detail:null,toast:''},adv={page:'passport'},history=[];
-const go=new Function('state','adv','rememberPage','render',goSource+';return go;')(state,adv,()=>history.push({view:state.view,page:adv.page}),()=>{});
+const go=new Function('state','adv','rememberPage','render','openBadgeCase',goSource+';return go;')(state,adv,()=>history.push({view:state.view,page:adv.page}),()=>{},s=>{s.page='badges';s.badgeMode='run';s.runId='active';});
 go('passport');assert.equal(history.length,0);
-go('badges');assert.deepEqual(history,[{view:'adventure',page:'passport'}]);assert.equal(adv.page,'badges');
+go('badges');assert.deepEqual(history,[{view:'adventure',page:'passport'}]);assert.equal(adv.page,'badges');assert.equal(adv.runId,'active');
 go('badges');assert.equal(history.length,1);
 go('dex');assert.equal(history.length,2);assert.equal(state.view,'dex');
 const backSource=app.slice(app.indexOf('function backPage(){'),app.indexOf('window.PokeTrackBack='));
