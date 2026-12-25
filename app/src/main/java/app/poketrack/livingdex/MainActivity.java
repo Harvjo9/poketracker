@@ -151,7 +151,7 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType(mime);
-                intent.putExtra(Intent.EXTRA_TITLE, filename == null ? "poke-track-report.txt" : filename.replaceAll("[^A-Za-z0-9_.-]", "-"));
+                intent.putExtra(Intent.EXTRA_TITLE, filename == null ? "pokepanion-report.txt" : filename.replaceAll("[^A-Za-z0-9_.-]", "-"));
                 try { startActivityForResult(intent, REQUEST_REPORT_SAVE); }
                 catch (Exception e) { pendingReport = null; Toast.makeText(MainActivity.this, "No save location available", Toast.LENGTH_LONG).show(); }
             });
@@ -163,7 +163,7 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("application/json");
-                String safeName = filename == null ? "poke-track-backup.json" : filename.replaceAll("[^A-Za-z0-9_.-]", "-");
+                String safeName = filename == null ? "pokepanion-backup.json" : filename.replaceAll("[^A-Za-z0-9_.-]", "-");
                 intent.putExtra(Intent.EXTRA_TITLE, safeName);
                 try { startActivityForResult(intent, REQUEST_BACKUP_SAVE); }
                 catch (Exception e) { Toast.makeText(MainActivity.this, "No save location available", Toast.LENGTH_LONG).show(); }
