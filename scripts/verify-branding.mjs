@@ -28,7 +28,7 @@ assert.match(await read('app/src/main/AndroidManifest.xml'),/android:label="Pok√
 assert.match(await read('app/src/main/AndroidManifest.xml'),/@mipmap\/ic_pokepanion/);
 assert.match(await read('app/src/main/res/mipmap-anydpi-v26/ic_pokepanion.xml'),/pokepanion_foreground/);
 assert.match(await read('app/build.gradle'),/applicationId 'app\.poketrack\.livingdex'/);
-assert.match(await read('app/build.gradle'),/versionCode 77/);assert.match(await read('app/build.gradle'),/versionName '1\.1\.0'/);
+assert.match(await read('app/build.gradle'),/versionCode 78/);assert.match(await read('app/build.gradle'),/versionName '1\.1\.1'/);
 assert.match(await read('app/src/main/java/app/poketrack/livingdex/MainActivity.java'),/https:\/\/appassets\.androidplatform\.net\/assets\/www\/index\.html/);
 assert.match(await asset('sync.js'),/pldt_v01_supabase_url/);
 assert.match(await asset('startup-page.js'),/poketrack_startup_page_v1/);
