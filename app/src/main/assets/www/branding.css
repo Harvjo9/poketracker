@@ -12,3 +12,50 @@
 .panion-splash p{color:#a7d8d4;margin:8px 0 26px}
 .panion-loading{font-size:13px;color:#c7d9ea}
 @media(max-width:360px){.brand .brand-wordmark strong{font-size:15px}.brand .panion-mark{width:32px;height:32px}.brand .brand-wordmark small{font-size:7px}}
+
+/* v1.0.2: use a matched surface/ink pair for the ring, regardless of theme.
+   Hero and collection rings keep their existing more-specific color treatment. */
+.ring{background:conic-gradient(#28ad89 calc(var(--value)*1%),var(--theme-line) 0)}
+.ring::before{background:var(--theme-surface)}
+.ring>span{color:var(--theme-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dex-style-scope .stat-strip .ring::before{background:var(--theme-surface)}
+.dex-style-scope .stat-strip .ring>span{color:var(--theme-ink)}
+.list-info b{color:var(--theme-ink)}
+.search-field input::placeholder{color:var(--theme-text);opacity:1}
+
+/* The Dex screen has its own independent style preference. The bars match it
+   only on that screen, and return to the chosen global theme elsewhere. */
+.app-shell{
+ --chrome-accent:var(--theme-primary-dark);
+ --chrome-surface:var(--theme-nav);
+ --chrome-ink:var(--theme-ink);
+ --chrome-muted:var(--theme-text);
+ --chrome-line:var(--theme-line);
+}
+html[data-theme]:is([data-theme="night"],[data-theme="rotom"],[data-theme="kanto"],[data-theme="blue"],[data-theme="johto"],[data-theme="hoenn"],[data-theme="sinnoh"],[data-theme="retro"],[data-theme="amoled"]) .app-shell{
+ --chrome-accent:var(--theme-secondary);--chrome-muted:var(--theme-muted);
+}
+html[data-theme] .app-shell[data-dex-chrome="scanner"]{
+ --chrome-accent:#63d4e6;--chrome-surface:#172b40;--chrome-ink:#ecf9ff;
+ --chrome-muted:#aac6d8;--chrome-line:#39566c;
+}
+html[data-theme] .app-shell[data-dex-chrome="retro"]{
+ --chrome-accent:#355c42;--chrome-surface:#e9f0d8;--chrome-ink:#213a29;
+ --chrome-muted:#47614b;--chrome-line:#a8bb94;
+}
+html[data-theme] .app-shell .topbar{
+ background:var(--chrome-surface);border:0;border-bottom:2px solid var(--chrome-line);
+ box-shadow:none;color:var(--chrome-ink);
+}
+html[data-theme] .app-shell .bottom-nav{
+ background:var(--chrome-surface);border:0;border-top:2px solid var(--chrome-line);
+ box-shadow:none;color:var(--chrome-ink);
+}
+html[data-theme] .app-shell .brand strong{color:var(--chrome-ink)}
+html[data-theme] .app-shell .brand em{color:var(--chrome-accent)}
+html[data-theme] .app-shell .brand small{color:var(--chrome-muted)}
+html[data-theme] .app-shell .bottom-nav button{color:var(--chrome-muted)}
+html[data-theme] .app-shell .bottom-nav button.active{
+ color:var(--chrome-ink);outline:1px solid var(--chrome-accent);
+ background:color-mix(in srgb,var(--chrome-accent) 12%,var(--chrome-surface));box-shadow:none;
+}
