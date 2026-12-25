@@ -1,6 +1,6 @@
 # PokéPanion (formerly Poké Track)
 
-**Current stable Android release: v1.0.2.** PokéPanion is an independent, unofficial trainer companion. Existing installations retain the same package ID, signing certificate, storage keys and backup formats. Historical notes below retain the former name. v1.0.2 restores progress ring contrast and matches navigation to the active Dex display (global theme elsewhere). v1.0.1 removes the obsolete Adventure/Trainer Passport preview header and leaves functional artwork previews intact. For upgrading and the release scope, see [v1.0.0 release notes](docs/V100_STABLE_RELEASE.md). The final-beta audit is documented in [V033_FINAL_BETA](docs/V033_FINAL_BETA.md).
+**Current development release: v1.1.0 (Postgame Challenges).** PokéPanion is an independent, unofficial trainer companion. Existing installations retain the same package ID, signing certificate, storage keys and backup formats. Historical notes below retain the former name.
 
 Unofficial personal Living Dex tracker for Android. This repo contains the Android WebView project and offline HTML/CSS/JS data.
 
@@ -91,3 +91,4 @@ Last-known-good code prior to this release is in `stable/v0.3.6-before-terastal`
 - Before replacing a debug APK, **export and verify a JSON backup**. Permanent release signing still needs owner secrets.
 
 Sources: [PokeAPI game/version CSV](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv), [Pokémon Champions current roster information](https://news.pokemon-home.com/en/page/821.html), [Bulbapedia Colosseum/XD availability](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_availability). In later builds, update game eligibility and Champions regulation snapshots as the datasets change.
+
