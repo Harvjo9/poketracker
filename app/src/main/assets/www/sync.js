@@ -33,7 +33,17 @@ export let syncStatus={mode:configured()?'signed-out':'unconfigured',message:con
 export function onSyncChange(fn){listeners.add(fn);return()=>listeners.delete(fn)}
 function status(mode,message,additional={}){syncStatus={...syncStatus,mode,message,...additional};listeners.forEach(fn=>fn(syncStatus));}
 function headers(token,extra={}){return {'apikey':key,'Content-Type':'application/json',...(token?{'Authorization':`Bearer ${token}`}:{}) ,...extra};}
-async function request(path,method='GET',payload=null,access=null,extra={}){const res=await fetch(url+path,{method,headers:headers(access,extra),...(payload!==null?{body:JSON.stringify(payload)}:{})});if(!res.ok){const raw=(await res.text()).slice(0,500);let reason=raw;try{const data=JSON.parse(raw);reason=data.msg||data.message||data.error_description||data.error||raw;}catch{}const err=new Error(`${reason} (${res.status})`);err.httpStatus=res.status;throw err;}const raw=await res.text();if(!raw)return null;try{return JSON.parse(raw)}catch{return null}}
+const REQUEST_TIMEOUT_MS=20000;
+async function request(path,method='GET',payload=null,access=null,extra={}){
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
+ try{
+  const res=await fetch(url+path,{method,headers:headers(access,extra),signal:controller.signal,...(payload!==null?{body:JSON.stringify(payload)}:{})});
+  if(!res.ok){const raw=(await res.text()).slice(0,500);let reason=raw;try{const data=JSON.parse(raw);reason=data.msg||data.message||data.error_description||data.error||raw;}catch{}const err=new Error(`${reason} (${res.status})`);err.httpStatus=res.status;throw err;}
+  const raw=await res.text();if(!raw)return null;
+  try{return JSON.parse(raw)}catch{throw new Error('Cloud returned an invalid response. Local progress is retained.');}
+ }catch(error){if(controller.signal.aborted)throw new Error('Cloud request timed out. Local progress is retained; retry when connected.');throw error;}
+ finally{clearTimeout(timeout);}
+}
 function saveSession(result){if(!validSession(result))throw Error('Invalid cloud session.');if(owner()&&owner()!==result.user?.id){status('error','This device has progress from another sync account. Export a backup, clear local data, then sign in again.');return false;}const saved={access_token:result.access_token,refresh_token:result.refresh_token,expires_at:Math.floor(Date.now()/1000)+(result.expires_in||3600),user:result.user};setOwner(saved.user.id);localStorage.setItem(SESSION_KEY,JSON.stringify(saved));authGeneration++;session=saved;status('syncing',`Signed in as ${session.user.email||'your account'}; checking for changes…`);queueSync(0);return true;}
 async function refresh(){if(!session?.refresh_token)return false;const active=session;try{const next=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:active.refresh_token});if(session!==active)return false;return saveSession(next);}catch(e){if(session!==active)return false;if([400,401,403].includes(e.httpStatus)){discardSession();status('signed-out','Session expired. Please sign in again.');return false;}throw new Error('Could not refresh session. Your sign-in is retained; retry when connected.');}}
 async function validToken(){if(!session)return null;if(session.expires_at<Math.floor(Date.now()/1000)+90){if(!await refresh())return null;}return session.access_token;}
