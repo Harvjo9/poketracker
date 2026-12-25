@@ -2,7 +2,7 @@ name: Build PokéPanion APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.24.1-cloud-pagination, dev/v0.25.0-trainer-arcade, dev/v0.26.0-expanded-adventures, dev/v0.27.0-shiny-hunting, dev/v0.28.0-box-planner, dev/v0.29.0-trainer-achievements, dev/v0.30.0-personalization-polish, dev/v0.31.0-beta-preparation, dev/v0.32.0-pokepanion-branding, dev/v0.33.0-final-beta, release/v1.0.0, release/v1.0.1, release/v1.0.2, dev/v1.1.0-postgame-challenges, release/v1.1.1]
+    branches: [main, dev/v0.24.1-cloud-pagination, dev/v0.25.0-trainer-arcade, dev/v0.26.0-expanded-adventures, dev/v0.27.0-shiny-hunting, dev/v0.28.0-box-planner, dev/v0.29.0-trainer-achievements, dev/v0.30.0-personalization-polish, dev/v0.31.0-beta-preparation, dev/v0.32.0-pokepanion-branding, dev/v0.33.0-final-beta, release/v1.0.0, release/v1.0.1, release/v1.0.2, dev/v1.1.0-postgame-challenges, release/v1.1.1, release/v1.1.2]
 permissions:
   contents: read
   actions: read
@@ -143,6 +143,7 @@ jobs:
           node scripts/verify-device-render.mjs
           node scripts/verify-postgame.mjs
           node scripts/verify-profile-layout.mjs
+          node scripts/verify-passport-case.mjs
       - name: Verify historical event catalog, filters and ownership
         run: node scripts/verify-event-archive.mjs
       - name: Verify expanded catalog and species data
@@ -221,15 +222,15 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk > /tmp/pokepanion-badging.txt
           grep -Fx "application-label:'PokéPanion'" /tmp/pokepanion-badging.txt
-          grep "^package:.*versionCode='78'.*versionName='1.1.1'" /tmp/pokepanion-badging.txt
+          grep "^package:.*versionCode='79'.*versionName='1.1.2'" /tmp/pokepanion-badging.txt
       - name: Prepare clearly named signed APK
-        run: cp app/build/outputs/apk/release/app-release.apk PokePanion-v1.1.1-SIGNED.apk
+        run: cp app/build/outputs/apk/release/app-release.apk PokePanion-v1.1.2-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: PokePanion-v1.1.1-SIGNED
-          path: PokePanion-v1.1.1-SIGNED.apk
+          name: PokePanion-v1.1.2-SIGNED
+          path: PokePanion-v1.1.2-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key
