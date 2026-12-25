@@ -1,8 +1,8 @@
-name: Build Poké Track APK
+name: Build PokéPanion APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.24.1-cloud-pagination, dev/v0.25.0-trainer-arcade, dev/v0.26.0-expanded-adventures, dev/v0.27.0-shiny-hunting, dev/v0.28.0-box-planner, dev/v0.29.0-trainer-achievements, dev/v0.30.0-personalization-polish, dev/v0.31.0-beta-preparation]
+    branches: [main, dev/v0.24.1-cloud-pagination, dev/v0.25.0-trainer-arcade, dev/v0.26.0-expanded-adventures, dev/v0.27.0-shiny-hunting, dev/v0.28.0-box-planner, dev/v0.29.0-trainer-achievements, dev/v0.30.0-personalization-polish, dev/v0.31.0-beta-preparation, dev/v0.32.0-pokepanion-branding]
 permissions:
   contents: read
   actions: read
@@ -59,6 +59,8 @@ jobs:
         run: node scripts/verify-shiny.mjs
       - name: Verify Pokémon HOME reward game Dexes
         run: node scripts/verify-home-dex.mjs
+      - name: Verify PokéPanion brand and legacy data compatibility
+        run: node scripts/verify-branding.mjs
       - name: Verify backups, cloud sync and signing guardrails
         run: node scripts/verify-reliability.mjs
       - name: Verify cloud pagination regression
@@ -182,15 +184,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 51157445283
-          artifact-ids: 17589985850
+          run-id: 51693770672
+          artifact-ids: 17812690179
           path: prior-release
       - name: Verify certificate continuity and Android upgrade metadata
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          old="$(find prior-release -name Poke-Track-v0.24.0-dev-SIGNED.apk -type f -print -quit)"
+          old="$(find prior-release -name Poke-Track-v0.31.0-dev-SIGNED.apk -type f -print -quit)"
           new="app/build/outputs/apk/release/app-release.apk"
           test -f "$old"
           for apk in "$old" "$new"; do
@@ -210,14 +212,19 @@ jobs:
           assert after[1]>before[1],(before,after)
           print("Certificate continuity, application ID and version upgrade verified.")
           PY
+      - name: Verify new Android display name
+        shell: bash
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk > /tmp/pokepanion-badging.txt
+          grep -Fx "application-label:'PokéPanion'" /tmp/pokepanion-badging.txt
       - name: Prepare clearly named signed APK
-        run: cp app/build/outputs/apk/release/app-release.apk Poke-Track-v0.31.0-dev-SIGNED.apk
+        run: cp app/build/outputs/apk/release/app-release.apk PokePanion-v0.32.0-dev-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Poke-Track-v0.31.0-dev-SIGNED
-          path: Poke-Track-v0.31.0-dev-SIGNED.apk
+          name: PokePanion-v0.32.0-dev-SIGNED
+          path: PokePanion-v0.32.0-dev-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key
