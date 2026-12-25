@@ -12,7 +12,7 @@ assert.equal(new Set(COOKING_RECIPES.map(r=>r.id)).size,COOKING_RECIPES.length);
 assert.ok(COOKING_RECIPES.every(r=>r.ingredients&&r.name));assert.equal(TYPE_ART.length,18);
 assert.deepEqual(favoriteTypes({type:'Fire'}),['fire']);
 assert.deepEqual(favoriteTypes({types:['Water','Ghost','water','xxx']}),['water','ghost']);
-const ctx={render(){},notify:m=>assert.fail(m),stats:()=>({done:0}),shiny:()=>0};
+const ctx={render(){},notify:m=>assert.equal(m,'Passport saved.'),stats:()=>({done:0}),shiny:()=>0};
 const s=adventureState();s.page='cooking';assert.ok(renderAdventure(s,ctx).includes('Curry Dex'));for(const g of COOKING_GROUPS)assert.ok(renderCooking(s).includes(g.name));
 globalThis.FormData=class{constructor(f){this.f=f}get(k){return this.f[k]??null}getAll(k){return this.f[k]||[]}};
 set('adventure:passport',{name:'Joe',type:'Fire',custom:'keep'});set('check:main:25:Male',true);
