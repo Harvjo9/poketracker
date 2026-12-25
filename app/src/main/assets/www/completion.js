@@ -2,7 +2,7 @@ import {canonicalFormKey} from './linked-forms.js';
 // Read-only analytics over the existing checklist keys. No ownership migrations.
 import {requiredEntry,collectionRecordKey,homeRewardGroup} from './collection-eligibility.js';
 import {referenceFor} from './pokemon-reference.js';
-import {exactFormArtAvailable} from './entry-art.js';
+import {artworkMappingStatus,sharedArtworkLabel} from './entry-art.js';
 export const HUNT='completion:hunt:',GOAL='completion:goal:',HISTORY='completion:day:';
 export const groups={living:'Living & Shiny',forms:'Forms & Regional',special:'Special Pokémon',records:'Records & Memorabilia',games:'HOME game origin'};
 const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
@@ -21,7 +21,7 @@ export function buildIndex({species,slots,collections,items,check,slotReview,fav
  const row={key,collection:c.id,title:c.title,group:c.group||(c.gameDex?'games':'special'),name:item.name,sid,gen:m?.gen||null,types:referenceFor(sid)?.types||[],required,owned:check(key),status,kind,region:item.region||'',origin:c.origin||'',game:item.game||'',source:item.sourceUrl||item.source||'',favorite:sid?favorite(sid):false,shiny:c.id.startsWith('shiny')||!!item.shiny,alpha:c.id.includes('alpha')||!!item.alpha,custom:String(item.id).startsWith('custom-'),itemId:String(item.id)};
  local.push(row);add(row);
  if(!required&&row.owned)audit.push({kind:'excluded owned',key,name:item.name,detail:c.title+' · saved ownership retained outside required denominator.'});
- if(['variants','regional','shiny-forms','vivillon','alcremie','unown','furfrou'].includes(c.id)&&!row.custom&&!exactFormArtAvailable(c.id,item))audit.push({kind:'artwork mapping review',key,name:item.name,detail:c.title+' · no exact artwork mapping indexed. A mapping is not proof of successful download.'});
+ if(['variants','regional','shiny-forms','vivillon','alcremie','unown','furfrou'].includes(c.id)&&!row.custom){const mapping=artworkMappingStatus(c.id,item);if(mapping==='unmapped')audit.push({kind:'artwork mapping review',key,name:item.name,detail:c.title+' · no exact artwork mapping indexed. A mapping is not proof of successful download.'});else if(mapping.startsWith('shared-')){const reason=mapping.slice(7);audit.push({kind:'shared artwork · '+reason,key,name:item.name,detail:c.title+' · '+sharedArtworkLabel(reason)+'. Ownership remains independent.'});}}
  if(sid&&!m)audit.push({kind:'unknown species',key,name:item.name,detail:c.title+' · species association not found.'});
  }
  const required=local.filter(x=>x.required);catalog.push({id:c.id,title:c.title,group:c.group||(c.gameDex?'games':'special'),...count(required),excluded:local.length-required.length,starter:!!c.starter||c.complete===false,origin:c.origin||'',reward:c.reward||'',groupId:c.groupId||'',expected:c.expected??null});
