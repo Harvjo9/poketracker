@@ -28,9 +28,22 @@ assert.match(await read('app/src/main/AndroidManifest.xml'),/android:label="PokÃ
 assert.match(await read('app/src/main/AndroidManifest.xml'),/@mipmap\/ic_pokepanion/);
 assert.match(await read('app/src/main/res/mipmap-anydpi-v26/ic_pokepanion.xml'),/pokepanion_foreground/);
 assert.match(await read('app/build.gradle'),/applicationId 'app\.poketrack\.livingdex'/);
-assert.match(await read('app/build.gradle'),/versionCode 75/);assert.match(await read('app/build.gradle'),/versionName '1\.0\.1'/);
+assert.match(await read('app/build.gradle'),/versionCode 76/);assert.match(await read('app/build.gradle'),/versionName '1\.0\.2'/);
 assert.match(await read('app/src/main/java/app/poketrack/livingdex/MainActivity.java'),/https:\/\/appassets\.androidplatform\.net\/assets\/www\/index\.html/);
 assert.match(await asset('sync.js'),/pldt_v01_supabase_url/);
 assert.match(await asset('startup-page.js'),/poketrack_startup_page_v1/);
 console.log('PASS: PokÃ©Panion icon, display name and unchanged legacy backup, team, local-storage, origin and cloud identifiers.');
 
+const css=await asset('branding.css'),dexCss=await asset('dex-styles.css');
+assert.match(css,/\.ring::before\{background:var\(--theme-surface\)\}/);
+assert.match(css,/\.dex-style-scope \.stat-strip \.ring>span\{color:var\(--theme-ink\)\}/);
+assert.match(css,/\.app-shell \.topbar\{\s*background:var\(--chrome-surface\);border:0;border-bottom:2px solid var\(--chrome-line\)/);
+const luma=hex=>{const s=hex.match(/[0-9a-f]{2}/gi).map(c=>parseInt(c,16)/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);return .2126*s[0]+.7152*s[1]+.0722*s[2]};
+const ratio=(x,y)=>{const a=luma(x),b=luma(y);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
+const value=(rule,name)=>{const m=rule.match(new RegExp('--'+name+':\\s*(#[0-9a-f]{6})','i'));assert.ok(m,name);return m[1];};
+for(const style of ['scanner','retro']){
+ const dex=dexCss.match(new RegExp('\\.dex-style-'+style+'\\s*\\{([^}]+)\\}'))[1];
+ const chrome=css.match(new RegExp('data-dex-chrome="'+style+'"\\]\\{([^}]+)\\}'))[1];
+ for(const [ink,bg] of [[value(dex,'theme-ink'),value(dex,'theme-surface')],[value(chrome,'chrome-ink'),value(chrome,'chrome-surface')],[value(chrome,'chrome-accent'),value(chrome,'chrome-surface')],[value(chrome,'chrome-muted'),value(chrome,'chrome-surface')]])assert.ok(ratio(ink,bg)>=4.5,style+' '+ink+' on '+bg+' is '+ratio(ink,bg));
+ console.log(style+' ring contrast '+ratio(value(dex,'theme-ink'),value(dex,'theme-surface')).toFixed(2)+':1');
+}
