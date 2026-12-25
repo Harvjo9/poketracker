@@ -2,7 +2,7 @@ name: Build PokéPanion APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/v0.24.1-cloud-pagination, dev/v0.25.0-trainer-arcade, dev/v0.26.0-expanded-adventures, dev/v0.27.0-shiny-hunting, dev/v0.28.0-box-planner, dev/v0.29.0-trainer-achievements, dev/v0.30.0-personalization-polish, dev/v0.31.0-beta-preparation, dev/v0.32.0-pokepanion-branding, dev/v0.33.0-final-beta, release/v1.0.0, release/v1.0.1, release/v1.0.2]
+    branches: [main, dev/v0.24.1-cloud-pagination, dev/v0.25.0-trainer-arcade, dev/v0.26.0-expanded-adventures, dev/v0.27.0-shiny-hunting, dev/v0.28.0-box-planner, dev/v0.29.0-trainer-achievements, dev/v0.30.0-personalization-polish, dev/v0.31.0-beta-preparation, dev/v0.32.0-pokepanion-branding, dev/v0.33.0-final-beta, release/v1.0.0, release/v1.0.1, release/v1.0.2, dev/v1.1.0-postgame-challenges]
 permissions:
   contents: read
   actions: read
@@ -141,6 +141,7 @@ jobs:
         run: |
           node scripts/verify-device-entry.mjs
           node scripts/verify-device-render.mjs
+          node scripts/verify-postgame.mjs
       - name: Verify historical event catalog, filters and ownership
         run: node scripts/verify-event-archive.mjs
       - name: Verify expanded catalog and species data
@@ -186,15 +187,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 51701058553
-          artifact-ids: 17814448208
+          run-id: 51702789793
+          artifact-ids: 17815272742
           path: prior-release
       - name: Verify certificate continuity and Android upgrade metadata
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          old="$(find prior-release -name PokePanion-v1.0.1-SIGNED.apk -type f -print -quit)"
+          old="$(find prior-release -name PokePanion-v1.0.2-SIGNED.apk -type f -print -quit)"
           new="app/build/outputs/apk/release/app-release.apk"
           test -f "$old"
           for apk in "$old" "$new"; do
@@ -219,15 +220,15 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk > /tmp/pokepanion-badging.txt
           grep -Fx "application-label:'PokéPanion'" /tmp/pokepanion-badging.txt
-          grep "^package:.*versionCode='76'.*versionName='1.0.2'" /tmp/pokepanion-badging.txt
+          grep "^package:.*versionCode='77'.*versionName='1.1.0'" /tmp/pokepanion-badging.txt
       - name: Prepare clearly named signed APK
-        run: cp app/build/outputs/apk/release/app-release.apk PokePanion-v1.0.2-SIGNED.apk
+        run: cp app/build/outputs/apk/release/app-release.apk PokePanion-v1.1.0-SIGNED.apk
       - name: Upload stable release APK
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: PokePanion-v1.0.2-SIGNED
-          path: PokePanion-v1.0.2-SIGNED.apk
+          name: PokePanion-v1.1.0-SIGNED
+          path: PokePanion-v1.1.0-SIGNED.apk
           if-no-files-found: error
           retention-days: 30
       - name: Delete temporary signing key
