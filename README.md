@@ -1,6 +1,6 @@
 # PokéPanion (formerly Poké Track)
 
-**Current development release: v1.1.2 (Passport and Badge Case fixes).** PokéPanion is an independent, unofficial trainer companion. Existing installations retain the same package ID, signing certificate, storage keys and backup formats. Historical notes below retain the former name.
+**Current development release: v1.2.0 (Game-Specific Pokédex).** PokéPanion is an independent, unofficial trainer companion. Existing installations retain the same package ID, signing certificate, storage keys and backup formats. Historical notes below retain the former name.
 
 Unofficial personal Living Dex tracker for Android. This repo contains the Android WebView project and offline HTML/CSS/JS data.
 
@@ -92,3 +92,9 @@ Last-known-good code prior to this release is in `stable/v0.3.6-before-terastal`
 
 Sources: [PokeAPI game/version CSV](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv), [Pokémon Champions current roster information](https://news.pokemon-home.com/en/page/821.html), [Bulbapedia Colosseum/XD availability](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_availability). In later builds, update game eligibility and Champions regulation snapshots as the datasets change.
 
+
+## v1.2.0 — Game-specific Pokédex
+- The existing Pokédex has a game selector, generation intersection, regional numbers, game-specific ownership using the existing Smart Game keys, and an active-playthrough shortcut. Choosing a game defaults to its regional Pokédex where one is indexed; DLC editions have separate selectors.
+- Regional lists and numbering are generated from Pokémon species/dex IDs at the pinned PokeAPI revision `de6760be38b60a3024f1d9054330ff265f0dc619`. Game grouping maps each edition to the appropriate regional list. Regional membership is not version-native catchability.
+- Documented acquisition filters use bundled encounter, gift, NPC trade and special encounter references; trade/transfer references use explicitly documented records only. Coverage is incomplete: missing entries do not establish unavailability, transfer-only status or exclusivity. The broader indexed roster is labeled as a candidate list rather than legal transfer or encounter data.
+- Entry details initially use the chosen game's encounter guide, flavor edition where available, and indexed learnset group; historical evolution and form references remain labeled. Generation refers to species origin, not the release generation. Existing National and HOME records retain their keys.
