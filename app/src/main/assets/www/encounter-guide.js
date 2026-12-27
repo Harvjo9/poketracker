@@ -1,3 +1,4 @@
+import {DEX_GAME_INDEX} from './game-dex-index.js';
 // Read-only reference data; never touches ownership or sync records.
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const source='https://www.serebii.net/pokedex-sv/';
@@ -27,6 +28,7 @@ for(const id of [906,909,912])add(id,'scarlet|violet','Shiny restriction','Cabo 
 for(const id of [1007,1008])add(id,id===1007?'scarlet':'violet','Shiny restriction','Area Zero','Story and wild encounters are shiny locked; distribution availability is separate.',shinySource);
 const gameMatch=(label,game)=>String(label||'').split('/').some(x=>norm(x)===norm(game.label)||norm('Pokémon '+x)===norm(game.label));
 const keyFor=g=>g.id.replace(/^game:/,'');
+export const curatedGameRecords=g=>curated.filter(r=>r.game===keyFor(g));
 export function guideGames(options){return options.filter(g=>g.id.startsWith('game:'));}
 export function matchingRecords(groups,game){const seen=new Set(),result=[];for(const group of groups){const kind={'trainer':'NPC trade','gifts':'Gift','special-encounters':'Special encounter'}[group.c.id];if(!kind)continue;for(const r of group.entries){if(!gameMatch(r.game,game))continue;const k=norm(kind+'|'+r.location+'|'+r.requested+'|'+r.requirement+'|'+r.name);if(seen.has(k))continue;seen.add(k);result.push({kind,place:r.location||r.name,detail:[r.requested?'Trade: '+r.requested:'',r.trainer?'From '+r.trainer:'',r.requirement,r.level?'Lv. '+r.level:''].filter(Boolean).join(' · '),link:r.sourceUrl});}}return result;}
 export function referenceRows(data,formId,game){return data?.forms?.[formId]?.[keyFor(game)]||[];}
@@ -35,7 +37,7 @@ export function renderEncounterGuide({data,formId,sid,name,games,chosen,groups,e
  const game=selectGuideGame(data,formId,sid,games,chosen,groups);if(!game)return '';
  const rows=referenceRows(data,formId,game), speciesRecords=matchingRecords(groups,game),manual=curated.filter(r=>r.id===sid&&r.game===keyFor(game));
  const isDefault=Number(formId)===Number(ency?.species?.[sid]?.default);
- const evolution=ency?.species?.[sid]?.evolution||[];
+ const evolution=ency?.species?.[sid]?.evolution||[];const specific=evolution.filter(r=>r.game===DEX_GAME_INDEX[keyFor(game)]?.group);
  const refUrl='https://www.serebii.net/pokedex-sv/';
  const entry=(title,detail,link)=>`<div class="encounter-row"><b>${e(title)}</b>${detail?`<small>${e(detail)}</small>`:''}${link&&/^https:\/\//.test(link)?`<a href="${e(link)}" rel="noopener noreferrer">Reference</a>`:''}</div>`;
  const byArea=new Map();
@@ -45,6 +47,6 @@ export function renderEncounterGuide({data,formId,sid,name,games,chosen,groups,e
  ${rows.length?`<details open class="encounter-group"><summary>Documented encounters (${byArea.size} areas)</summary>${wild}<p class="small-note">Percentages are documented encounter slot chances under listed conditions, not catch odds. Rates and conditions may be incomplete. <a href="https://pokeapi.co/docs/v2#pokemon-section">PokéAPI reference</a></p></details>`:''}
  ${manual.length||speciesRecords.length?`<details open class="encounter-group"><summary>Other acquisition references</summary>${[...manual,...speciesRecords].map(r=>entry(r.kind+' · '+r.place,r.detail,r.link)).join('')}</details>`:''}
  ${!rows.length&&!manual.length&&!speciesRecords.length?`<p class="small-note">No documented encounter or gift record for this selection. ${data?.coverage?.[keyFor(game)]?'This version has some encounter data, but this species/form is not listed.':'Detailed encounter coverage is missing for this version.'} This does not establish that the Pokémon is unavailable or transfer-only.</p>`:''}
- ${parentName&&evolution.length?`<details class="encounter-group"><summary>Evolution from ${e(parentName)}</summary>${evolution.map(r=>entry(r.conditions?.join(' · ')||r.method,'Recorded in '+String(r.game||'unspecified').replaceAll('-',' '))).join('')}<p class="small-note">Historical evolution methods; verify that the parent and method are available in the selected game.</p></details>`:''}
+ ${parentName&&evolution.length?`<details class="encounter-group"><summary>Evolution from ${e(parentName)}</summary>${(specific.length?specific:evolution).map(r=>entry(r.conditions?.join(' · ')||r.method,'Recorded in '+String(r.game||'unspecified').replaceAll('-',' '))).join('')}<p class="small-note">${specific.length?'Methods documented in this version group.':'Historical evolution methods; exact edition requirements are unverified.'} Verify parent and method availability in the selected game.</p></details>`:''}
  <p class="small-note">Shiny status is shown only where documented for a particular encounter. No entry means unknown. <a href="${shinySource}">Shiny restrictions guide</a></p><p class="small-note"><a href="${refUrl}" rel="noopener noreferrer">More recent game locations and maps (Serebii)</a></p></div>`;
 }
