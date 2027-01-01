@@ -30,7 +30,7 @@ for(const game of g.DEX_GAMES){const ids=g.regionalRoster(game);assert.equal(new
 const store=await import(pathToFileURL(www+'store.js'));
 const adv=await import(pathToFileURL(www+'adventure.js'));
 adv.saveRun(adv.newRun('Sinnoh','Platinum','Active test adventure','active-test'));
-await import(pathToFileURL(www+'app.js'));for(let i=0;i<60&&!root.innerHTML.includes('v1.2.0');i++)await new Promise(r=>setTimeout(r,50));
+await import(pathToFileURL(www+'app.js'));for(let i=0;i<60&&!root.innerHTML.includes('v1.2.1');i++)await new Promise(r=>setTimeout(r,50));
 const elem=(dataset,value)=>{const t={dataset,value,hasAttribute:k=>Object.keys(dataset).some(d=>'data-'+d.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())===k),getAttribute:()=>null,classList:{contains:()=>false},closest:()=>t};return t;};
 const click=async dataset=>listeners.get('click')({target:elem(dataset)});
 const change=async (dataset,value)=>listeners.get('change')({target:elem(dataset,value)});
