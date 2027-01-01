@@ -1,6 +1,6 @@
 # PokéPanion (formerly Poké Track)
 
-**Current development release: v1.2.0 (Game-Specific Pokédex).** PokéPanion is an independent, unofficial trainer companion. Existing installations retain the same package ID, signing certificate, storage keys and backup formats. Historical notes below retain the former name.
+**Current development release: v1.2.1 (Championship draft and starter).** PokéPanion is an independent, unofficial trainer companion. Existing installations retain the same package ID, signing certificate, storage keys and backup formats. Historical notes below retain the former name.
 
 Unofficial personal Living Dex tracker for Android. This repo contains the Android WebView project and offline HTML/CSS/JS data.
 
@@ -98,3 +98,6 @@ Sources: [PokeAPI game/version CSV](https://github.com/PokeAPI/pokeapi/tree/mast
 - Regional lists and numbering are generated from Pokémon species/dex IDs at the pinned PokeAPI revision `de6760be38b60a3024f1d9054330ff265f0dc619`. Game grouping maps each edition to the appropriate regional list. Regional membership is not version-native catchability.
 - Documented acquisition filters use bundled encounter, gift, NPC trade and special encounter references; trade/transfer references use explicitly documented records only. Coverage is incomplete: missing entries do not establish unavailability, transfer-only status or exclusivity. The broader indexed roster is labeled as a candidate list rather than legal transfer or encounter data.
 - Entry details initially use the chosen game's encounter guide, flavor edition where available, and indexed learnset group; historical evolution and form references remain labeled. Generation refers to species origin, not the release generation. Existing National and HOME records retain their keys.
+
+## v1.2.1 — Championship draft and starter
+Winning team, starter, trainer, completion date and confirmation are retained as local drafts per playthrough or lifetime record until the certificate is saved. Keyboard dismissal and background sync no longer replace active forms. All seven Pokémon inputs suggest names from the offline Pokédex; the optional starter remains independent from the six winning team slots and can be added to existing certificates. Existing certificate data and sync keys are preserved.
